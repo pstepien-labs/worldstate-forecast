@@ -5,4 +5,4 @@ Framework version(s): 2.0.1 · methodology: v1.1 · models: claude-opus-5-5
 | Stage | Arg | Start (UTC) | Resumed (UTC) | End (UTC) | Model | Framework | Commit at start | Prompt sha | Dirty files at start |
 |---|---|---|---|---|---|---|---|---|---|
 | H | digest | 2026-11-30T19:34:23Z | — | 2026-11-30T19:38:17Z | claude-opus-5-5 | 2.0.1 | 0642be5a64ef | dd6fe86f592d3900 | 2: editions/CURRENT.md, editions/2026-11-30_edition-04/ |
-| 00 |  | 2026-11-30T19:34:09Z | — | not finished | claude-opus-5-5 | 2.0.1 | 0642be5a64ef | fd4040e9567e3810 | 2: editions/CURRENT.md, editions/2026-11-30_edition-04/ |
+| 00 |  | 2026-11-30T19:34:09Z | — | 2026-11-30T19:41:25Z | claude-opus-5-5 | 2.0.1 | 0642be5a64ef | fd4040e9567e3810 | 2: editions/CURRENT.md, editions/2026-11-30_edition-04/ |
