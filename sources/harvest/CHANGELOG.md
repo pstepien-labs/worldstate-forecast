@@ -18,6 +18,9 @@ Stage 02 and learning step L4 add candidate sources here; the next `/gH repair` 
 
 | Date | Proposed by | Source | Actor / role / language | Why |
 |---|---|---|---|---|
+| 01.12.2026 | stage 02 G4 (edition 04) | ONS long-term international migration bulletin (ons.gov.uk, "longterminternationalmigrationprovisional/latest"), as a dataset or page snapshot | UK / official statistics / EN | D12 migration series; resolves candidate K-G4-08; nothing on migration is harvested as data |
+| 01.12.2026 | stage 02 G4 (edition 04) | Türkiye MFA statements feed (mfa.gov.tr, "sc" and joint-statement pages) | TR / official / EN, TR | Makkah Alliance joint statement found only via a GDELT discovery; TR official cell has no configured feed |
+| 01.12.2026 | stage 02 G4 (edition 04) | Sermitsiaq (sermitsiaq.ag) RSS (KNR already proposed 08.10.2026) | GL / independent / DA | GL:independent_exile cell silent; Sermitsiaq is readable and carried the Greenland PM's reaction (27–28.11). SA feed: see the G1 proposal of 30.11.2026 (spa.gov.sa empty again for G4, 01.12.2026) |
 | 08.10.2026 | stage 02 G1 (edition 02) | BelTA (belta.by) and Belarusian MoD (mil.by) news feeds | BY / official / RU, BE | Mandatory `poland_security` search found no Belarusian state coverage of Polish or Latvian border events; BY official cell missing for flank events |
 | 08.10.2026 | stage 02 G1 (edition 02) | Romanian Naval Authority / MApN press releases (rna.ro, mapn.ro) and Bulgarian government press (gov.bg) | RO, BG / official / RO, BG | Ships sunk in the Romanian and Bulgarian EEZs (05–06.10.2026); no official RO/BG source in the harvest |
 | 08.10.2026 | stage 02 G1 (edition 02) | PLA Southern Theater Command statements (via chinamil.com.cn or a mirror) | CN / official / ZH | Scarborough air encounter of 03.10.2026 found only through HK01; CN official cell near-silent |
