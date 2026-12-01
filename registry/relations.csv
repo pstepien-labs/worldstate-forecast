@@ -1,1 +1,17 @@
 ﻿"question_a";"relation";"question_b";"notes";"created"
+"Q-0162";"higher_threshold";"Q-0161";"Russia milex 2026 ladder";2026-12-01
+"Q-0164";"higher_threshold";"Q-0163";"FFPI February 2027 ladder";2026-12-01
+"Q-0171";"higher_threshold";"Q-0170";"Brent 31.03.2027 ladder";2026-12-01
+"Q-0172";"higher_threshold";"Q-0171";"Brent 31.03.2027 ladder";2026-12-01
+"Q-0174";"higher_threshold";"Q-0173";"EUR/PLN 31.03.2027 ladder";2026-12-01
+"Q-0175";"higher_threshold";"Q-0174";"EUR/PLN 31.03.2027 ladder";2026-12-01
+"Q-0166";"conditional_on";"Q-0165";"CH-009; responding actor PL";2026-12-01
+"Q-0168";"conditional_on";"Q-0167";"CH-011; responding actor CN";2026-12-01
+"Q-0169";"conditional_on";"Q-0146";"CH-005; responding actor IL";2026-12-01
+"Q-0110";"same_event_later_deadline";"Q-0157";"ceasefire on the whole front; Q-0110 to 30.06.2027, Q-0157 to 31.12.2027 (no qualifying event before 02.12.2026)";2026-12-01
+"Q-0003";"same_event_later_deadline";"Q-0160";"US troop cut of at least 10,000 in Europe; Q-0003 to 31.03.2027, Q-0160 to 31.12.2027 (no qualifying event before 02.12.2026)";2026-12-01
+"Q-0154";"implies";"Q-0005";"named PLA exercise: window 02.12.2026–28.02.2027 inside Q-0005 (to 31.03.2027)";2026-12-01
+"Q-0183";"implies";"Q-0114";"Polish base location: window 02.12.2026–28.02.2027 inside Q-0114 (to 31.03.2027)";2026-12-01
+"Q-0143";"implies";"Q-0178";"lapse beginning 12–31.12.2026 lies inside 02.12.2026–28.02.2027";2026-12-01
+"Q-0121";"implies";"Q-0158";"no trilateral meeting 18.11–01.12.2026, so a Q-0121 meeting lies inside 02.12.2026–28.02.2027";2026-12-01
+"Q-0144";"implies";"Q-0182";"an on-record cut announcement 02–31.12.2026 is a troop-level decision; none 18.11–01.12.2026";2026-12-01
