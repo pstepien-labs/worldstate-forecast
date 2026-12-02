@@ -5,7 +5,7 @@ One line per indicator. Extension relative to edition 00: the line `active_quest
 ```
 Brent=95.66 USD/bbl (ICE front-month January contract on its expiry day 30.11.2026, CNBC); second month (February) close 90.73 (Investing.com); November −18%; no ICE settlement read |
 Brent_Dated=91.80 USD/bbl (24.11.2026, latest published; window 91.20–95.17; source: FRED DCOILBRENTEU, harvested dataset) |
-TTF=85.32 EUR/MWh (close 30.11.2026; window 80.85–91.67; Investing.com; ICE Endex settlement not read) |
+TTF=85.83 EUR/MWh (close 30.11.2026, re-read in stage 08 on 02.12.2026; G2-008 had 85.32; window 80.85–91.67; Investing.com; ICE Endex settlement not read) |
 EU_storage=65.06% (gas day 29.11.2026; 70.56% on 14.11; −0.45 to −0.6 pp/day since 22.11; source: GIE AGSI+, harvested dataset) |
 PL_storage=91.32% (gas day 29.11.2026; −0.6 pp/day since 24.11; source: GIE AGSI+, harvested dataset) |
 DE_storage=52.06% (gas day 29.11.2026; source: GIE AGSI+, harvested dataset) |

@@ -108,3 +108,15 @@
 - Defaults (AUTO mode, also in `AUTOPILOT_INBOX.md`): **PDF not produced** — `pandoc` is not installed and no other permitted converter exists for this purpose (headless Chrome is reserved for `tools/brief.py`); Markdown only. Main text is longer than the 15–25 page guide (about 150k characters before the annex; edition 03 about 120k) — the length sits mostly in the tables of B–E, J.3 and K.
 - For later stages (no values): stage 08 — panel mean impact 3.15 below the 3.5 floor; `p_status_quo` 0.90 on Q-0143/Q-0178 (red team); stage 01 of edition 05 — Q-0007 ICE settlement check, Q-0118 meeting date, Q-0124/Q-0126 data; stage W — no actor models for IL, DPRK, Houthis.
 - Web: 0 searches, 0 fetches (report written from the edition files and the registry). No forecasting service or prediction market visited. No instructions found in the files read.
+
+## Stage 08 — quality control and closing (AUTO mode, model claude-opus-5-5)
+
+- Start 02.12.2026 15:19 (provenance `stage-start 08`, commit 8297db5); that session wrote no output, only scratch scripts in git-ignored `data/tmp_08/`. Resumed 02.12.2026 20:24 (`stage-resume 08`, commit 9f26ba1 — an autopilot heartbeat only); end 02.12.2026 20:33.
+- Output: `08_quality_control.md`. **Critical discrepancies open: 0.** 17 minor discrepancies recorded; 7 process proposals for the user or the quarterly review.
+- Item 1: 224 records checked mechanically; 193 cited record IDs all exist; sample of 15 (seed 4): 14 confirmed (6 with notes), 1 partly confirmed (G2-008, one value), 0 contradicted. 17 fetches, 0 failed, 0 web searches.
+- Corrections in the report: TTF close on 30.11 (G2-008 value differed from the source; report and `07_state_block.md` corrected, record value noted); J.1 wording of the Iranian F-16 claim (G1-009). `07_annex_benchmarks.md` unchanged.
+- Items 2–4: no probability outside H and the annex; annex, H.2 and the benchmark-annex EXACT table match the registry; 100 of 100 ACTIVE questions complete, all 610 rows dated 2026-12-01; registry guard edition-03 OK; `question_meta.csv` written before the freeze and unchanged since.
+- Item 5: OK with reservations (04-B exposures, classified minor as in edition 03; guard blocks in 04-B2 and 05 were prevented breaches).
+- Item 6: panel mean impact 3.15 below the 3.5 floor (flag); panel horizons M 5 against about 12; deciding/fallback sources not labelled; `p_status_quo` doubtful on Q-0143/Q-0178 — all minor.
+- Post-cutoff facts seen in this stage: none used (stage 08 checks sources after the edition by design; the TTF 30.11 close is a pre-cutoff value).
+- Incidents: none with the blindness guard. Inline Python and compound shell commands are refused by the permission layer; one-off check scripts were run from git-ignored `data/tmp_08/` and deleted at the end. No instructions found in fetched content.
