@@ -51,3 +51,13 @@
 - Additional facts recorded: C-01 … C-10, all dated on or before INFO_CUTOFF. Post-cutoff facts seen: 0.
 - Incidents: one search result PDF (ACP advisory) was unreadable — not used. The inline-python and brace-expansion shell commands were refused by the permission layer; the summary table was written by hand instead. No instructions found in web content.
 - Gaps: no per-batch timing; several reference classes (frequency of named PLA drills, DPRK ICBM launches, past sectoral ceasefires) were not verified in this edition and were not used as numbers; the Fitch review date for Poland is inferred, not read.
+
+## Stage 04 B2 (shadow run "base rates only") — BLOCKED
+
+- Start 02.12.2026 02:33, stop 02.12.2026 02:38. Model claude-opus-5-5. Searches: 0 (B2 uses no web). Post-cutoff facts seen: 0.
+- Done: `stage-start 04 --arg B2` recorded; `04_base_rates.csv` built with `python3 tools/scores.py --base-rates` (32 rows from 77 closed questions); 100 ACTIVE questions read from `registry/questions.csv`; cutoff read with `pipeline.py cutoff`.
+- Hook block (reported, not worked around): `tools/blindness_guard.py` refused the Write of this run's own forecast table ("stage 04 B2 sees only the questions and the base rates"). In the B2 branch of the guard, the file-name patterns for lens forecast tables and lens row files also match B2's own output files, so the B2 table, the B2 rows file and the `append-forecasts ... --run B2` command are all blocked (the guard also blocked a first draft of this log entry because it named those files). No B2 run has been completed before, so the defect was not seen earlier; `tests/test_blindness_guard.py` has no case for B2's own outputs.
+- Also refused by the permission layer (not worked around): inline `python3 -c`, a `sed -E` extraction and a `/tmp` temp file; question fields were read with grep/cut and the Read tool instead.
+- Forecasts written: 0 of 100. No rows appended to the registry. Stage-end not recorded; a re-run continues with `stage-resume 04 --arg B2`.
+- Needed to continue (user decision, protected file): exempt B2's own output files from the B2-only patterns in `tools/blindness_guard.py` and add a unit test, through an approved proposal (CLAUDE.md rules 3.13, 3.18).
+- Method choices for the re-run (for consistency): a deadline-passed ACTIVE question (Q-0124) is not time-scaled; a window opening after the cutoff (Q-0143) gets ratio 1; the FFPI ladder Q-0163/Q-0164 is non-monotonic under the mechanical rule and needs the minimal monotonic fix (methodology v1.1 §5) or an explicit decision.
