@@ -120,3 +120,13 @@
 - Item 6: panel mean impact 3.15 below the 3.5 floor (flag); panel horizons M 5 against about 12; deciding/fallback sources not labelled; `p_status_quo` doubtful on Q-0143/Q-0178 — all minor.
 - Post-cutoff facts seen in this stage: none used (stage 08 checks sources after the edition by design; the TTF 30.11 close is a pre-cutoff value).
 - Incidents: none with the blindness guard. Inline Python and compound shell commands are refused by the permission layer; one-off check scripts were run from git-ignored `data/tmp_08/` and deleted at the end. No instructions found in fetched content.
+
+## Stage E — executive brief and social cards (AUTO mode, model claude-opus-5-5)
+
+- Start 02.12.2026 20:33 (provenance `stage-start E`, commit 741cab7); end 02.12.2026 20:43.
+- Inputs read: `editions/CURRENT.md`, `07_report.md`, `registry/questions.csv` (via the tool), the edition 03 `E_brief_body.html` as the template; `01_scores.md` only through the tool's number check (section 0 of the report carries the track-record figures). `07_annex_benchmarks.md` and all crowd or market values not opened.
+- Output: `E_brief_body.html` (12 chapters, same structure as edition 03; the cross-cutting chapter now shows the ledger-based section G as "Shifts in influence, by power", and the chain is taken from the section B mechanism: Crimean Bridge → mass strike → Kh-101 in Poland → Warsaw's ask → posture review delay). Built by `tools/brief.py build`: `docs/briefs/edition-04.html`, `docs/briefs/edition-04.pdf`, 8 cards in `social/cards/edition-04/` (edition, six regions, scorecard).
+- Check: passed (62 forecast values match the registry and the report annex; scenarios match H.1; every number in the prose appears in the report or `01_scores.md`).
+- Layout: first build gave 16 PDF pages; five chapters (page 1, Gulf, Russia, USA–China, cross-cutting) spilled. Facts and forecast rows were shortened until each chapter printed on one A4 page (checked by printing each chapter alone with headless Chrome from a one-off script in git-ignored `data/tmp_e/`, deleted afterwards).
+- No-republish outlets: not named or quoted (Novak paraphrased; the Kim statement cited via Al Jazeera and the IAEA only).
+- Web: 0 searches, 0 fetches. No instructions found in the files read. No user decision needed.
