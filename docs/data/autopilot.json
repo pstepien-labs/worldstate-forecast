@@ -4,13 +4,13 @@
  "edition_closed": true,
  "next_stage": null,
  "earliest_next_edition": "2026-12-14",
- "last_result": "2026-12-02 20:42 ok AUTOPILOT: complete edition-04",
+ "last_result": "2026-12-02 21:54 learn limit exit 1 (limit)",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 0,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-02T19:42:55Z · sources ok 213/233 · failing 1 · items 289920",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-02T20:54:19Z · sources ok 212/233 · failing 1 · items 290140",
  "framework_version": "2.0.1",
- "updated": "2026-12-02T19:42:58Z"
+ "updated": "2026-12-02T20:54:23Z"
 }
