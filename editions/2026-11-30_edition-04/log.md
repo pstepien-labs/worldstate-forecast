@@ -97,3 +97,14 @@
 - Step 4: `next_question_candidates.md` — 8 candidates (PIR-1, 2, 4, 5, 6) copied from liquid external questions; checked to contain no number between 0 and 1, no price or probability, no forecasting-site name or URL.
 - Gaps: no Polymarket or Metaculus rows (second edition in a row); 78 of 100 active questions without any counterpart; all quotes taken about 23 hours after INFO_CUTOFF (timing caveat in `06_benchmarks.md`). Q-0007 proxy note for stage 01 (see step 1.5).
 - End of stage 06: 02.12.2026 14:59 (start 02.12.2026 14:50). Scratch files in `data/tmp_06/` created by this stage deleted.
+
+## Stage 07 — edition report (AUTO mode, model claude-opus-5-5)
+
+- Start 02.12.2026 14:58 (provenance `stage-start 07`, commit 165977d); that session wrote no output. Resumed 02.12.2026 15:02 (`stage-resume 07`, commit 0e3dda0 — an autopilot heartbeat only); end 02.12.2026 15:20.
+- Outputs: `07_report.md` (sections 0, A–L and the annex of 100 AGG_RT forecasts by vector; v1.1 additions: chain table in B, ledger-based G, J.6 driver coverage, v1.1 lines in section 0, PIR-8 in H.2), `07_annex_benchmarks.md`, `07_state_block.md`. Provenance line from `pipeline.py provenance` and `02_harvest/manifest.json`.
+- Checks: every annex value equals the registry AGG_RT rounded half-up (100 of 100); H.1 rows parse into three horizons in the format `tools/brief.py` reads; H.2 values equal the registry. Values in section 0 from `01_scores.md`; lens diversity of edition 04, per-question errors of this edition's resolutions and the annex were computed from the registry with one-off scripts in git-ignored `data/tmp_07/` (deleted at the end).
+- Scenarios (stage 07 assessment, rationale in H.1): 6–12 months base +1, favourable −2, crisis +1 pp; 2–3 years base +2, favourable −2, crisis unchanged; 5–10 years unchanged.
+- Editorial: no-republish outlets paraphrased (Novak's Vesti interview and the Russian MFA's 20.11 remark were quoted in a first draft and rewritten as paraphrases); J.3 copies all 35 rows of the G1–G4 "Incomplete key events" tables and adds 7 events.
+- Defaults (AUTO mode, also in `AUTOPILOT_INBOX.md`): **PDF not produced** — `pandoc` is not installed and no other permitted converter exists for this purpose (headless Chrome is reserved for `tools/brief.py`); Markdown only. Main text is longer than the 15–25 page guide (about 150k characters before the annex; edition 03 about 120k) — the length sits mostly in the tables of B–E, J.3 and K.
+- For later stages (no values): stage 08 — panel mean impact 3.15 below the 3.5 floor; `p_status_quo` 0.90 on Q-0143/Q-0178 (red team); stage 01 of edition 05 — Q-0007 ICE settlement check, Q-0118 meeting date, Q-0124/Q-0126 data; stage W — no actor models for IL, DPRK, Houthis.
+- Web: 0 searches, 0 fetches (report written from the edition files and the registry). No forecasting service or prediction market visited. No instructions found in the files read.

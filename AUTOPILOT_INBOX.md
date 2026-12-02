@@ -10,6 +10,7 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 ## Waiting for the user
 
 ## Decisions taken without the user
+- 02.12.2026 edition 04 stage 07: a start recorded at 14:58 had written no output; continued with `stage-resume` (rule 3.10). Defaults: no report PDF (pandoc not installed; Markdown only, as in edition 03); scenario shares of H.1 set by the stage 07 assessment (6–12 months 63/6/31, 2–3 years 50/15/35, 5–10 years unchanged — base/favourable/crisis).
 - 02.12.2026 edition 04 stage 04 B: a start recorded 01.12 22:06 had written no output; continued with `stage-resume`. The runner reported that when the permission layer refused some shell commands it ran script files from a git-ignored scratch folder (deleted afterwards). Later runners were told not to work around refusals; you may want to check the 04 B entry in `editions/2026-11-30_edition-04/log.md`.
 - 22.11.2026 framework 2.0.0 / methodology v1.1 (P-0042), approved by the owner in one decision: stage W, model-driven questions, broader harvester. The autopilot was paused during the change and resumed after it. Rollback: `git log --oneline pre-v1.1..` and revert.
 - 22.11.2026 user decisions on all edition 03 items and on Q-0079 (approved YES): recorded in `editions/2026-11-16_edition-03/log.md`. The repair of 22.11.2026 left the harvester outside launchd; it was restored the same evening and `infra/verify.sh` passed.
