@@ -116,7 +116,8 @@ def decide(tool, inp, stage, arg):
     if stage == '04' and arg == 'B2':
         if tool in ('WebFetch', 'WebSearch'):
             return 'stage 04 B2 (outside view from base rates) uses no web access'
-        for pat in (r'02_facts', r'03_analysis', r'03_question', r'02_harvest', r'04_forecasts_', r'04_rows_',
+        # B2's own output files (04_forecasts_B2.md, 04_rows_B2.csv) are allowed; other lenses' files are not (fix 02.12.2026)
+        for pat in (r'02_facts', r'03_analysis', r'03_question', r'02_harvest', r'04_forecasts_(?!B2\b)', r'04_rows_(?!B2\b)',
                     r'registry/forecasts\.csv', r'forecasts\.csv', r'07_report', r'00_plan'):
             if re.search(pat, text):
                 return 'stage 04 B2 sees only the questions and the base rates (framework 1.9, WP-11)'

@@ -100,6 +100,7 @@ Commit: `edition-NN stage-04<LENS>`.
   2. Start from `yes_rate_smoothed`.
   3. If YES needs an event to happen within the remaining window, scale by the time left: p = 1 − (1 − r)^(days left / days of the question's full window).
   4. Stop there. Write one line of reasoning per question.
+  5. **LEVEL ladders** (relation `higher_threshold`; owner decision 02.12.2026). If the mechanical rule gives a higher threshold a higher p than a lower one, apply the smallest adjustment that makes the ladder monotonic (methodology v1.1 §5): set the violating rungs to their common mean. Name the adjustment in the reasoning line.
 - **Output:**
   - `<DIRECTORY>/04_forecasts_B2.md` (table);
   - `<DIRECTORY>/04_rows_B2.csv`, appended with `python3 tools/pipeline.py append-forecasts <DIRECTORY>/04_rows_B2.csv --run B2`;

@@ -43,6 +43,14 @@ class GuardTest(unittest.TestCase):
         self.assertTrue(self.blocked(('WebSearch', {'query': 'Brent odds December'}), '04', 'B'))
         self.assertFalse(self.blocked(('WebSearch', {'query': 'Brent price December'}), '04', 'B'))
 
+    def test_b2_may_write_and_append_its_own_files(self):
+        self.assertFalse(self.blocked(('Write', {'file_path': '/r/editions/e/04_forecasts_B2.md'}), '04', 'B2'))
+        self.assertFalse(self.blocked(('Write', {'file_path': '/r/editions/e/04_rows_B2.csv'}), '04', 'B2'))
+        self.assertFalse(self.blocked(B('python3 tools/pipeline.py append-forecasts editions/e/04_rows_B2.csv --run B2'), '04', 'B2'))
+        self.assertTrue(self.blocked(R('/r/editions/e/04_forecasts_A.md'), '04', 'B2'))
+        self.assertTrue(self.blocked(R('/r/editions/e/04_rows_B.csv'), '04', 'B2'))
+        self.assertTrue(self.blocked(B('cat registry/forecasts.csv'), '04', 'B2'))
+
     def test_b2_sees_only_questions_and_base_rates(self):
         self.assertTrue(self.blocked(R('/r/editions/e/02_facts/G1.md'), '04', 'B2'))
         self.assertTrue(self.blocked(R('/r/editions/e/03_analysis.md'), '04', 'B2'))

@@ -61,3 +61,9 @@
 - Forecasts written: 0 of 100. No rows appended to the registry. Stage-end not recorded; a re-run continues with `stage-resume 04 --arg B2`.
 - Needed to continue (user decision, protected file): exempt B2's own output files from the B2-only patterns in `tools/blindness_guard.py` and add a unit test, through an approved proposal (CLAUDE.md rules 3.13, 3.18).
 - Method choices for the re-run (for consistency): a deadline-passed ACTIVE question (Q-0124) is not time-scaled; a window opening after the cutoff (Q-0143) gets ratio 1; the FFPI ladder Q-0163/Q-0164 is non-monotonic under the mechanical rule and needs the minimal monotonic fix (methodology v1.1 §5) or an explicit decision.
+
+## Owner decision 02.12.2026 (B2 blocker)
+
+- `tools/blindness_guard.py`: the B2 patterns now exempt B2's own `04_forecasts_B2.md` and `04_rows_B2.csv`. Other lenses' files, facts, analysis and the forecasts registry stay blocked; a unit test covers both. Re-run with `stage-resume 04 --arg B2`.
+- Q-0163/Q-0164 and any other non-monotonic LEVEL ladder under the mechanical B2 rule: smallest monotonic adjustment (common mean of the violating rungs), named in the reasoning line (`prompts/04_forecasts.md`, B2 step 5).
+- The framework version stays 2.0.1 for this edition (one version per edition). The fix is recorded in `methodology/methodology_changes.md`.
