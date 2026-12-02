@@ -4,13 +4,13 @@
  "edition_closed": false,
  "next_stage": "/g04 B2",
  "earliest_next_edition": null,
- "last_result": "2026-12-02 05:38 blocked AUTOPILOT: blocked 04 B2 blindness guard refuses B2's own output files (protected tool, needs owner approval)",
- "consecutive_failures": 3,
+ "last_result": "2026-12-02 09:39 blocked AUTOPILOT: blocked 04 B2 blindness guard refuses B2 own output files (awaiting user decision in AUTOPILOT_INBOX.md)",
+ "consecutive_failures": 4,
  "open_blockers": 1,
  "waiting_for_user": 0,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-02T04:38:44Z · sources ok 213/233 · failing 2 · items 286222",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-02T08:39:15Z · sources ok 212/233 · failing 2 · items 286952",
  "framework_version": "2.0.1",
- "updated": "2026-12-02T04:38:46Z"
+ "updated": "2026-12-02T08:39:16Z"
 }
