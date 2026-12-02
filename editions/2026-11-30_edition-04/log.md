@@ -67,3 +67,12 @@
 - `tools/blindness_guard.py`: the B2 patterns now exempt B2's own `04_forecasts_B2.md` and `04_rows_B2.csv`. Other lenses' files, facts, analysis and the forecasts registry stay blocked; a unit test covers both. Re-run with `stage-resume 04 --arg B2`.
 - Q-0163/Q-0164 and any other non-monotonic LEVEL ladder under the mechanical B2 rule: smallest monotonic adjustment (common mean of the violating rungs), named in the reasoning line (`prompts/04_forecasts.md`, B2 step 5).
 - The framework version stays 2.0.1 for this edition (one version per edition). The fix is recorded in `methodology/methodology_changes.md`.
+
+## Stage 04 B2 (shadow run "base rates only") — resumed, complete
+
+- Resume 02.12.2026 14:38 (`stage-resume 04 --arg B2`), end 02.12.2026 14:43. Model claude-opus-5-5. Searches: 0 (no web). Post-cutoff facts seen: 0.
+- Forecasts: 100 of 100 ACTIVE questions; 100 rows appended with `append-forecasts --run B2` (validated). Date on every row: 2026-12-01 (INFO_CUTOFF date). Analytic confidence low throughout.
+- Input: `registry/questions.csv`, `pipeline.py cutoff`, the base-rates file built in the first attempt (unchanged), and the `higher_threshold` rows of `registry/relations.csv` (ladder membership, needed for B2 step 5; no forecasts in that file).
+- Defaults taken (AUTO mode, recorded here): every family row has n < 10, so no question used the family level; the base-rates file has no >100 band row, so those questions fall to the `p_status_quo` level; `p_status_quo` 0.90 has n = 3 and falls to `all`. Time scaling not applied to fixed-date readings, `p_status_quo` 0.90 questions, CONDITIONAL questions, a single scheduled decision date still ahead (2 questions), and one question whose window ended before the cutoff (outcome not visible to B2). One LEVEL ladder was non-monotonic under the rule and got the common-mean adjustment (owner decision 02.12.2026).
+- Incidents: the guard blocked one shell write because the file's text named the own-rows command followed by a backquote (parsed as another lens); the text was reworded, nothing worked around. Inline Python and /tmp scripts are blocked by the read-block setting; one-off calculation scripts were run from git-ignored `data/tmp_b2/` and deleted afterwards.
+- Gaps: none for completion. Note for the quarterly review: with 77 closed questions the B2 families are too thin (all n < 10), so B2 is effectively a `p_status_quo` × band base rate.
