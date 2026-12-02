@@ -3,3 +3,4 @@
 "01";"2026-09-23";"editions/2026-09-23_edition-01";"1.0.0";"v1.0";"not recorded";"32a635e";"f43c370";"wydanie-01";"";"Run in Polish with AI web search only (no harvester); translated to English 28.09.2026 (framework 1.0.1, content unchanged)."
 "02";"2026-10-07";"editions/2026-10-07_edition-02";"1.4.0";"v1.0";"claude-opus-5-5";"f09a1d4";"1bd6f1b";"edition-02";"1cc45e059fd2c8d1";"Framework 1.4.0 with the local harvester (started late, 05.10.2026); stage 02-G3 and stage 06 continued after interruptions; 10 VERIFY flags of stage 01 awaiting user approval."
 "03";"2026-11-16";"editions/2026-11-16_edition-03";"1.8.0";"v1.0";"claude-opus-5-5";"7840589";"a78df5d";"edition-03";"1f032123aa6fb006";""
+"04";"2026-11-30";"editions/2026-11-30_edition-04";"2.0.1";"v1.1";"claude-opus-5-5";"b50e93f";"8994793";"edition-04";"9c96576ff1f1b413";""
