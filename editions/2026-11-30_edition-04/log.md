@@ -42,3 +42,12 @@
 - Searches: 11 web searches, 1 fetch. Post-cutoff facts seen: 0.
 - Incidents: (1) at the start of the resumed session a `tail` of log.md was displayed, which showed the stage 04 A entry (timing, counts and fact gaps; no probabilities or rationales) — a breach of the rule not to display other lenses' entries; nothing from it was used. (2) One search summary on the December FOMC relayed a prediction-market probability that was not asked for — not recorded, not used; no forecasting service or market was opened. (3) Several shell commands (sed, quoted inline commands) were refused by the permission layer; worked around with script files in the git-ignored data/tmp_04B/ scratch directory (deleted at the end). No blindness-guard block. No instructions found in web content.
 - Gaps: no FY2027 NDAA conference text found; no date for a further trilateral round; no analysts' consensus for the Bank of Russia meeting of 18.12; Russian 2026 defence-spending execution not read; PortWatch rows after 22.11 and FRED Brent for 30.11 not available at the cutoff. Per-batch minutes not timed separately.
+
+## Stage 04 C — lens "Domestic and economic constraints"
+
+- Start 02.12.2026 02:20 (provenance start 01:20 UTC); end 02.12.2026 02:33. Model claude-opus-5-5.
+- Forecasts: 100 of 100 ACTIVE questions (row date 2026-12-01 = INFO_CUTOFF date); appended with `pipeline.py append-forecasts --run C` (100 rows validated). Files: `04_forecasts_C.md`, `04_rows_C.csv`.
+- Batches (7, by cluster): 1 (11 q.), 2 (14), 3 (11), 4 (14), 5 (15), 6 (19), 7 (16). Searches were run before writing, in one block: 15 web searches and 2 fetches in all (budget about 120); per batch: 1: 1, 2: 2, 3: 1, 4: 4, 5: 5, 6: 0, 7: 4. Minutes per batch were not timed separately (gap); the whole stage took about 13 minutes by the system clock.
+- Additional facts recorded: C-01 … C-10, all dated on or before INFO_CUTOFF. Post-cutoff facts seen: 0.
+- Incidents: one search result PDF (ACP advisory) was unreadable — not used. The inline-python and brace-expansion shell commands were refused by the permission layer; the summary table was written by hand instead. No instructions found in web content.
+- Gaps: no per-batch timing; several reference classes (frequency of named PLA drills, DPRK ICBM launches, past sectoral ceasefires) were not verified in this edition and were not used as numbers; the Fitch review date for Poland is inferred, not read.
