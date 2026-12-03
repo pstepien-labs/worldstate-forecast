@@ -69,6 +69,14 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(s['USA']['bloc'], 'USA')
         self.assertEqual(s['MLI']['bloc'], 'RUS')
 
+    def test_mutual_treaty_makes_only_the_stronger_party_patron(self):
+        self.ties += [{'tile': 'RUS', 'player': 'PAK', 'indicator': 'treaty', 'value': 1},
+                      {'tile': 'PAK', 'player': 'RUS', 'indicator': 'treaty', 'value': 1}]
+        self._write_ties()
+        s = self.sec(build.compute('05'))
+        self.assertEqual(s['RUS']['bloc'], 'RUS')
+        self.assertEqual(s['PAK']['patron'], 'RUS')            # treaty 40 beats China's arms 20
+
     def test_nested_bloc_follows_the_patron_chain(self):
         self.ties.append({'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1})
         self._write_ties()

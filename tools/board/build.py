@@ -148,7 +148,11 @@ def compute(edition, prev=None, decisive=None, p=None):
 
     def strong_enough(dim, tile, player):
         if dim == 'security':
-            return {'treaty', 'bases'} & flags.get((tile, player), set()) or mw.get(player, 0) >= ratio * mw.get(tile, 0)
+            # a binding tie (treaty, bases) needs only a stronger patron: in a mutual treaty the weaker party is not
+            # the patron (edition 05 baseline: Russia-DPRK treaty rows in both directions made DPRK Russia's patron)
+            if {'treaty', 'bases'} & flags.get((tile, player), set()):
+                return mw.get(player, 0) > mw.get(tile, 0)
+            return mw.get(player, 0) >= ratio * mw.get(tile, 0)
         return gdp.get(player, 0) >= ratio * gdp.get(tile, 0)
     prev, decisive = prev or {}, decisive or {}
     rows = []
