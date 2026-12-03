@@ -22,3 +22,6 @@ Status: partial. 23 tiles. About 12 searches and 4 fetches; the budget was far b
 
 ## Implausible camps
 No snapshot exists yet; nothing computed, nothing flagged.
+
+## Resume 03.12.2026 (AUTO)
+- Added: BHR MNNA (Presidential Determination 2002-10, presidency.ucsb.edu, 14.03.2002); ISR religion Jewish (Pew 2025). 2 searches/fetches more; Pew country table still unreadable, so 22 religion values stay empty. All other gaps above unchanged. Default: nothing written without a verified source. Status stays partial.
