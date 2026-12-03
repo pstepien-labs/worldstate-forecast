@@ -65,7 +65,9 @@ def wb_indicators(f=None):
     for key, code in WB_INDICATORS.items():
         data = _get_json(f, f'{WB_API}/country/all/indicator/{code}?format=json&per_page=20000&mrv=6',
                          raw_path('wb', f'{code}.json'))
-        for row in (data or [None, []])[1] or []:
+        if not data or len(data) < 2 or not data[1]:
+            raise SystemExit(f'World Bank indicator {code} could not be downloaded; rerun `python3 -m tools.board base`')
+        for row in data[1]:
             iso, v = row.get('countryiso3code'), row.get('value')
             if not iso or v is None:
                 continue
