@@ -7,6 +7,8 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 ## Blockers
 
+- 03.12.2026 · **Autopilot paused by the owner** (pivot to the World Board, `methodology/world_board_spec.md`). Edition 05 will not start on 14.12 under v1.1; the learning reports for edition 04, interim resolutions and Sunday repairs are paused too. The harvester keeps running. Resume only when the World Board stages are in place (`scripts/autopilot.sh resume`).
+
 ## Waiting for the user
 
 ## Decisions taken without the user
