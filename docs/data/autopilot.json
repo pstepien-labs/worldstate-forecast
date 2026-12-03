@@ -1,16 +1,16 @@
 {
- "edition": "04",
- "state_date": "2026-11-30",
- "edition_closed": true,
- "next_stage": null,
- "earliest_next_edition": "2026-12-14",
- "last_result": "2026-12-02 21:54 learn limit exit 1 (limit)",
+ "edition": "05",
+ "state_date": "2026-12-03",
+ "edition_closed": false,
+ "next_stage": "/g01",
+ "earliest_next_edition": null,
+ "last_result": "2026-12-03 17:20 limit exit 1 (limit)",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 0,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-03T09:54:41Z · sources ok 211/233 · failing 1 · items 292526",
- "framework_version": "2.0.2",
- "updated": "2026-12-03T09:54:42Z"
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-03T16:20:46Z · sources ok 213/233 · failing 1 · items 294276",
+ "framework_version": "3.0.0",
+ "updated": "2026-12-03T16:20:50Z"
 }
