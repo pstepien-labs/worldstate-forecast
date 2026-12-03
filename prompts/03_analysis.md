@@ -37,7 +37,7 @@ Editions that run on methodology v1.0 (`METHODOLOGY=v1.0` in `CURRENT.md`) follo
 - about 12 Q, 16 Y and 12 M horizons;
 - 3–4 tail questions (`tail = Y`, horizon M).
 
-Adopt existing ACTIVE questions that meet the rules (append a metadata row with the panel set; for v1.0 questions this is the RETRO row of step A, with the `panel` field filled), and create new ones for the rest. Newly created panel questions have type PANEL. Panel questions created under v1.0 that are not adopted run to their deadlines without replacement. List the panel in `03_question_bank_changes.md` with vector, driver, horizon class and form.
+Adopt an existing ACTIVE question only if it fits the targets: its horizon class is one the panel still needs, and its `impact` keeps the panel mean at 3.5 or more (owner decision 02.12.2026; edition 04 adopted 26 mostly short questions, which gave Q 12 / Y 23 / M 5 and a mean impact of 3.15). For an adopted question, append a metadata row with the panel set; for v1.0 questions this is the RETRO row of step A, with the `panel` field filled), and create new ones for the rest. Newly created panel questions have type PANEL. Panel questions created under v1.0 that are not adopted run to their deadlines without replacement. List the panel in `03_question_bank_changes.md` with vector, driver, horizon class and form.
 
 **C. Open questions: 20–30 new ones in every edition.**
 - **Origin.** At least 60% have origin LEDGER, CHAIN, DRIVER_GAP, QUIET or TAIL. A NEWS question names in `notes` the gate it passes: (a) a ledger cell moved outside its normal range, (b) a chain trigger or response, (c) a new chain involving a great power.
@@ -46,7 +46,9 @@ Adopt existing ACTIVE questions that meet the rules (append a metadata row with 
   - At least 20% are LEVEL questions, as ladders of 2–3 binary thresholds on one series and date (one cluster). Phrase every rung as "above X" so the ladder is monotonic, and append `higher_threshold` relations (a = the higher threshold).
   - When active chains exist, add at least 3 CONDITIONAL pairs: a trigger EVENT question plus "If <trigger> occurs between <dates>, will <actor> <response> within <N> days of it?" Append a `conditional_on` relation (a = conditional, b = trigger), and record `chain_id` and `actor` in the metadata.
   - Every M question has at least 2 SIGNPOST questions due within the quarter (`signpost_of` = the M question's ID).
-- **ACTIVE count:** at most 100 after the additions. When near the cap, add fewer open questions; panel questions take priority.
+- **ACTIVE count:** at most 100 after the additions, **not counting SIGNPOST questions** (methodology v1.1 amendment of 02.12.2026). When near the cap, add fewer open questions; panel questions take priority.
+
+**B2. Panel replacement (every edition).** Each panel question of the current set that resolved or was voided since the previous edition is replaced in this edition by a new panel question (`panel` = the current set, same vector, so 5 per vector stays). Choose the replacement to move the panel toward its targets: while the panel has fewer than 12 M questions, the replacement has horizon M; while the panel mean `impact` is below 3.5, its `impact` is 4 or 5. Driver floors and caps and the cluster cap still apply. Report in `03_question_bank_changes.md` the panel mix and mean impact before and after.
 
 **D. For every new question** append the question to `registry/questions.csv` (status ACTIVE; sequential IDs Q-0001, Q-0002…), with `p_status_quo` (mechanical rule, §4.8), `who_benefits`, `pir` (PIR-1 to PIR-8), `cluster` and `key_indicator`. **No forecast.** Then append its row to `registry/question_meta.csv`:
 - `rated_on`, `edition`, `driver`, `impact` (1–5), `decision` (0–2; for 2, name the user and decision in `notes`), `form`, `horizon`, `origin`;

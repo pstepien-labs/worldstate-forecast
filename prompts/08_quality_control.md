@@ -12,7 +12,8 @@ Only the report and its annexes may be corrected. **Forecasts and the registry a
 6. **Question bank.** Methodology v1.0 editions: horizon proportions (§3.3, with "by the next edition" = deadline ≤ STATE_DATE + 14 days), share of trivial questions (§3.8), coverage of the 8 vectors, panel completeness (40), open questions 20–30 and active questions about 90 or fewer. **Methodology v1.1 editions** (§4), using `python3 tools/scores.py --bank` for the counts:
    - panel: 40, 5 per vector, every driver ≥ 2 and ≤ 6, ≤ 3 per cluster, about 12 Q / 16 Y / 12 M, 3–4 tail questions;
    - open questions: 20–30, at most 50% Q, at least 25% Y, at least 15% M (signposts excluded), at least 20% LEVEL, at least 60% with an origin from the model, at least 3 CONDITIONAL pairs when active chains exist, and at least 2 signposts per M question;
-   - ACTIVE ≤ 100, and the panel's mean `impact` ≥ 3.5;
+   - ACTIVE without signposts ≤ 100 (amendment of 02.12.2026), and the panel's mean `impact` ≥ 3.5, or moving toward it;
+   - every panel question resolved since the previous edition has a replacement that moves the panel toward about 12 M and a mean impact of at least 3.5 (stage 03 B2);
    - every new question has exactly one `registry/question_meta.csv` row, written in stage 03 (its git commit precedes the freeze commit of stage 06);
    - every CONDITIONAL question has its trigger question and a `conditional_on` relation;
    - LEVEL rungs have `higher_threshold` relations.

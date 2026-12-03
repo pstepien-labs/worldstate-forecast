@@ -209,3 +209,10 @@ As in `prompts/Q_quarterly_review.md`, plus:
 ## 14. What we do not change until the next quarterly review
 
 Lenses, aggregation and red-team rules, the panel rules, the drivers, scales and score definitions. Process fixes only after user approval and an entry in `methodology_changes.md`.
+
+## Amendments
+
+**02.12.2026 (owner approval, framework 2.0.2; from edition 05).** Found by the check of edition 04, the first v1.1 edition:
+- **§4.1 ACTIVE cap.** The cap of 100 does not count SIGNPOST questions. Signposts serve the long questions, so counting them took the room the quiet list needed (India and Japan items were rejected in edition 04).
+- **§4.1 Panel adoption and replacement.** An existing question is adopted into the panel only if its horizon class and `impact` move the panel toward its targets. Each resolved or voided panel question is replaced in the next edition by a question that moves the panel toward about 12 M and a mean impact of at least 3.5. The cause: edition 04 adopted 26 mostly short questions, which gave Q 12 / Y 23 / M 5 and a mean impact of 3.15.
+

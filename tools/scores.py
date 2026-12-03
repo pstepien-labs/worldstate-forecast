@@ -440,7 +440,8 @@ def bank_report(questions, bank, relations, edition=None):
     pr = out.append
     active = [k for k, q in questions.items() if q.get('status', '').upper() == 'ACTIVE']
     pr('# Question bank (methodology v1.1 §4)\n')
-    pr(f'ACTIVE questions: **{len(active)}** (cap 100)\n')
+    nosp = [k for k in active if bank.form(k) != 'SIGNPOST']
+    pr(f'ACTIVE questions: **{len(active)}** · without signposts: **{len(nosp)}** (cap 100, signposts not counted; amendment 02.12.2026)\n')
     panel_sets = sorted({bank.panel(k) for k in questions if bank.panel(k)})
     cur_panel = panel_sets[-1] if panel_sets else ''
     panel = [k for k in active if cur_panel and bank.panel(k) == cur_panel]

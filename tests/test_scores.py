@@ -105,6 +105,7 @@ class ScoresV11Test(unittest.TestCase):
     def test_bank_counts(self):
         out = run(self.root, '--bank')
         self.assertIn('ACTIVE questions: **2**', out)
+        self.assertIn('without signposts: **1**', out)  # Q-0004 is a signpost (amendment 02.12.2026)
         self.assertIn('panel questions active: 2', out)
         self.assertIn('Panel tail questions: 1', out)
         self.assertIn('| D2 | 1 | 1 ⚠ |', out)
