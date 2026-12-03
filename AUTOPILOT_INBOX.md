@@ -7,7 +7,6 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 ## Blockers
 
-- 03.12.2026 · **Autopilot paused by the owner** (pivot to the World Board, `methodology/world_board_spec.md`). Edition 05 will not start on 14.12 under v1.1; the learning reports for edition 04, interim resolutions and Sunday repairs are paused too. The harvester keeps running. Resume only when the World Board stages are in place (`scripts/autopilot.sh resume`).
 
 ## Waiting for the user
 
@@ -20,3 +19,4 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 - 22.11.2026 owner decisions on the three repair items: `ypa_ye` replaces `saba_ye`; ypagency.net, kcna.kp and rodong.rep.kp are in `no_republish.txt`; `dw_turkce` fills TR:western; the over-coverage flag never blocks a missing required role (`prompts/H_harvest.md` 3a). Repair no longer stops the harvester (framework 2.0.1).
 - 30.11.2026 edition 04 stage 02 G1: a start recorded at 21:05 had written no output; the stage was continued with `stage-resume` (rule 3.10) instead of a second start. Two gaps recorded in the same form in editions 02 and 03 were listed as standing gaps and given no further budget (third-party front assessment; Russian official reaction to a US base in Poland). Details: `editions/2026-11-30_edition-04/log.md`.
 - 02.12.2026 owner decision on the edition-04 B2 blocker: the guard now lets B2 write and append its own files and still blocks every other lens file (`tests/test_blindness_guard.py`); non-monotonic LEVEL ladders in B2 get the smallest monotonic adjustment (`prompts/04_forecasts.md`, B2 step 5). No framework version bump during the edition. Stage 03 and keyword fixes follow after edition 04 closes.
+- 03.12.2026 framework 3.0.0 / methodology v2.0 (the World Board, P-0046): the autopilot resumes with edition 05 on state date 03.12.2026 (`AUTOPILOT_NEXT_STATE_DATE`); the v1.x learning loop is off. Edition 05 runs stage BB (baseline) first. The economic dimension needs `COMTRADE_API_KEY` in `.env`; without it the economic map stays empty this edition.
