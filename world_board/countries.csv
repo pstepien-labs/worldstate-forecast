@@ -9,14 +9,14 @@ ARG;Argentina;Latin America & Caribbean;Y;;;;;;G5;;
 ARM;Armenia;Europe & Central Asia;Y;;;;;;G1;;
 ASM;American Samoa;East Asia & Pacific;N;USA;;;;;;;
 ATG;Antigua and Barbuda;Latin America & Caribbean;Y;;;;;;G5;;
-AUS;Australia;East Asia & Pacific;Y;;;;;;G4;;
+AUS;Australia;East Asia & Pacific;Y;;;;;Christian;G4;;Pew 2025 (Christians 47%, unaffiliated 42%, 2020) https://www.pewresearch.org/religion/2025/06/09/religion-in-asia-and-the-pacific/ 03.12.2026
 AUT;Austria;Europe & Central Asia;Y;;;;;;G1;;
 AZE;Azerbaijan;Europe & Central Asia;Y;;;;;;G1;;
 BDI;Burundi;Sub-Saharan Africa;Y;;;;;;G3;;
 BEL;Belgium;Europe & Central Asia;Y;;;;;;G1;;
 BEN;Benin;Sub-Saharan Africa;Y;;;;;;G3;;
 BFA;Burkina Faso;Sub-Saharan Africa;Y;;;;;;G3;;
-BGD;Bangladesh;South Asia;Y;;;;;;G4;;
+BGD;Bangladesh;South Asia;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 91.1%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 BGR;Bulgaria;Europe & Central Asia;Y;;;;;;G1;;
 BHR;Bahrain;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 BHS;Bahamas, The;Latin America & Caribbean;Y;;;;;;G5;;
@@ -27,15 +27,15 @@ BMU;Bermuda;North America;N;GBR;;;;;;;
 BOL;Bolivia;Latin America & Caribbean;Y;;;;;;G5;;
 BRA;Brazil;Latin America & Caribbean;Y;;;;;;G5;;
 BRB;Barbados;Latin America & Caribbean;Y;;;;;;G5;;
-BRN;Brunei Darussalam;East Asia & Pacific;Y;;;;;;G4;;
-BTN;Bhutan;South Asia;Y;;;;;;G4;;
+BRN;Brunei Darussalam;East Asia & Pacific;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 82.2%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
+BTN;Bhutan;South Asia;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 75%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 BWA;Botswana;Sub-Saharan Africa;Y;;;;;;G3;;
 CAF;Central African Republic;Sub-Saharan Africa;Y;;;;;;G3;;
 CAN;Canada;North America;Y;;;;;;G5;;
 CHE;Switzerland;Europe & Central Asia;Y;;;;;;G1;;
 CHI;Channel Islands;Europe & Central Asia;N;GBR;;;;;;;
 CHL;Chile;Latin America & Caribbean;Y;;;;;;G5;;
-CHN;China;East Asia & Pacific;Y;;;;;;G4;;
+CHN;China;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew 2025 (unaffiliated 90%, 2020) https://www.pewresearch.org/religion/2025/06/09/religion-in-asia-and-the-pacific/ 03.12.2026
 CIV;Cote d'Ivoire;Sub-Saharan Africa;Y;;;;;;G3;;
 CMR;Cameroon;Sub-Saharan Africa;Y;;;;;;G3;;
 COD;Congo, Dem. Rep.;Sub-Saharan Africa;Y;;;;;;G3;;
@@ -86,9 +86,9 @@ HND;Honduras;Latin America & Caribbean;Y;;;;;;G5;;
 HRV;Croatia;Europe & Central Asia;Y;;;;;;G1;;
 HTI;Haiti;Latin America & Caribbean;Y;;;;;;G5;;
 HUN;Hungary;Europe & Central Asia;Y;;;;;;G1;;
-IDN;Indonesia;East Asia & Pacific;Y;;;;;;G4;;
+IDN;Indonesia;East Asia & Pacific;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 87.0%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 IMN;Isle of Man;Europe & Central Asia;N;GBR;;;;;;;
-IND;India;South Asia;Y;;;;;;G4;;
+IND;India;South Asia;Y;;;;;Hindu;G4;;Pew 2025 (Hindu 79%, 2020) https://www.pewresearch.org/religion/2025/06/09/religion-in-asia-and-the-pacific/ 03.12.2026
 IRL;Ireland;Europe & Central Asia;Y;;;;;;G1;;
 IRN;Iran, Islamic Rep.;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 IRQ;Iraq;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
@@ -97,22 +97,22 @@ ISR;Israel;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;Jewish;G2;;Pe
 ITA;Italy;Europe & Central Asia;Y;;;;;;G1;;
 JAM;Jamaica;Latin America & Caribbean;Y;;;;;;G5;;
 JOR;Jordan;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
-JPN;Japan;East Asia & Pacific;Y;;;;;;G4;;
+JPN;Japan;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew (unaffiliated about 57%; search summary) https://www.pewresearch.org/religion/2024/06/17/religious-landscape-and-change-in-east-asia/ 03.12.2026
 KAZ;Kazakhstan;Europe & Central Asia;Y;;;;;;G1;;
 KEN;Kenya;Sub-Saharan Africa;Y;;;;;;G3;;
 KGZ;Kyrgyz Republic;Europe & Central Asia;Y;;;;;;G1;;
-KHM;Cambodia;East Asia & Pacific;Y;;;;;;G4;;
+KHM;Cambodia;East Asia & Pacific;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 97%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 KIR;Kiribati;East Asia & Pacific;Y;;;;;;G4;;
 KNA;St. Kitts and Nevis;Latin America & Caribbean;Y;;;;;;G5;;
-KOR;Korea, Rep.;East Asia & Pacific;Y;;;;;;G4;;
+KOR;Korea, Rep.;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew 2025 appendix B (unaffiliated 48.3%, Buddhist 19%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 KWT;Kuwait;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
-LAO;Lao PDR;East Asia & Pacific;Y;;;;;;G4;;
+LAO;Lao PDR;East Asia & Pacific;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 64%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 LBN;Lebanon;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 LBR;Liberia;Sub-Saharan Africa;Y;;;;;;G3;;
 LBY;Libya;Middle East, North Africa, Afghanistan & Pakistan;Y;;;Y;rival authorities in Tripoli and the east;;G2;;split confirmed by BB G2 03.12.2026: GNU (Dbeibah) in Tripoli vs Government of National Stability (Hamad, LNA/Haftar) in the east; https://www.securitycouncilreport.org/monthly-forecast/2026-08/libya-69.php
 LCA;St. Lucia;Latin America & Caribbean;Y;;;;;;G5;;
 LIE;Liechtenstein;Europe & Central Asia;Y;;;;;;G1;;
-LKA;Sri Lanka;South Asia;Y;;;;;;G4;;
+LKA;Sri Lanka;South Asia;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 70%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 LSO;Lesotho;Sub-Saharan Africa;Y;;;;;;G3;;
 LTU;Lithuania;Europe & Central Asia;Y;;;;;;G1;;
 LUX;Luxembourg;Europe & Central Asia;Y;;;;;;G1;;
@@ -123,21 +123,21 @@ MAR;Morocco;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 MCO;Monaco;Europe & Central Asia;Y;;;;;;G1;;
 MDA;Moldova;Europe & Central Asia;Y;;;;;;G1;;
 MDG;Madagascar;Sub-Saharan Africa;Y;;;;;;G3;;
-MDV;Maldives;South Asia;Y;;;;;;G4;;
+MDV;Maldives;South Asia;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 94.1%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 MEX;Mexico;Latin America & Caribbean;Y;;;;;;G5;;
 MHL;Marshall Islands;East Asia & Pacific;Y;;;;;;G4;;
 MKD;North Macedonia;Europe & Central Asia;Y;;;;;;G1;;
 MLI;Mali;Sub-Saharan Africa;Y;;;;;;G3;;
 MLT;Malta;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
-MMR;Myanmar;East Asia & Pacific;Y;;;Y;military government and armed resistance;;G4;;split confirmed 03.12.2026: junta (elections 12.2025-01.2026, held in about 42% of territory) vs NUG and ethnic armed organisations, neither controls all territory; https://acleddata.com/report/myanmars-military-elections-will-not-lead-peace-or-improvement-political-crisis
+MMR;Myanmar;East Asia & Pacific;Y;;;Y;military government and armed resistance;Buddhist;G4;;split confirmed 03.12.2026: junta (elections 12.2025-01.2026, held in about 42% of territory) vs NUG and ethnic armed organisations, neither controls all territory; https://acleddata.com/report/myanmars-military-elections-will-not-lead-peace-or-improvement-political-crisis; religion: Pew 2025 (Buddhist 89%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 MNE;Montenegro;Europe & Central Asia;Y;;;;;;G1;;
-MNG;Mongolia;East Asia & Pacific;Y;;;;;;G4;;
+MNG;Mongolia;East Asia & Pacific;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 51%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 MNP;Northern Mariana Islands;East Asia & Pacific;N;USA;;;;;;;
 MOZ;Mozambique;Sub-Saharan Africa;Y;;;;;Christianity;G3;;Pew 2025 (Christians about 61%, 2020) https://www.pewresearch.org/religion/2025/06/09/religion-in-sub-saharan-africa/ 03.12.2026
 MRT;Mauritania;Sub-Saharan Africa;Y;;;;;;G3;;
 MUS;Mauritius;Sub-Saharan Africa;Y;;;;;;G3;;
 MWI;Malawi;Sub-Saharan Africa;Y;;;;;;G3;;
-MYS;Malaysia;East Asia & Pacific;Y;;;;;;G4;;
+MYS;Malaysia;East Asia & Pacific;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 64.1%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 NAM;Namibia;Sub-Saharan Africa;Y;;;;;;G3;;
 NCL;New Caledonia;East Asia & Pacific;N;FRA;;;;;;;
 NER;Niger;Sub-Saharan Africa;Y;;;;;;G3;;
@@ -145,19 +145,19 @@ NGA;Nigeria;Sub-Saharan Africa;Y;;;;;;G3;;
 NIC;Nicaragua;Latin America & Caribbean;Y;;;;;;G5;;
 NLD;Netherlands;Europe & Central Asia;Y;;;;;Unaffiliated;G1;;Pew 2025 (unaffiliated 54%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 NOR;Norway;Europe & Central Asia;Y;;;;;;G1;;
-NPL;Nepal;South Asia;Y;;;;;;G4;;
+NPL;Nepal;South Asia;Y;;;;;Hindu;G4;;Pew 2025 (Hindu 81%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 NRU;Naoero;East Asia & Pacific;Y;;;;;;G4;;
 NZL;New Zealand;East Asia & Pacific;Y;;;;;;G4;;
 OMN;Oman;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 PAK;Pakistan;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 PAN;Panama;Latin America & Caribbean;Y;;;;;;G5;;
 PER;Peru;Latin America & Caribbean;Y;;;;;;G5;;
-PHL;Philippines;East Asia & Pacific;Y;;;;;;G4;;
+PHL;Philippines;East Asia & Pacific;Y;;;;;Christian;G4;;Pew 2025 appendix B (Christian 91.5%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 PLW;Palau;East Asia & Pacific;Y;;;;;;G4;;
 PNG;Papua New Guinea;East Asia & Pacific;Y;;;;;;G4;;
 POL;Poland;Europe & Central Asia;Y;;;;;;G1;;
 PRI;Puerto Rico (US);Latin America & Caribbean;N;USA;;;;;;;
-PRK;Korea, Dem. People's Rep.;East Asia & Pacific;Y;;;;;;G4;;
+PRK;Korea, Dem. People's Rep.;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew (unaffiliated 73%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 PRT;Portugal;Europe & Central Asia;Y;;;;;;G1;;
 PRY;Paraguay;Latin America & Caribbean;Y;;;;;;G5;;
 PSE;West Bank and Gaza;Middle East, North Africa, Afghanistan & Pakistan;Y;;UN observer state, partially recognised;;;;G2;;
@@ -189,7 +189,7 @@ SYR;Syrian Arab Republic;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;
 TCA;Turks and Caicos Islands;Latin America & Caribbean;N;GBR;;;;;;;
 TCD;Chad;Sub-Saharan Africa;Y;;;;;;G3;;
 TGO;Togo;Sub-Saharan Africa;Y;;;;;;G3;;
-THA;Thailand;East Asia & Pacific;Y;;;;;;G4;;
+THA;Thailand;East Asia & Pacific;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 94%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 TJK;Tajikistan;Europe & Central Asia;Y;;;;;;G1;;
 TKM;Turkmenistan;Europe & Central Asia;Y;;;;;;G1;;
 TLS;Timor-Leste;East Asia & Pacific;Y;;;;;;G4;;
@@ -208,7 +208,7 @@ VCT;St. Vincent and the Grenadines;Latin America & Caribbean;Y;;;;;;G5;;
 VEN;Venezuela, RB;Latin America & Caribbean;Y;;;;;;G5;;
 VGB;British Virgin Islands;Latin America & Caribbean;N;GBR;;;;;;;
 VIR;Virgin Islands (U.S.);Latin America & Caribbean;N;USA;;;;;;;
-VNM;Viet Nam;East Asia & Pacific;Y;;;;;;G4;;
+VNM;Viet Nam;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew (unaffiliated about 68%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 VUT;Vanuatu;East Asia & Pacific;Y;;;;;;G4;;
 WSM;Samoa;East Asia & Pacific;Y;;;;;;G4;;
 XKX;Kosovo;Europe & Central Asia;Y;;partially recognised;;;;G1;;

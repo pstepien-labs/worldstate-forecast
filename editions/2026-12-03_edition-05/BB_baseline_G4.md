@@ -26,3 +26,18 @@ Status: partial. About 20 searches, 8 fetches (AUTO mode). A rerun continues fro
 
 ## Implausible camps
 No snapshot computed yet; nothing flagged.
+
+## Resume (AUTO, 04.12.2026): rows added
+- security_ties.csv, 7 rows: PLW-USA treaty (COFA defence authority, DOI/State transmittal 2023, CRS IF12194); THA-USA mnna (Federal Register 14.01.2004); KHM-CHN bases (Ream, AMTI and RFA; presence only, Cambodia denies exclusivity) and KHM-CHN exercises (Golden Dragon 2026, SCMP); MMR-RUS exercises (Tiger-2026, Lowy 14.09.2026, RFA 23.07.2026) and MMR-RUS trainers (Irrawaddy, Fulcrum; outlets critical of the junta, no official statement).
+- countries.csv: religion filled for 21 of 37 tiles (AUS, BGD, BRN, BTN, CHN, IDN, IND, JPN, KHM, KOR, LAO, LKA, MDV, MMR, MNG, MYS, NPL, PHL, PRK, THA, VNM) from Pew pages; JPN, PRK and VNM figures came via search summaries of Pew pages. The PDF appendix could not be read as text.
+- About 16 searches, 5 fetches. No forbidden domain; no instructions in content.
+
+## Checked, not written (resume)
+- Japan-Philippines RAA in force 11.09.2025 (DFA): a status-of-forces agreement, not a listed indicator and not a player-pair tie; exercise DOSHIN BAYANIHAN 5-25 (10.2025) noted but the tile's strongest tie is the USA; not written.
+- India-Russia RELOS (signed 18.02.2025, ratified 12.2025): a logistics-access agreement, no stationing in use found; not written. Russian Tu-95 visit to Da Nang 17.11.2026 (two days): a visit, not presence.
+- Manila Pact (THA): no current dated primary source for a defence clause; no treaty row. Vietnam, Laos, Singapore US/Chinese access: no primary source read.
+- Taiwan arms supplier share and SIPRI shares for BGD, MMR, LKA, KHM, NPL, LAO: not available in readable form.
+
+## Remaining gaps
+- Religion for 16 tiles (FJI, FSM, KIR, MHL, NRU, NZL, PLW, PNG, SGP, SLB, TLS, TON, TUV, VUT, WSM, TWN): the Pew country table is only in PDF/dataset form.
+- Power projection (no sourced components). Trainers/exercises for most small tiles; Pine Gap; Chinese airfield in Laos is construction only.
