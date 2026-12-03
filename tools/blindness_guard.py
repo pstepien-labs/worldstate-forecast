@@ -109,7 +109,7 @@ def decide(tool, inp, stage, arg):
             if not (rdir and m.group(0).startswith(rdir)):
                 return 'a replay may not open another edition'
         return None
-    if stage not in ('03', 'W', '04', '05'):
+    if stage not in ('03', 'W', '04', '05', 'BF'):
         return None
     if tool == 'WebSearch' and ODDS_WORDS.search(text):
         return 'searches for odds, betting or prediction markets are forbidden in stages 03-05 and W (rule 3.8)'
@@ -139,6 +139,13 @@ def decide(tool, inp, stage, arg):
         lr = re.search(r'lens-rows\s+(\S+)', text)
         if lr and lr.group(1) != lens:
             return f'lens {lens} may read only its own rows (rule 3.8)'
+    if stage == 'BF':  # methodology v2.0 board forecasts: the official run reads its own rows only (rule 3.8)
+        if re.search(r'forecasts\.csv', text):
+            cmd = text.strip()
+            ok = re.match(r'^python3 tools/pipeline\.py (lens-rows AGG_RT|append-forecasts)\b', cmd) and not re.search(r'[;&|`$<>]', cmd)
+            if not ok:
+                return ('stage BF uses registry/forecasts.csv only through `python3 tools/pipeline.py lens-rows AGG_RT` '
+                        'and `python3 tools/pipeline.py append-forecasts <file> --run AGG_RT` (rule 3.8)')
     return None
 
 

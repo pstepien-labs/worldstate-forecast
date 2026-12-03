@@ -1,3 +1,5 @@
+> **Methodology v2.0 editions (from edition 05):** follow `prompts/07_report_v2.md` instead of this file.
+
 # Stage 07 — Edition report
 
 **Input:** all files of the current edition, the previous report, `01_scores.md`.

@@ -35,6 +35,10 @@ STAGES = {
     '01': ('prompts/01_resolutions.md', 'Resolutions and scores'),
     '02': ('prompts/02_collection.md', 'Fact collection'),
     'W': ('prompts/W_world_model.md', 'World model update (methodology v1.1)'),
+    'BB': ('prompts/BB_board_baseline.md', 'World Board baseline: sourced structural ties (methodology v2.0)'),
+    'MS': ('prompts/MS_moves_sweep.md', 'Moves sweep of one group of tiles (methodology v2.0)'),
+    'BU': ('prompts/BU_board_update.md', 'Board update: compute, maps, shifts, swing board (methodology v2.0)'),
+    'BF': ('prompts/BF_board_forecasts.md', 'Board forecasts and freeze (methodology v2.0)'),
     '03': ('prompts/03_analysis.md', 'Analysis and question bank'),
     '04': ('prompts/04_forecasts.md', 'Forecasts of one lens'),
     '05': ('prompts/05_red_team.md', 'Red team'),
@@ -116,7 +120,7 @@ def dirty_paths():
     return [x[3:] for x in out.splitlines() if x.strip()]
 
 
-SEQUENCE_STAGES = {'00', 'H', '01', '02', 'W', '03', '04', '05', '06', '07', '08'}
+SEQUENCE_STAGES = {'00', 'H', '01', '02', 'W', 'BB', 'MS', 'BU', 'BF', '03', '04', '05', '06', '07', '08'}
 
 
 def now():
@@ -238,6 +242,19 @@ def edition_framework(recs):
     return tuple(int(x) for x in framework_version().split('.')[:3]) if not recs else (0,)
 
 
+def baseline_needed(cur, recs):
+    """Stage BB runs in an edition when no earlier edition has a board snapshot, when it already started in this
+    edition, or when world_board/BASELINE_DUE exists (yearly rebuild, or the owner asks for one)."""
+    if any(r.get('stage') == 'BB' for r in recs) or os.path.exists(os.path.join(ROOT, 'world_board', 'BASELINE_DUE')):
+        return True
+    board = os.path.join(ROOT, 'world_board', 'board.csv')
+    nr = cur.get('NR', '00')
+    if not os.path.exists(board):
+        return True
+    with open(board, encoding='utf-8-sig') as f:
+        return not any(line.split(';', 1)[0] < nr for line in f.read().splitlines()[1:] if line.strip())
+
+
 def edition_done_map(cur):
     """Which stages are complete in the current edition (provenance first, files as fallback)."""
     d = os.path.join(ROOT, cur.get('DIRECTORY', ''))
@@ -261,6 +278,20 @@ def edition_done_map(cur):
         ('H', 'digest', '/gH digest', done('H', 'digest', ['02_harvest/manifest.json'])),
         ('01', None, '/g01', done('01', None, ['01_resolutions.md'])),
     ]
+    if edition_framework(recs) >= (3, 0, 0):  # World Board (methodology v2.0): editions started on framework 3.0+
+        groups = ('G1', 'G2', 'G3', 'G4', 'G5')
+        if baseline_needed(cur, recs):
+            for g in groups:
+                steps.append(('BB', g, f'/gBB {g}', done('BB', g, [f'BB_baseline_{g}.md'])))
+        for g in groups:
+            steps.append(('MS', g, f'/gMS {g}', done('MS', g, [f'MS_moves_{g}.md'])))
+        steps += [
+            ('BU', None, '/gBU', done('BU', None, ['BU_board.md'])),
+            ('BF', None, '/gBF', done('BF', None, ['BF_forecasts.md'])),
+            ('07', None, '/g07', done('07', None, ['07_report.md'])),
+            ('08', None, '/g08', done('08', None, ['08_quality_control.md']) and (tag in tags or 'wydanie-' + nr in tags)),
+        ]
+        return steps
     for g in ('G1', 'G2', 'G3', 'G4'):
         steps.append(('02', g, f'/g02 {g}', done('02', g, [f'02_facts/{g}.md'])))
     if edition_framework(recs) >= (2, 0, 0):  # world model stage (methodology v1.1 §3): editions started on 2.0+
@@ -308,6 +339,10 @@ STAGE_TEXT = {
     '01': 'Resolve questions whose deadline has passed and compute accuracy scores',
     '02': 'Collect and verify facts for one group of topics',
     'W': 'Update the world model: power ledger, chains, actor models, model question candidates',
+    'BB': 'World Board baseline: research and source treaties, bases, trainers, power projection for one group',
+    'MS': 'Sweep the moves of the window for one group of tiles (only binding or physical acts)',
+    'BU': 'Compute the board, draw the maps, explain the shifts and the swing board',
+    'BF': 'Board forecasts (one session), then freeze',
     '03': 'Analysis and question bank',
     '04': 'Blind forecast by one lens',
     '05': 'Red team: challenge the analysis and the forecasts',
@@ -343,8 +378,9 @@ def compute_state():
         st['site_done'] = bool(sh('git', 'log', '-1', '--format=%h', '--extended-regexp',
                                   f'--grep=^edition-{nr_} site'))
         st['publish_blocked'] = critical_open(os.path.join(ROOT, cur['DIRECTORY'], '08_quality_control.md'))
-        st['brief_done'] = all(os.path.exists(os.path.join(ROOT, 'docs', 'briefs', f'edition-{nr_}.{x}')) for x in ('html', 'pdf')) \
-            and os.path.isdir(os.path.join(ROOT, 'social', 'cards', f'edition-{nr_}'))
+        st['brief_done'] = (all(os.path.exists(os.path.join(ROOT, 'docs', 'briefs', f'edition-{nr_}.{x}')) for x in ('html', 'pdf'))
+                            and os.path.isdir(os.path.join(ROOT, 'social', 'cards', f'edition-{nr_}'))) \
+            or edition_framework(load_prov(cur)) >= (3, 0, 0)  # v2.0: the one-page report replaces the brief
         prev = datetime.strptime(cur['STATE_DATE'], '%Y-%m-%d').date()
         earliest = prev + timedelta(days=MIN_GAP_DAYS)
         nr = f"{int(cur.get('NR', '0')) + 1:02d}"

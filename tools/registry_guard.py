@@ -22,8 +22,11 @@ APPEND_ONLY = ('forecasts.csv', 'benchmarks.csv', 'resolutions.csv', 'question_m
 MUTABLE_QUESTION_FIELDS = {'status', 'notes'}
 
 
+BOARD_APPEND_ONLY = ('world_board/board.csv', 'world_board/moves.csv')  # methodology v2.0 (CLAUDE.md rule 3.19)
+
+
 def load(ref, name):
-    rel = f'registry/{name}'
+    rel = name if '/' in name else f'registry/{name}'
     if ref is None:
         p = os.path.join(ROOT, rel)
         if not os.path.exists(p):
@@ -42,7 +45,7 @@ def lines(text):
 
 def check(base_ref, head_ref=None):
     problems = []
-    for name in APPEND_ONLY:
+    for name in APPEND_ONLY + BOARD_APPEND_ONLY:
         b, h = load(base_ref, name), load(head_ref, name)
         if b is None:
             continue

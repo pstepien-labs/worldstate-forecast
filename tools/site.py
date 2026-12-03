@@ -139,6 +139,44 @@ def page_head(cfg, desc):
 
 
 
+
+def board_section():
+    """Methodology v2.0: maps, scoreboard, shifts and swing board from world_board/board_latest.json (no new probabilities)."""
+    p = os.path.join(ROOT, 'world_board', 'board_latest.json')
+    if not os.path.exists(p):
+        return '<p class="ledger-note">The first World Board edition (edition 05) is being built. Its maps and scoreboard will appear here.</p>'
+    b = json.load(open(p, encoding='utf-8'))
+    ed, names, tiles = b['edition'], b.get('names', {}), b['tiles']
+    out_dir = os.path.join(ROOT, 'docs', 'board')
+    os.makedirs(out_dir, exist_ok=True)
+    imgs = []
+    for dim, label in (('security', 'Security camps'), ('economic', 'Economic camps')):
+        src = os.path.join(ROOT, 'world_board', 'maps', f'{dim}_{ed}.svg')
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(out_dir, f'{dim}.svg'))
+            imgs.append(f'<figure style="margin:18px 0"><img src="board/{dim}.svg" alt="{label}, edition {e(ed)}" style="width:100%;height:auto"></figure>')
+    camp = lambda c: {'USA': 'US camp', 'CHN': 'China camp', 'RUS': 'Russia camp', 'EU': 'EU camp', 'NONE': 'non-aligned'}.get(c, names.get(c, c) + ' bloc')
+    sb = b.get('scoreboard', {})
+    rows = []
+    for dim, key, lab in (('security', 'military_weight', 'military weight'), ('economic', 'gdp_reach', 'GDP reach')):
+        for c, v in sorted(sb.get(dim, {}).items(), key=lambda kv: -kv[1].get(key, 0)):
+            if v.get(key, 0) < 0.005 and c != 'NONE':
+                continue
+            rows.append(f'<tr><td class="k">{e(dim)}</td><td>{e(camp(c))}</td><td class="mono" data-label="Share">{v.get(key, 0) * 100:.1f}% {lab}</td>'
+                        f'<td class="mono" data-label="Countries">{v.get("tiles", 0)}</td></tr>')
+    table = ('<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Dimension</th><th>Camp</th><th>Share</th><th>Countries</th></tr></thead><tbody>'
+             + ''.join(rows) + '</tbody></table></div>') if rows else ''
+    shifts = [t for t in tiles if t.get('change') and 'structural' not in t.get('change', '')]
+    sh = ''.join(f'<li><b>{e(names.get(t["tile"], t["tile"]))}</b> ({e(t["dimension"])}): {e(t["change"])}</li>' for t in shifts[:12])
+    swing = sorted([t for t in tiles if str(t.get('firmness')) in ('0', '1') and t.get('patron') not in ('NONE', '')],
+                   key=lambda t: (int(t['firmness']), t['tile']))[:12]
+    sw = ', '.join(e(names.get(t['tile'], t['tile'])) for t in swing)
+    return (''.join(imgs) + table
+            + (f'<p style="margin-top:16px"><b>Shifts in edition {e(ed)}:</b></p><ul>{sh}</ul>' if sh else
+               f'<p class="ledger-note">Edition {e(ed)} is the baseline: no shifts yet. From the next edition, every move that changes a country\'s camp is listed here with its sources.</p>')
+            + (f'<p class="ledger-note">Swing board (contested or leaning): {sw}.</p>' if sw else ''))
+
+
 def newest_methodology():
     """Newest methodology file (the one in force for the next edition), e.g. 'methodology/methodology_v1.1.md'."""
     best = (1, 0)
@@ -334,7 +372,7 @@ def build():
                  'STATS': stats_html, 'LEDGER': '\n        '.join(rows), 'LEDGER_NOTE': ledger_note, 'TRACK': track,
                  'DATA_ROWS': data_html, 'SUPPORT': support, 'CONTACT': contact, 'FOOTER_META': footer,
                  'SOURCES': e(cfg.get('harvest_sources', '')), 'LANGUAGES': e(cfg.get('harvest_languages', '')),
-                 'DRIVERS': driver_coverage(questions)}.items():
+                 'BOARD': board_section()}.items():
         tpl = tpl.replace('{{' + k + '}}', v)
     assert '{{' not in tpl, 'unfilled placeholder in site/template.html'
 

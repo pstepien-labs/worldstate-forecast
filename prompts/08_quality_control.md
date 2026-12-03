@@ -1,3 +1,15 @@
+> **Methodology v2.0 editions (from edition 05):** items 1, 2, 4, 5, 8, 9 and 10 apply as written. Items 3, 6 and 7 are replaced by:
+> - **3v2. Forecasts:** every new and every active board question has an AGG_RT row of this edition, all dated by this edition, and the freeze commit precedes stage 07; `question_meta.csv` rows were written before the freeze.
+> - **6v2. Board:**
+>   - `python3 -m tools.board check` prints OK;
+>   - `world_board/board.csv` gained exactly one snapshot for this edition and no earlier row changed;
+>   - every shift in the report has a move with a primary or two independent sources;
+>   - every move in `moves.csv` of this edition has sources and a type of methodology v2.0 §5.1;
+>   - no report item rests on a statement alone.
+> - **7v2. Sources:** each swing tile has at least two sources from different sides in its sweep, or the gap is recorded.
+>
+> **Critical** in v2.0 also covers: a board snapshot edited after it was written; a shift reported without a move; a forecast appended after the freeze commit.
+
 # Stage 08 — Quality control and closing the edition
 
 Only the report and its annexes may be corrected. **Forecasts and the registry are never corrected** — discrepancies in them are only recorded.

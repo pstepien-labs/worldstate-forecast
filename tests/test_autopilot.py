@@ -123,6 +123,36 @@ class ConfTest(unittest.TestCase):
         self.assertEqual(ap.load_conf(p, env={'AUTOPILOT_MODEL': 'm2'})['AUTOPILOT_MODEL'], 'm2')
 
 
+class EarlyEditionTest(unittest.TestCase):
+    """Framework 3.0: AUTOPILOT_NEXT_STATE_DATE starts the next edition early, once; AUTOPILOT_LEARN=off skips L1-L5."""
+
+    def st(self, **kw):
+        base = {'edition_closed': True, 'brief_done': True, 'site_done': True, 'publish_blocked': False,
+                'can_start_next_edition': False, 'earliest_state_date': '2026-12-14', 'state_date': '2026-11-30',
+                'next_edition': '05', 'edition': '04', 'directory': 'editions/x'}
+        base.update(kw)
+        return base
+
+    def decide(self, st, conf, now):
+        c = dict(ap.DEFAULTS)
+        c.update(conf)
+        return ap.decide(st, {'learn_done_for': '03'}, c, now, root='/nonexistent')
+
+    def test_early_date_starts_edition_once(self):
+        from datetime import datetime
+        a, why = self.decide(self.st(), {'AUTOPILOT_NEXT_STATE_DATE': '2026-12-03'}, datetime(2026, 12, 3, 10, 0))
+        self.assertEqual(a, 'edition')
+        self.assertIn('--state-date 2026-12-03', why)
+        a, _ = self.decide(self.st(state_date='2026-12-03', edition='05'), {'AUTOPILOT_NEXT_STATE_DATE': '2026-12-03',
+                                                                            'AUTOPILOT_LEARN': 'off'}, datetime(2026, 12, 4, 21, 0))
+        self.assertNotEqual(a, 'edition')
+
+    def test_learning_off(self):
+        from datetime import datetime
+        a, _ = self.decide(self.st(), {'AUTOPILOT_LEARN': 'off'}, datetime(2026, 12, 5, 21, 0))
+        self.assertNotIn(a, ('learn', 'improve'))
+
+
 if __name__ == '__main__':
     unittest.main()
 

@@ -37,6 +37,14 @@ class GuardTest(unittest.TestCase):
         self.assertFalse(self.blocked(R('/r/world_model/ledger.csv'), 'W'))
         self.assertTrue(self.blocked(('WebSearch', {'query': 'Taiwan blockade odds'}), 'W'))
 
+    def test_board_forecasts_stage_is_blind(self):
+        self.assertTrue(self.blocked(R('/r/registry/benchmarks.csv'), 'BF'))
+        self.assertTrue(self.blocked(('WebSearch', {'query': 'Georgia election odds'}), 'BF'))
+        self.assertTrue(self.blocked(B('tail registry/forecasts.csv'), 'BF'))
+        self.assertFalse(self.blocked(B('python3 tools/pipeline.py lens-rows AGG_RT'), 'BF'))
+        self.assertFalse(self.blocked(B('python3 tools/pipeline.py append-forecasts editions/e/BF_rows.csv --run AGG_RT'), 'BF'))
+        self.assertFalse(self.blocked(R('/r/world_board/board_latest.json'), 'BF'))
+
     def test_web_rules(self):
         self.assertTrue(self.blocked(('WebFetch', {'url': 'https://polymarket.com/event/x'}), '02', 'G1'))
         self.assertFalse(self.blocked(('WebFetch', {'url': 'https://polymarket.com/event/x'}), '06'))

@@ -42,17 +42,23 @@ DEFAULTS = {
     'AUTOPILOT_IMPROVE_MIN_DAYS_BEFORE_DUE': '2',
     'AUTOPILOT_NOISE_FLOOR': '0.011',
     'AUTOPILOT_REPLAY_MIN_RESOLVED': '30',
+    # framework 3.0 (methodology v2.0, owner 03.12.2026): an owner-approved early state date for the next edition,
+    # and the v1.x learning loop (L1-L5 reports and the gated improvement step) switched off
+    'AUTOPILOT_NEXT_STATE_DATE': '',
+    'AUTOPILOT_LEARN': 'on',
 }
 
 # Files an automatic improvement may never change (framework 1.10, user decision 20.11.2026;
 # framework 2.0: every methodology version file and the driver list of methodology v1.1).
-PROTECTED = ('CLAUDE.md', 'methodology/methodology_v', 'registry/', 'world_model/drivers.csv', 'tools/blindness_guard.py',
+PROTECTED = ('CLAUDE.md', 'methodology/methodology_v', 'registry/', 'world_model/drivers.csv', 'world_board/weights.csv',
+             'world_board/board.csv', 'world_board/moves.csv', 'tools/blindness_guard.py',
              'tools/registry_guard.py', 'tools/autopilot.py', 'scripts/autopilot.sh', '.claude/', '.github/',
              'editions/', 'docs/', 'autopilot.conf', 'AUTOPILOT_INBOX.md')
 # Changes to these need the replay gate (they change how forecasts are made and can be replayed).
 REPLAY_GATED = ('prompts/04_forecasts.md',)
 # Changes to these change forecasting but cannot be replayed: they wait for the user / quarterly review.
-NOT_AUTO = ('prompts/03_analysis.md', 'prompts/W_world_model.md', 'prompts/05_red_team.md', 'prompts/06_aggregation_and_benchmarks.md',
+NOT_AUTO = ('prompts/03_analysis.md', 'prompts/W_world_model.md', 'prompts/BB_board_baseline.md', 'prompts/MS_moves_sweep.md',
+            'prompts/BU_board_update.md', 'prompts/BF_board_forecasts.md', 'prompts/07_report_v2.md', 'tools/board/', 'prompts/05_red_team.md', 'prompts/06_aggregation_and_benchmarks.md',
             'tools/scores.py', 'tools/quant.py', 'tools/coherence.py', 'methodology/')
 
 
@@ -151,16 +157,27 @@ def decide(st, state, conf, now, root=ROOT):
     if st.get('can_start_next_edition') and now.hour >= start_hour:
         late = (now.date() - date.fromisoformat(st['earliest_state_date'])).days
         return 'edition', f"start edition {st['next_edition']} ({late} day(s) after the earliest date)"
+    # 4b. an owner-approved early edition (AUTOPILOT_NEXT_STATE_DATE), once: only while its date is after the
+    # current edition's state date and has arrived. No start-hour wait: the owner asked for it now.
+    early = (conf.get('AUTOPILOT_NEXT_STATE_DATE') or '').strip()
+    if early and st.get('edition_closed') and st.get('state_date'):
+        try:
+            early_d = date.fromisoformat(early)
+            if early_d > date.fromisoformat(st['state_date']) and now.date() >= early_d:
+                return 'edition', f"start edition {st.get('next_edition')} early, owner-approved --state-date {early}"
+        except ValueError:
+            pass
     ed = st.get('edition')
+    learn_on = (conf.get('AUTOPILOT_LEARN') or 'on').lower() != 'off'
     # 5. learning reports once per closed edition
-    if state.get('learn_done_for') != ed and now.hour >= start_hour:
+    if learn_on and state.get('learn_done_for') != ed and now.hour >= start_hour:
         return 'learn', f'learning reports L1-L5 for edition {ed}'
     # 5b. apply the learning proposals by policy, once per edition, not too close to the next edition
     try:
         to_due = (date.fromisoformat(st['earliest_state_date']) - now.date()).days
     except (KeyError, TypeError, ValueError):
         to_due = 0
-    if state.get('learn_done_for') == ed and state.get('improve_done_for') != ed and now.hour >= start_hour \
+    if learn_on and state.get('learn_done_for') == ed and state.get('improve_done_for') != ed and now.hour >= start_hour \
             and to_due >= int(conf['AUTOPILOT_IMPROVE_MIN_DAYS_BEFORE_DUE']):
         return 'improve', f'apply learning proposals of edition {ed} by policy ({to_due} days before the next edition)'
     # 6. interim resolutions in the off-week

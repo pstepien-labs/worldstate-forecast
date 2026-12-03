@@ -8,7 +8,7 @@ Optional argument `STATE_DATE` (YYYY-MM-DD). The run is resumable: if it stops f
 
 If the arguments contain `--auto`, nobody is watching: the run was started by `scripts/autopilot.sh`, which resumes it every hour until it is done and then pushes it to GitHub. In AUTO mode the rules below change, and everything else stays as written.
 - **Never ask the user anything**, and never wait for an answer. Item 1.4 is answered "Continue, I'll review later". Skip item 1.5.
-- **Item 1.3:** if `can_start_next_edition` is false, print `AUTOPILOT: not-due <earliest_state_date>` and stop.
+- **Item 1.3:** if `can_start_next_edition` is false, print `AUTOPILOT: not-due <earliest_state_date>` and stop, **unless the arguments contain `--state-date YYYY-MM-DD`** (an owner-approved early edition, set through `AUTOPILOT_NEXT_STATE_DATE` in `autopilot.conf`). In that case use that date as STATE_DATE.
 - **Before item 1.3:** if `edition_closed` is true but `brief_done` or `site_done` is false, do section 3 (items 1–2 only) for the closed edition first.
 - **Item 2.4 (a stage asks the user):**
   - If the stage prompt or the question names a default or conservative option, choose it. Record the question and your choice in the edition's `log.md` and under `## Decisions taken without the user` in `AUTOPILOT_INBOX.md` (repository root; create it if it is missing). Then rerun the stage with the answer.
@@ -39,7 +39,7 @@ If the arguments contain `--auto`, nobody is watching: the run was started by `s
 Repeat until stage 08 is done:
 
 1. `python3 tools/pipeline.py status --json` → take `next` (`stage`, `arg`, `prompt`). For a new edition the first `next` is stage 00 with `arg` = `"<STATE_DATE> <NR>"` (use the STATE_DATE chosen in 1.3).
-2. Launch one stage-runner sub-agent with this prompt (fill in the brackets):
+2. Launch one stage-runner sub-agent with this prompt (fill in the brackets). **Methodology v2.0:** for stages `BB` and `MS` use the agent type `stage-runner-light` (a lower-cost model for the research-heavy sweeps); every other stage uses `stage-runner`.
    > Run stage `<stage>` of the pipeline with argument `<arg>`. Stage prompt file: `<prompt>`. Follow `.claude/agents/stage-runner.md`.
    Stages **always run one at a time** (they write to shared files such as the registry; parallel runs could lose rows).
 3. When it returns, run `python3 tools/pipeline.py status --json` again:
@@ -52,6 +52,8 @@ Repeat until stage 08 is done:
 Never read `04_*`, `05_*`, `06_*`, `07_annex_benchmarks.md` or `registry/benchmarks.csv` yourself, and never pass anything from one stage's output to another stage's prompt: stages communicate only through files, under their own rules.
 
 ## 3. When stage 08 is done
+
+**Methodology v2.0 editions** skip item 1: the one-page report replaces the executive brief, and `brief_done` is true. Item 2 rebuilds the site, which shows the board, and item 3 is skipped.
 
 1. Launch one stage-runner for stage `E` (prompt file `prompts/E_brief.md`): the executive brief (`docs/briefs/edition-NN.html` and `.pdf`) and the social cards (`social/cards/edition-NN/`). It commits `edition-NN brief`. If `brief_done` in `status --json` is still false after a second attempt, stop and show the user the sub-agent's blocker (the brief checker must pass; nothing is published without it).
 2. Rebuild the public page and open data (it links the brief): `python3 tools/site.py`, then commit `edition-NN site`.

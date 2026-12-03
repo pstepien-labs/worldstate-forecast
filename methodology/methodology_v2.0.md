@@ -1,6 +1,6 @@
-# World Board: specification (draft for methodology v2.0)
+# Methodology v2.0: World Board
 
-**Status:** draft of 03.12.2026, agreed with the owner in the design discussion of 03.12.2026. Not yet in force. It becomes `methodology_v2.0.md` once the baseline is built and edition 05 has run on it. Methodology v1.1 stays in force for scoring the questions it created.
+**In force from edition 05** (state date 03.12.2026), the first World Board edition. Agreed with the owner on 03.12.2026 (design discussion, then "build the baseline and edition 05 on the new logic"). Methodology v1.0 and v1.1 stay unchanged, and the questions created under them are still resolved and scored as their own cohorts.
 
 **Why the change.** Edition 04 (v1.1) read as a well-organised summary of two weeks of news with about 100 forecasts on questions of uneven relevance (e.g. whether a named minister leaves office). It was costly (three lenses × 100 questions, 186 sourced fact records, about three days of frontier-model use) and not different from following the news. v1.1 improved how questions were chosen but kept the product shape. The World Board changes the product.
 
@@ -253,3 +253,14 @@ The autopilot and its stages are restated for this cadence as the last step of t
 - Where to draw the line between a signal and a move for ambiguous instruments (e.g. strategic-partnership agreements without binding clauses).
 - Whether Taiwan, Kosovo, Palestine, Western Sahara and similar entities are separate tiles. Initial answer: yes, where they have their own authority, with a recognition flag.
 - Model tiers to keep cost down: a cheaper model for the sweep and the classification of moves; the frontier model for the board update, the shifts, the forecasts and the report.
+
+## 14. Implementation notes (03.12.2026, framework 3.0.0)
+
+- **Patron strength.** A tie without a binding instrument (a treaty or bases for security; for the economy, any tie except the EU) makes a patron only if the patron's military weight (economic: GDP) is at least `patron_ratio` (2.0) times the client's. Buying arms from a power, or trading with it, does not make a great power its client. The dry run of 03.12.2026 put China under Russia through arms imports before this rule.
+- **Camp leaders.** A tile with no patron that heads a camp is shown as its own camp, with firmness 3.
+- **Data coverage at the first build.**
+  - Arms suppliers: only the 40 largest recipients (SIPRI fact sheet, March 2026); SIPRI's database export is not open to scripts. Other tiles rely on treaties, bases, trainers and exercises.
+  - Finance channel: no source yet. The World Bank debt-by-creditor API refused scripted access on 03.12.2026.
+  - Trade channels: the UN Comtrade data API with the owner's free key. The keyless preview is rate-limited to a few calls.
+- **Forecasts.** One forecasting session per edition gives the official forecast, recorded as run `AGG_RT` so that the scoring tools and the site need no change. The v1.x lenses (A, B, C, B2) and the red team are retired for v2.0 editions. Forecasts of v1.x questions are not renewed; they keep their last official forecast until resolved.
+- **Tools.** `python3 -m tools.board` (base, trade, leverage, build, maps, status, check); parameters in `world_board/weights.csv`; curated, sourced inputs in `world_board/curated/`.

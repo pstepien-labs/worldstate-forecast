@@ -2,6 +2,8 @@
 
 **Mission:** forecast the moves of the great powers more accurately than simple baselines — and prove it by measurement.
 
+> **From edition 05 (03.12.2026): the World Board** (`methodology/methodology_v2.0.md`). The world as a board game of domination: every state is a piece of the board, a few players try to extend control over it, and **only moves** (troops and bases, laws, tariffs and sanctions in force, treaties, governments replaced, supply and debt deals) change it. Each edition publishes two maps of camps (security and economic leverage), the shifts with the moves that caused them, the swing board and a few calibrated forecasts on board changes. Editions 01–04 (methodology v1.0/v1.1) remain as the earlier track record.
+
 *Calibrated Balance-of-Power Forecast* is an open, auditable process for forecasting great-power moves (USA, EU, Russia, China, Iran, Ukraine) with an AI agent (Claude Code) and **measuring** whether it beats simple baselines. Each two-weekly edition runs 10 stages: fact collection with three-perspective sourcing (Western / actor / third party), a world-model update (power ledger, move → counter-move chains, actor models; methodology v1.1), analysis, three blind forecasting "lenses", a red team, aggregation, freezing forecasts in an append-only CSV registry, benchmarking, and a report. Accuracy is scored with the Brier score, Brier skill score, calibration and bootstrap intervals (`tools/scores.py`, Python standard library only). The git history of the registry is the evidence that forecasts were not edited after the fact. Nothing here is investment advice.
 
 The kit is a set of files for Claude Code plus three small tools (Python standard library only):

@@ -222,7 +222,8 @@ tick() {
     edition)
       log "edition: $reason"
       before=$(next_stage)
-      run_claude edition "$PROMPT_EDITION"
+      extra=$(printf '%s' "$reason" | grep -o -- '--state-date [0-9-]*' || true)  # framework 3.0: owner-approved early edition
+      run_claude edition "$PROMPT_EDITION${extra:+ $extra}"
       status_json
       case "$KIND" in
         ok) sset consecutive_failures 0; sset wait_until null
