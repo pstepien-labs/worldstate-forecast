@@ -73,6 +73,6 @@ def compute(year=2023, min_leverage=1e-5):
                 if lev >= min_leverage:
                     out.append({'supplier': a, 'tile': b, 'channel': ch, 'share': round(s, 4), 'dependence': round(dep, 4),
                                 'concentration': round(conc_raw, 4), 'leverage': round(lev, 6), 'year': year,
-                                'source': 'UN Comtrade public preview API (importer-reported; market: exporter-reported)'})
+                                'source': 'UN Comtrade data API, HS (importer-reported; market channel exporter-reported)'})
     write_csv(wb_path('leverage.csv'), HDR, out)
     return out, coverage
