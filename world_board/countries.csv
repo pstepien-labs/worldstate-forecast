@@ -5,7 +5,7 @@ AGO;Angola;Sub-Saharan Africa;Y;;;;;;G3;;
 ALB;Albania;Europe & Central Asia;Y;;;;;;G1;;
 AND;Andorra;Europe & Central Asia;Y;;;;;;G1;;
 ARE;United Arab Emirates;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
-ARG;Argentina;Latin America & Caribbean;Y;;;;;;G5;;
+ARG;Argentina;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 58%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 ARM;Armenia;Europe & Central Asia;Y;;;;;;G1;;
 ASM;American Samoa;East Asia & Pacific;N;USA;;;;;;;
 ATG;Antigua and Barbuda;Latin America & Caribbean;Y;;;;;;G5;;
@@ -25,22 +25,22 @@ BLR;Belarus;Europe & Central Asia;Y;;;;;;G1;;
 BLZ;Belize;Latin America & Caribbean;Y;;;;;;G5;;
 BMU;Bermuda;North America;N;GBR;;;;;;;
 BOL;Bolivia;Latin America & Caribbean;Y;;;;;;G5;;
-BRA;Brazil;Latin America & Caribbean;Y;;;;;;G5;;
+BRA;Brazil;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 46%, Protestant up to 29%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 BRB;Barbados;Latin America & Caribbean;Y;;;;;;G5;;
 BRN;Brunei Darussalam;East Asia & Pacific;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 82.2%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 BTN;Bhutan;South Asia;Y;;;;;Buddhist;G4;;Pew 2025 (Buddhist 75%, 2020) https://www.pewresearch.org/religion/2025/06/09/buddhist-population-change/ 03.12.2026
 BWA;Botswana;Sub-Saharan Africa;Y;;;;;;G3;;
 CAF;Central African Republic;Sub-Saharan Africa;Y;;;;;;G3;;
-CAN;Canada;North America;Y;;;;;;G5;;
+CAN;Canada;North America;Y;;;;;Christian;G5;;Pew 2025 (Christian 53%, unaffiliated 35%, 2020) https://www.pewresearch.org/2025/06/09/religion-in-north-america/ 03.12.2026
 CHE;Switzerland;Europe & Central Asia;Y;;;;;;G1;;
 CHI;Channel Islands;Europe & Central Asia;N;GBR;;;;;;;
-CHL;Chile;Latin America & Caribbean;Y;;;;;;G5;;
+CHL;Chile;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 46%, Protestant 19%, unaffiliated 33%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 CHN;China;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew 2025 (unaffiliated 90%, 2020) https://www.pewresearch.org/religion/2025/06/09/religion-in-asia-and-the-pacific/ 03.12.2026
 CIV;Cote d'Ivoire;Sub-Saharan Africa;Y;;;;;;G3;;
 CMR;Cameroon;Sub-Saharan Africa;Y;;;;;;G3;;
 COD;Congo, Dem. Rep.;Sub-Saharan Africa;Y;;;;;;G3;;
 COG;Congo, Rep.;Sub-Saharan Africa;Y;;;;;;G3;;
-COL;Colombia;Latin America & Caribbean;Y;;;;;;G5;;
+COL;Colombia;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 60%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 COM;Comoros;Sub-Saharan Africa;Y;;;;;;G3;;
 CPV;Cabo Verde;Sub-Saharan Africa;Y;;;;;;G3;;
 CRI;Costa Rica;Latin America & Caribbean;Y;;;;;;G5;;
@@ -124,7 +124,7 @@ MCO;Monaco;Europe & Central Asia;Y;;;;;;G1;;
 MDA;Moldova;Europe & Central Asia;Y;;;;;;G1;;
 MDG;Madagascar;Sub-Saharan Africa;Y;;;;;;G3;;
 MDV;Maldives;South Asia;Y;;;;;Muslim;G4;;Pew 2025 appendix B (Muslim 94.1%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
-MEX;Mexico;Latin America & Caribbean;Y;;;;;;G5;;
+MEX;Mexico;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 67%, Protestant 9%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 MHL;Marshall Islands;East Asia & Pacific;Y;;;;;;G4;;
 MKD;North Macedonia;Europe & Central Asia;Y;;;;;;G1;;
 MLI;Mali;Sub-Saharan Africa;Y;;;;;;G3;;
@@ -151,7 +151,7 @@ NZL;New Zealand;East Asia & Pacific;Y;;;;;;G4;;
 OMN;Oman;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 PAK;Pakistan;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 PAN;Panama;Latin America & Caribbean;Y;;;;;;G5;;
-PER;Peru;Latin America & Caribbean;Y;;;;;;G5;;
+PER;Peru;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026 (Catholic 67%, 2024 survey) https://www.pewresearch.org/religion/2026/01/21/religious-affiliation-in-latin-america/ 03.12.2026
 PHL;Philippines;East Asia & Pacific;Y;;;;;Christian;G4;;Pew 2025 appendix B (Christian 91.5%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf 03.12.2026
 PLW;Palau;East Asia & Pacific;Y;;;;;;G4;;
 PNG;Papua New Guinea;East Asia & Pacific;Y;;;;;;G4;;
@@ -201,8 +201,8 @@ TUV;Tuvalu;East Asia & Pacific;Y;;;;;;G4;;
 TZA;Tanzania;Sub-Saharan Africa;Y;;;;;;G3;;
 UGA;Uganda;Sub-Saharan Africa;Y;;;;;;G3;;
 UKR;Ukraine;Europe & Central Asia;Y;;;;;;G1;;
-URY;Uruguay;Latin America & Caribbean;Y;;;;;;G5;;
-USA;United States;North America;Y;;;;;;G5;;
+URY;Uruguay;Latin America & Caribbean;Y;;;;;Unaffiliated;G5;;Pew 2025 (unaffiliated 52%, 2020; only non-Christian-majority country in the Americas) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
+USA;United States;North America;Y;;;;;Christian;G5;;Pew 2025 (Christian 64%, unaffiliated 30%, 2020) https://www.pewresearch.org/2025/06/09/religion-in-north-america/ 03.12.2026
 UZB;Uzbekistan;Europe & Central Asia;Y;;;;;;G1;;
 VCT;St. Vincent and the Grenadines;Latin America & Caribbean;Y;;;;;;G5;;
 VEN;Venezuela, RB;Latin America & Caribbean;Y;;;;;;G5;;
