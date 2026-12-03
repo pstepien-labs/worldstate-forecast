@@ -80,7 +80,7 @@ GRD;Grenada;Latin America & Caribbean;Y;;;;;;G5;;
 GRL;Greenland;Europe & Central Asia;N;DNK;;;;;;;
 GTM;Guatemala;Latin America & Caribbean;Y;;;;;;G5;;
 GUM;Guam;East Asia & Pacific;N;USA;;;;;;;
-GUY;Guyana;Latin America & Caribbean;Y;;;;;;G5;;
+GUY;Guyana;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026-11-18 (36 of 37 LAC countries Christian majority in 2020; only Uruguay not) https://www.pewresearch.org/religion/2026/11/18/the-future-of-religion-in-latin-america-and-the-caribbean 04.12.2026
 HKG;Hong Kong SAR, China;East Asia & Pacific;N;CHN;;;;;;;
 HND;Honduras;Latin America & Caribbean;Y;;;;;;G5;;
 HRV;Croatia;Europe & Central Asia;Y;;;;;;G1;;
@@ -178,7 +178,7 @@ SOM;Somalia, Fed. Rep.;Sub-Saharan Africa;Y;;;Y;Somaliland self-governing in the
 SRB;Serbia;Europe & Central Asia;Y;;;;;;G1;;
 SSD;South Sudan;Sub-Saharan Africa;Y;;;;;;G3;;
 STP;Sao Tome and Principe;Sub-Saharan Africa;Y;;;;;;G3;;
-SUR;Suriname;Latin America & Caribbean;Y;;;;;;G5;;
+SUR;Suriname;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026-11-18 (36 of 37 LAC countries Christian majority in 2020; only Uruguay not) https://www.pewresearch.org/religion/2026/11/18/the-future-of-religion-in-latin-america-and-the-caribbean 04.12.2026
 SVK;Slovak Republic;Europe & Central Asia;Y;;;;;;G1;;
 SVN;Slovenia;Europe & Central Asia;Y;;;;;;G1;;
 SWE;Sweden;Europe & Central Asia;Y;;;;;;G1;;
@@ -205,7 +205,7 @@ URY;Uruguay;Latin America & Caribbean;Y;;;;;Unaffiliated;G5;;Pew 2025 (unaffilia
 USA;United States;North America;Y;;;;;Christian;G5;;Pew 2025 (Christian 64%, unaffiliated 30%, 2020) https://www.pewresearch.org/2025/06/09/religion-in-north-america/ 03.12.2026
 UZB;Uzbekistan;Europe & Central Asia;Y;;;;;;G1;;
 VCT;St. Vincent and the Grenadines;Latin America & Caribbean;Y;;;;;;G5;;
-VEN;Venezuela, RB;Latin America & Caribbean;Y;;;;;;G5;;
+VEN;Venezuela, RB;Latin America & Caribbean;Y;;;;;Christian;G5;;Pew 2026-11-18 (36 of 37 LAC countries Christian majority in 2020; only Uruguay not) https://www.pewresearch.org/religion/2026/11/18/the-future-of-religion-in-latin-america-and-the-caribbean 04.12.2026
 VGB;British Virgin Islands;Latin America & Caribbean;N;GBR;;;;;;;
 VIR;Virgin Islands (U.S.);Latin America & Caribbean;N;USA;;;;;;;
 VNM;Viet Nam;East Asia & Pacific;Y;;;;;Unaffiliated;G4;;Pew (unaffiliated about 68%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026

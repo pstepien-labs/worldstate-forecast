@@ -32,3 +32,15 @@ Status: partial. About 14 searches, 12 fetches (AUTO mode). state.gov and dla.mi
 
 ## Implausible camps
 No snapshot computed yet; nothing flagged. Expect the Americas to rest on NATO/MNNA/bases rows only (Rio Treaty not counted).
+
+## Resume 04.12.2026 (AUTO, stage-resume; about 9 searches, 7 fetches)
+Added:
+- power_projection.csv: USA 1.0 (11 carriers, TWZ/USNI 10.2026; at least 128 overseas bases in 51 countries, CRS R48123, 2024). Marked ASSESSMENT. Other states belong to other groups and remain gaps.
+- Religion: VEN, GUY, SUR = Christian (Pew 18.11.2026: 36 of 37 LAC countries Christian majority in 2020, only Uruguay not; the article names these three). Religion gaps now 23 tiles: ATG, BHS, BLZ, BOL, BRB, CRI, CUB, DMA, DOM, ECU, GRD, GTM, HND, HTI, JAM, KNA, LCA, NIC, PAN, PRY, SLV, TTO, VCT. The Pew country table is not readable through the tools; the article does not name them, so they are not inferred.
+- MNNA: re-checked; only ARG, BRA, COL in the hemisphere (no Bahamas entry); no new rows.
+Checked, not written:
+- Dominican Republic: US temporary access to San Isidro AB and Las Americas airport (announced 26.11.2025 by Abinader with Hegseth; "temporary", expiry April 2026 per Reuters 01.12.2025). Expired or unverified as current; not written.
+- Paraguay: SOFA signed 12.2025, lower house approved 10.03.2026; a legal framework, no verified presence; not written.
+- CENTAM Guardian 26 (El Salvador, from 16.04.2026, US, SLV, GTM, HND, CRI, BLZ, DOM; DVIDS): seven-nation multinational, not bilateral or small group; not written.
+- Venezuela, Russia: both Moscow Times pages returned by search (URL dated 08.2026) are in fact 2019 articles; not used. Bolivia: no Russia/China military presence found.
+Rule questions unchanged (Rio Treaty). Re-ran after additions: see log.
