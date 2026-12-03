@@ -22,5 +22,10 @@ Status: partial. About 5 searches, no fetches (AUTO mode; budget far below one s
 - Power projection: no G3 candidate.
 - Ethiopia/Eritrea/Somaliland, DRC (M23/Rwanda) forces: not searched; DRC–Rwanda presence disputed, nothing written.
 
+## Resume 03.12.2026 (AUTO, stage-resume): about 9 searches, 4 fetches
+- Added: bases USA in KEN (Camp Simba / Manda Bay, af.mil 2026; DVIDS 06.02.2026). Religion MOZ = Christianity (Pew, about 61%).
+- Not written, by rule: Russia-Sudan Port Sudan naval facility (agreement published, dates inconsistent, no confirmed construction or deployment; a text without a physical act is not a base). Turkey in Chad (Abeche drone base) and Niger/Mali (training in Turkiye, unverified contractor claims): single or unconfirmed sources. US trainers in NGA: remaining teams not specified; 403 on the AFRICOM report. Flintlock 2025 (CIV host; AGO, BEN, CPV, CMR, TCD, GAB, GHA, MRT, NGA, SEN, TGO per ADF): a 30+ nation multilateral, not a bilateral or small-group exercise; not written.
+- Pew country table is an image and the dataset page returns no table: 46 religion values still empty. SDN/SOM split flags unconfirmed. Arms and power projection unchanged.
+
 ## Implausible camps
 No snapshot computed yet; nothing flagged. `python3 -m tools.board check`: curated tables OK.
