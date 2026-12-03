@@ -23,3 +23,9 @@ Status: partial. Rows were written for treaties, key bases and a few trainer/exe
 
 ## Implausible camps
 `python3 -m tools.board status` was run after the edit; the check printed "curated tables OK"; no camp is computed before the first snapshot, so nothing is flagged.
+
+## Continuation run (stage-resume, 03.12.2026, AUTO mode)
+- Religion filled for 3 tiles only, from Pew (countries.csv): CZE, NLD (unaffiliated), FRA (Christian plurality). The other 52 G1 tiles stay empty: Pew's country table is an image/PDF not readable with the tools (searched the pewresearch.org report of 09.06.2025 and the 02.2026 appendix PDF, 03.12.2026). Nothing filled from memory.
+- Power projection (RUS, FRA, GBR, TUR): not written. One search (IISS Military Balance 2026 coverage, 03.12.2026) gave no sourced carrier or overseas-base detail. Gap remains.
+- No new security_ties rows. Remaining gaps above stand (ARM CSTO and GEO occupied territories need a rule decision; US bases GRC/TUR/PRT/BEL/NLD/BGR/HUN/LTU; UZB, TKM, CHE, AUT, IRL, SRB, BIH, CYP; UKR exercises).
+- `python3 -m tools.board check`: curated tables OK.

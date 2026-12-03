@@ -48,7 +48,7 @@ CUB;Cuba;Latin America & Caribbean;Y;;;;;;G5;;
 CUW;Curacao;Latin America & Caribbean;N;NLD;;;;;;;
 CYM;Cayman Islands;Latin America & Caribbean;N;GBR;;;;;;;
 CYP;Cyprus;Europe & Central Asia;Y;;;;;;G1;;
-CZE;Czechia;Europe & Central Asia;Y;;;;;;G1;;
+CZE;Czechia;Europe & Central Asia;Y;;;;;Unaffiliated;G1;;Pew 2025 (unaffiliated majority already in 2010) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 DEU;Germany;Europe & Central Asia;Y;;;;;;G1;;
 DJI;Djibouti;Middle East, North Africa, Afghanistan & Pakistan;Y;;;;;;G2;;
 DMA;Dominica;Latin America & Caribbean;Y;;;;;;G5;;
@@ -63,7 +63,7 @@ EST;Estonia;Europe & Central Asia;Y;;;;;;G1;;
 ETH;Ethiopia;Sub-Saharan Africa;Y;;;;;;G3;;
 FIN;Finland;Europe & Central Asia;Y;;;;;;G1;;
 FJI;Fiji;East Asia & Pacific;Y;;;;;;G4;;
-FRA;France;Europe & Central Asia;Y;;;;;;G1;;
+FRA;France;Europe & Central Asia;Y;;;;;Christian;G1;;Pew 2026 appendix (plurality: Christian 46.5%, unaffiliated 42.6%, 2020) https://www.pewresearch.org/wp-content/uploads/sites/20/2026/02/PR_2026.02.12_religious-diversity-around-the-world_appendix-c.pdf 03.12.2026
 FRO;Faroe Islands;Europe & Central Asia;N;DNK;;;;;;;
 FSM;Micronesia, Fed. Sts.;East Asia & Pacific;Y;;;;;;G4;;
 GAB;Gabon;Sub-Saharan Africa;Y;;;;;;G3;;
@@ -143,7 +143,7 @@ NCL;New Caledonia;East Asia & Pacific;N;FRA;;;;;;;
 NER;Niger;Sub-Saharan Africa;Y;;;;;;G3;;
 NGA;Nigeria;Sub-Saharan Africa;Y;;;;;;G3;;
 NIC;Nicaragua;Latin America & Caribbean;Y;;;;;;G5;;
-NLD;Netherlands;Europe & Central Asia;Y;;;;;;G1;;
+NLD;Netherlands;Europe & Central Asia;Y;;;;;Unaffiliated;G1;;Pew 2025 (unaffiliated 54%, 2020) https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/ 03.12.2026
 NOR;Norway;Europe & Central Asia;Y;;;;;;G1;;
 NPL;Nepal;South Asia;Y;;;;;;G4;;
 NRU;Naoero;East Asia & Pacific;Y;;;;;;G4;;
