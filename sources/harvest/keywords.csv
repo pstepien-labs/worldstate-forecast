@@ -1,4 +1,4 @@
-concept;label;groups;vectors;pir;actors;lang;terms
+﻿concept;label;groups;vectors;pir;actors;lang;terms
 # Terms: separated by |, case-insensitive. Latin/Cyrillic terms match at the start of a word (stems allowed: "sanction" matches "sanctions").
 # A term ending in $ (and any term of up to 3 characters) must match a whole word.
 # Arabic, Persian, Hebrew, Chinese, Japanese, Korean terms match anywhere in the text.
@@ -233,3 +233,41 @@ demography_migration;;G4;;;;ko;저출산|인구
 demography_migration;;G4;;;;tr;göçmen|mülteci|nüfus
 demography_migration;;G4;;;;ar;مهاجر|لاجئ
 demography_migration;;G4;;;;fr;migrant|réfugié|natalité|démograph
+# --- framework 2.0.2 (owner approval 02.12.2026): traditional Chinese variants (Taiwan, Hong Kong) and missing zh/ja/ko terms for core concepts ---
+ukraine_war;;G1;;;;zh;烏克蘭|頓巴斯|頓內次克|札波羅熱|哈爾科夫|俄烏
+ukraine_war;;G1;;;;ja;ウクライナ
+ukraine_war;;G1;;;;ko;우크라이나
+nato_flank;;G1;;;;zh;北約|波羅的海
+nato_flank;;G1;;;;ja;北大西洋条約機構
+nato_flank;;G1;;;;ko;나토
+taiwan_scs;;G1;;;;zh;台灣|黃岩島|東部戰區|菲律賓|國軍|共軍|中共軍機
+korea;;G1;;;;zh;北韓|朝鮮半島
+oil;;G2;;;;zh;布蘭特|歐佩克|油價|油价
+oil;;G2;;;;ja;原油|石油
+oil;;G2;;;;ko;원유|유가
+gas_lng;;G2;;;;zh;液化天然氣|天然氣
+gas_lng;;G2;;;;ja;液化天然ガス
+rare_earths;;G2;;;;zh;關鍵礦產|鎵|鍺|銻
+chips;;G2;;;;zh;半導體|晶片|輝達|英偉達|黃仁勳|台積電|實體清單
+sanctions;;G3;;;;zh;不可靠實體
+sanctions;;G3;;;;ko;제재
+tariffs_trade;;G3;;;;zh;關稅|貿易戰|貿易協議|經貿磋商
+tariffs_trade;;G3;;;;ja;関税
+tariffs_trade;;G3;;;;ko;관세
+central_banks;;G3;;;;zh;美联储|聯準會|升息
+central_banks;;G3;;;;ja;日銀|利上げ|利下げ
+central_banks;;G3;;;;ko;기준금리
+budgets_debt;;G3;;;;zh;财政赤字|国债|政府债务|预算案|財政赤字|國債|預算案
+budgets_debt;;G3;;;;ja;財政赤字|国債
+budgets_debt;;G3;;;;ko;국가부채
+currencies_payments;;G3;;;;zh;人民幣
+summits_talks;;G4;;;;zh;峰會|會談|會晤|國事訪問|談判
+summits_talks;;G4;;;;ja;首脳会談
+summits_talks;;G4;;;;ko;정상회담
+elections;;G4;;;;zh;選舉|大选|大選|当选|當選|九合一|公投
+elections;;G4;;;;ja;選挙
+elections;;G4;;;;ko;선거
+defence_industry;;G1,G3;;;;zh;國防預算|軍費|軍工|國防產業
+arms_control;;G1;;;;zh;核試驗|軍控|洲際導彈
+arms_control;;G1;;;;ja;核兵器|核実験
+arms_control;;G1;;;;ko;핵무기|핵실험

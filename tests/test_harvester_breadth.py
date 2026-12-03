@@ -26,6 +26,13 @@ class NewConceptsTest(unittest.TestCase):
         for text, concept in cases:
             self.assertIn(concept, self.m.match(text), text)
 
+    def test_traditional_chinese_japanese_korean_variants(self):
+        cases = [('九合一選舉及公投落幕', 'elections'), ('美國會鎖定黃仁勳 、 輝達董事會', 'chips'), ('俄羅斯軍艦疑遭烏克蘭無人艇重創', 'ukraine_war'),
+                 ('靜待美通膨數據與油價走跌', 'oil'), ('나토 , 폴란드 조기경보기 배치', 'nato_flank'), ('이란 그림자 금융 신규 제재', 'sanctions'),
+                 ('日銀が利上げを決定', 'central_banks'), ('財政赤字が拡大', 'budgets_debt')]
+        for text, concept in cases:
+            self.assertIn(concept, self.m.match(text), text)
+
     def test_false_positives(self):
         self.assertNotIn('turkey', self.m.match('Turkey dinner recipes for Thanksgiving'))
         self.assertNotIn('india_south_asia', self.m.match('Indiana Jones returns'))
