@@ -1,0 +1,24 @@
+name;value;section;meaning
+sec_treaty;40;3.1;mutual defence treaty in force (NATO, CSTO, bilateral)
+sec_bases;25;3.1;player's bases or regularly stationed troops on the tile
+sec_arms;25;3.1;main arms supplier, multiplied by the supplier's share of the tile's arms imports (5 years)
+sec_trainers;10;3.1;military trainers, advisers or private military contractors present
+sec_exercises;5;3.1;joint exercises in the last 12 months
+sec_mnna;20;3.1;US major non-NATO ally designation or an equivalent formal security partnership without a defence clause
+mw_spending;0.5;3.1;military weight: share of world defence spending
+mw_forces;0.2;3.1;military weight: share of world active forces
+mw_projection;0.3;3.1;military weight: power-projection score
+mw_nuclear;1.5;3.1;military weight multiplier for nuclear-armed states
+k_energy;1.0;3.2;criticality: energy
+k_materials;0.9;3.2;criticality: critical materials
+k_technology;0.9;3.2;criticality: technology inputs
+k_food;0.8;3.2;criticality: food and fertiliser
+k_market;0.6;3.2;criticality: export markets
+k_finance;0.8;3.2;criticality: finance (no source yet: World Bank debt-by-creditor API blocked 03.12.2026)
+firm_aligned;1.5;3.4;top tie at least this multiple of the second: firmness 2
+firm_leaning;1.2;3.4;top tie at least this multiple of the second: firmness 1
+firm_locked_econ;3.0;3.4;economic: top leverage at least this multiple of the second: firmness 3
+change_margin;0.20;3.5;a challenger must exceed the current patron's tie by this share in two consecutive editions
+min_tie_security;10;3.1;security ties below this many points do not make a patron (the tile stays non-aligned)
+min_leverage;0.002;3.2;total leverage below this does not make an economic patron
+patron_ratio;2.0;3.1-3.2;a tie without a binding instrument (treaty, bases) makes a patron only if the patron's military weight (economic: GDP) is at least this multiple of the client's

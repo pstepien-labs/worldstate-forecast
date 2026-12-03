@@ -1,0 +1,105 @@
+"""World Board rules (methodology v2.0 §3, §14) on a small synthetic world."""
+import os
+import shutil
+import tempfile
+import unittest
+
+from tools.board import build, common
+from tools.board.common import write_csv
+
+TIE_HDR = ['tile', 'player', 'indicator', 'value', 'source_url', 'date', 'verified', 'notes']
+
+
+class BoardTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self._wb = common.WB
+        common.WB = self.d
+        w = lambda name, hdr, rows: write_csv(os.path.join(self.d, name), hdr, rows)
+        tiles = ['USA', 'CHN', 'RUS', 'PAK', 'DEU', 'ISR', 'MLI', 'FRA', 'POL', 'KEN']
+        w('countries.csv', ['iso3', 'name', 'tile'], [{'iso3': t, 'name': t, 'tile': 'Y'} for t in tiles])
+        w('countries_base.csv', ['iso3', 'name'], [{'iso3': t, 'name': t} for t in tiles])
+        spend = {'USA': 900, 'CHN': 300, 'RUS': 150, 'PAK': 10, 'DEU': 80, 'ISR': 30, 'MLI': 1, 'FRA': 60, 'POL': 40, 'KEN': 2}
+        gdp = {'USA': 27000, 'CHN': 18000, 'RUS': 2000, 'PAK': 350, 'DEU': 4500, 'ISR': 500, 'MLI': 20, 'FRA': 3000, 'POL': 800, 'KEN': 110}
+        w('structural.csv', ['iso3', 'gdp_usd', 'milex_usd', 'forces'],
+          [{'iso3': t, 'gdp_usd': gdp[t] * 1e9, 'milex_usd': spend[t] * 1e9, 'forces': spend[t] * 1000} for t in tiles])
+        w('weights.csv', ['name', 'value'], [{'name': k, 'value': v} for k, v in
+                                              {'sec_treaty': 40, 'sec_bases': 25, 'sec_arms': 25, 'sec_trainers': 10,
+                                               'min_tie_security': 10, 'patron_ratio': 2.0, 'change_margin': 0.2,
+                                               'firm_aligned': 1.5, 'firm_leaning': 1.2, 'min_leverage': 0.0001,
+                                               'k_energy': 1.0}.items()])
+        os.makedirs(os.path.join(self.d, 'curated'))
+        w('curated/eu_members.csv', ['iso3'], [{'iso3': 'DEU'}, {'iso3': 'FRA'}, {'iso3': 'POL'}])
+        self.ties = [
+            {'tile': 'CHN', 'player': 'RUS', 'indicator': 'arms', 'value': 0.66},   # great power buying arms: no patron
+            {'tile': 'PAK', 'player': 'CHN', 'indicator': 'arms', 'value': 0.8},
+            {'tile': 'DEU', 'player': 'ISR', 'indicator': 'arms', 'value': 0.55},   # weaker supplier: no patron
+            {'tile': 'DEU', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
+            {'tile': 'FRA', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
+            {'tile': 'POL', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
+            {'tile': 'POL', 'player': 'USA', 'indicator': 'bases', 'value': 1},
+            {'tile': 'MLI', 'player': 'RUS', 'indicator': 'bases', 'value': 1},
+            {'tile': 'MLI', 'player': 'FRA', 'indicator': 'trainers', 'value': 1},
+        ]
+        self._write_ties()
+        w('leverage.csv', ['supplier', 'tile', 'channel', 'leverage'],
+          [{'supplier': 'CHN', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.3},
+           {'supplier': 'FRA', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.1},
+           {'supplier': 'DEU', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.1}])
+        w('moves.csv', ['id', 'edition', 'tile', 'dimension', 'decisive', 'sources'], [])
+
+    def _write_ties(self):
+        rows = [dict(r, source_url='https://example.invalid', date='2026-12-01', verified='Y') for r in self.ties]
+        write_csv(os.path.join(self.d, 'curated', 'security_ties.csv'), TIE_HDR, rows)
+
+    def tearDown(self):
+        common.WB = self._wb
+        shutil.rmtree(self.d)
+
+    def sec(self, rows):
+        return {r['tile']: r for r in rows if r['dimension'] == 'security'}
+
+    def test_patron_strength_leaders_and_treaties(self):
+        s = self.sec(build.compute('05'))
+        self.assertEqual(s['CHN']['patron'], 'CHN')              # leads its own camp, not Russia's client
+        self.assertEqual(s['CHN']['firmness'], 3)
+        self.assertEqual((s['PAK']['patron'], s['PAK']['bloc']), ('CHN', 'CHN'))
+        self.assertEqual(s['DEU']['patron'], 'USA')              # treaty binds; Israel too weak to be a patron
+        self.assertEqual(s['POL']['firmness'], 3)                # treaty + bases = locked
+        self.assertEqual(s['USA']['bloc'], 'USA')
+        self.assertEqual(s['MLI']['bloc'], 'RUS')
+
+    def test_nested_bloc_follows_the_patron_chain(self):
+        self.ties.append({'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1})
+        self._write_ties()
+        s = self.sec(build.compute('05'))
+        self.assertEqual((s['KEN']['patron'], s['KEN']['bloc']), ('FRA', 'USA'))
+
+    def test_later_row_ends_a_tie(self):
+        self.ties.append({'tile': 'MLI', 'player': 'RUS', 'indicator': 'bases', 'value': 0})
+        self._write_ties()
+        s = self.sec(build.compute('05'))
+        self.assertEqual(s['MLI']['patron'], 'FRA')              # Russia's bases ended: France's trainers remain
+
+    def test_economic_eu_members_and_eu_as_one_player(self):
+        e = {r['tile']: r for r in build.compute('05') if r['dimension'] == 'economic'}
+        self.assertEqual((e['POL']['patron'], e['POL']['firmness']), ('EU', 3))
+        self.assertEqual(e['KEN']['patron'], 'CHN')               # 0.3 vs EU (FRA+DEU) 0.2
+        self.assertEqual(e['KEN']['second'], 'EU')
+
+    def test_change_needs_margin_in_two_editions_or_a_decisive_move(self):
+        prev = {('MLI', 'security'): {'patron': 'FRA', 'firmness': '1', 'challenger': '', 'challenger_streak': '0'}}
+        s1 = self.sec(build.compute('06', prev))
+        self.assertEqual(s1['MLI']['patron'], 'FRA')              # first edition of a lead: kept, challenger noted
+        self.assertEqual((s1['MLI']['challenger'], s1['MLI']['challenger_streak']), ('RUS', 1))
+        prev2 = {('MLI', 'security'): dict(s1['MLI'])}
+        s2 = self.sec(build.compute('07', prev2))
+        self.assertEqual(s2['MLI']['patron'], 'RUS')              # second consecutive edition: changes
+        self.assertIn('margin', s2['MLI']['change'])
+        s3 = self.sec(build.compute('06', prev, {('MLI', 'security'): ['MV-06-G3-01']}))
+        self.assertEqual(s3['MLI']['patron'], 'RUS')              # decisive move: at once
+        self.assertEqual(s3['MLI']['moves'], 'MV-06-G3-01')
+
+
+if __name__ == '__main__':
+    unittest.main()
