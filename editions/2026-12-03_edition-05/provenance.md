@@ -9,3 +9,4 @@ Framework version(s): 3.0.0 · methodology: v2.0 · models: claude-opus-5-5, cla
 | 01 |  | 2026-12-03T16:18:37Z | 2026-12-03T20:18:28Z | 2026-12-03T20:23:52Z | claude-opus-5-5 | 3.0.0 | ac84dfc8fae2 | 35c712791b52c30a | 0 |
 | BB | G1 | 2026-12-03T20:24:20Z | — | 2026-12-03T20:27:27Z | claude-sonnet-5-5 | 3.0.0 | ffe73fede5c3 | 5fb6e21f6b8f0025 | 3: tools/board/fetch.py, world_board/leverage.csv, world_board/structural.csv |
 | BB |  | — | 2026-12-03T20:27:52Z | 2026-12-03T20:29:12Z | — | None | None | None | None |
+| BB | G2 | 2026-12-03T20:29:36Z | — | 2026-12-03T20:32:00Z | claude-sonnet-5-5 | 3.0.0 | 204fd71b9d41 | 5fb6e21f6b8f0025 | 0 |
