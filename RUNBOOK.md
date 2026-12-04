@@ -179,6 +179,8 @@ Run it when questions have resolved: after edition 03 at the earliest, ideally w
 | BF | 5–10 board forecasts in one session, then the freeze commit | stage-runner |
 | 07, 08 | one-page report (`prompts/07_report_v2.md`), quality control | stage-runner |
 
+Ties and moves live in the **world graph** (`world_graph/`, methodology v2.0 §15) and are written only with `python3 -m tools.graph` (`ties --tile POL` shows a tile, `check` validates everything, `index` then `sql "SELECT …"` answers questions, `stats` counts). The old tables `world_board/curated/security_ties.csv`, `economic_ties.csv` and `world_board/moves.csv` are frozen.
+
 Data: `python3 -m tools.board base` (World Bank), `trade` (UN Comtrade, needs `COMTRADE_API_KEY` in `.env`), `leverage`, `status`, `check`. The autopilot starts an edition early only when the owner sets `AUTOPILOT_NEXT_STATE_DATE` in `autopilot.conf`. The v1.x learning loop is off (`AUTOPILOT_LEARN=off`).
 
 ### Methodology v1.1 at a glance (from edition 04)

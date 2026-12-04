@@ -4,6 +4,8 @@
       "Bash(python3 tools/pipeline.py:*)",
       "Bash(python3 tools/scores.py:*)",
       "Bash(python3 -m tools.harvester:*)",
+      "Bash(python3 -m tools.board:*)",
+      "Bash(python3 -m tools.graph:*)",
       "Bash(scripts/harvest.sh:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",

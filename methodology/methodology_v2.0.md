@@ -227,10 +227,10 @@ The autopilot and its stages are restated for this cadence as the last step of t
 | File | Content |
 |---|---|
 | `world_board/countries.csv` | iso3, name, region, split flag, religion/civilisation attribute, tier (swing / locked), GDP (market), military-weight inputs |
-| `world_board/security_ties.csv` | tile, player, indicator, value, source, date |
+| `world_board/security_ties.csv` | tile, player, indicator, value, source, date — replaced by the world graph on 04.12.2026 (§15), frozen |
 | `world_board/leverage_inputs/` | channel tables from the yearly rebuild (pair, channel, s, d, k, r, source) |
 | `world_board/board.csv` | append-only snapshot per edition: edition, tile, dimension, direct patron, bloc, firmness, top tie, second tie, margin, change flag, causing move IDs |
-| `world_board/moves.csv` | append-only moves register (section 5.3) |
+| `world_board/moves.csv` | append-only moves register (section 5.3) — replaced by `world_graph/events.jsonl` on 04.12.2026 (§15), frozen |
 | `world_board/weights.csv` | the parameters of this specification (points, k_c, thresholds, margin), so every change is versioned |
 | `world_board/country_sources.csv` | sources per tile and side |
 
@@ -278,3 +278,37 @@ The autopilot and its stages are restated for this cadence as the last step of t
   - **Leverage = exposure:** who could hurt a country most, from the pairwise leverage of §3.2. It is a third dimension (`leverage`) with no strength rule and no chaining, shown as one map per holder (China, the US, the EU, Russia) and counted per holder in the scoreboard.
   - **Edition 05** computed its economic map from leverage. Its snapshot is unchanged, and the site shows its leverage maps with a note.
 
+## 15. The world graph: one data model for ties and moves (owner decision 04.12.2026; framework 3.2.0; from edition 06)
+
+**Why.** Ties and moves were rows in separate tables, written by hand in each stage. The same fact could be written twice, a tie that ended could only be "overwritten" by a later row, and nothing checked a row when it was written. The board is a graph: players tied to tiles by typed, sourced, dated relations, changed by moves. The data now has that shape, and every later refinement of the harvest has one job: keep the graph current.
+
+**Model** (a time-aware property graph; `tools/graph/schema.py` is the authority):
+
+- **Nodes.** `actor` (state ACT:ISO3, the EU as ACT:EU, armed groups, companies), `instrument` (a treaty, partnership, customs union, FTA, currency union, bloc, sanctions regime or payment system, with its lead player) and `facility` (a base, with its host tile).
+- **Edges, player → tile.** Each edge type maps to one dimension and one tie indicator of §3:
+
+  | Edge type | Dimension | Indicator | Binding |
+  |---|---|---|---|
+  | DEFENCE_TREATY | security | treaty | yes |
+  | FORCES_PRESENCE | security | bases | yes |
+  | ARMS_SUPPLY (share 0–1) | security | arms | no |
+  | TRAINING_MISSION | security | trainers | no |
+  | JOINT_EXERCISE | security | exercises | no |
+  | DESIGNATED_PARTNER | security | mnna | no |
+  | CUSTOMS_UNION | economic | customs_union | yes |
+  | CURRENCY_ANCHOR | economic | currency | yes |
+  | SANCTIONS_ALIGNMENT | economic | sanctions | no |
+  | FREE_TRADE | economic | fta | no |
+  | PAYMENT_SYSTEM | economic | payments | no |
+  | BLOC_MEMBERSHIP | economic | bloc | no |
+
+  Every edge carries its sources (URL, publisher, perspective W/A/T, rating), the instrument it rests on when there is one, and the record that created it (`by`: a baseline group or a move ID).
+- **Two times.** `valid_from` / `valid_to` say when the relation held in the world; `recorded_at` says when the project learned it. The board of an edition is built from the relations valid at its state date, so a later edition can rebuild an earlier board exactly as the project knew it (`state_at(T, R)`).
+- **Events (moves).** A move (§5) is an event: actor, target tiles, type, dimension, channel, status, decisive flag, effect, sources. An edge written because of a move names that move in `by`; the tool refuses it if the move is not recorded first. A statement is never a move; a move with no target tile is recorded only as a `Signal`.
+- **No rewriting.** Records are append-only JSONL in `world_graph/` (nodes, edges, events), versioned in git and guarded by `tools/registry_guard.py`. A relation that ended gets an `end` record with its `valid_to`; a record that was wrong gets a `retract` record with the reason. Nothing is deleted.
+
+**Writing.** Stages BB and MS write only through `python3 -m tools.graph` (add-node, assert-edge, end-edge, retract, record-move). The tool validates every record at write time: known nodes, allowed node types per edge, no tie of an actor to itself, dates in YYYY-MM-DD, arms share in (0, 1], at least one http source, unique move IDs, targets that are state tiles. `python3 -m tools.graph check` re-validates the whole graph and must print "graph OK" before the board is built.
+
+**Reading.** `tools/board/build.py` derives the ties of each dimension from the graph at the state date (`tools/graph/derive.py`); the rules of §3 and §14 are unchanged. A SQLite index (`data/graph/index.sqlite`, rebuilt by `python3 -m tools.graph index`, not committed) answers queries (`python3 -m tools.graph sql "SELECT …"`); it is a cache, never the source of truth.
+
+**Migration (04.12.2026).** The tables `curated/security_ties.csv`, `curated/economic_ties.csv` and `moves.csv` were migrated once (`python3 -m tools.graph migrate`): 228 nodes, 246 edge records, 14 moves. They stay in the repository, frozen. Two edition-05 move rows that broke the one-move-one-target rule were migrated faithfully: the ASEAN row as one move with ten targets, the Canadian self-move as a Signal. The migration used the tables' check dates as `valid_from` where no start date was recorded; the next baseline (edition 06) records real start dates. The edition-05 board rebuilt from the graph at 17.12.2026 is identical to the one built from the tables.

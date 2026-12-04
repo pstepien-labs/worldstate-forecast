@@ -6,6 +6,8 @@ import unittest
 
 from tools.board import build, common
 from tools.board.common import write_csv
+from tools.graph import store as gstore
+from tools.graph.schema import INDICATOR_TO_EDGE
 
 TIE_HDR = ['tile', 'player', 'indicator', 'value', 'source_url', 'date', 'verified', 'notes']
 
@@ -15,6 +17,8 @@ class BoardTest(unittest.TestCase):
         self.d = tempfile.mkdtemp()
         self._wb = common.WB
         common.WB = self.d
+        self._graph = gstore.GRAPH
+        gstore.GRAPH = os.path.join(self.d, 'graph')
         w = lambda name, hdr, rows: write_csv(os.path.join(self.d, name), hdr, rows)
         tiles = ['USA', 'CHN', 'RUS', 'PAK', 'DEU', 'ISR', 'MLI', 'FRA', 'POL', 'KEN']
         w('countries.csv', ['iso3', 'name', 'tile'], [{'iso3': t, 'name': t, 'tile': 'Y'} for t in tiles])
@@ -48,19 +52,39 @@ class BoardTest(unittest.TestCase):
            {'supplier': 'DEU', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.1}])
         w('moves.csv', ['id', 'edition', 'tile', 'dimension', 'decisive', 'sources'], [])
 
-    def _write_ties(self):
-        rows = [dict(r, source_url='https://example.invalid', date='2026-12-01', verified='Y') for r in self.ties]
-        write_csv(os.path.join(self.d, 'curated', 'security_ties.csv'), TIE_HDR, rows)
+    def _write_ties(self, econ=()):
+        """Write the test ties into a fresh graph (the board reads ties only from the graph)."""
+        import shutil as _sh
+        _sh.rmtree(gstore.GRAPH, ignore_errors=True)
+        g = gstore.Graph()
+        actors = {t['iso3'] for t in common.read_csv(os.path.join(self.d, 'countries.csv'))}
+        g.add_nodes([{'id': 'ACT:' + a, 'type': 'actor', 'kind': 'state', 'name': a} for a in sorted(actors)], 'test')
+        src = [{'url': 'https://example.invalid', 'publisher': '', 'perspective': '', 'rating': ''}]
+        recs, ends = [], []
+        for r in list(self.ties) + list(econ):
+            et = INDICATOR_TO_EDGE[r['indicator']]
+            key = f"E:{et}:ACT:{r['player']}:ACT:{r['tile']}"
+            v = float(r.get('value', 1))
+            if v <= 0:
+                ends.append({'op': 'end', 'key': key, 'valid_to': '2026-12-01', 'sources': src})
+                continue
+            props = {'share': v} if r['indicator'] == 'arms' else {}
+            recs.append({'type': et, 'from': 'ACT:' + r['player'], 'to': 'ACT:' + r['tile'], 'props': props,
+                         'valid_from': '2026-01-01', 'sources': src})
+        g.assert_edges(recs, 'test')
+        if ends:
+            g.assert_edges(ends, 'test')
 
     def tearDown(self):
         common.WB = self._wb
+        gstore.GRAPH = self._graph
         shutil.rmtree(self.d)
 
     def sec(self, rows):
         return {r['tile']: r for r in rows if r['dimension'] == 'security'}
 
     def test_patron_strength_leaders_and_treaties(self):
-        s = self.sec(build.compute('05'))
+        s = self.sec(build.compute('05', as_of='2026-12-10'))
         self.assertEqual(s['CHN']['patron'], 'CHN')              # leads its own camp, not Russia's client
         self.assertEqual(s['CHN']['firmness'], 3)
         self.assertEqual((s['PAK']['patron'], s['PAK']['bloc']), ('CHN', 'CHN'))
@@ -73,7 +97,7 @@ class BoardTest(unittest.TestCase):
         self.ties += [{'tile': 'RUS', 'player': 'PAK', 'indicator': 'treaty', 'value': 1},
                       {'tile': 'PAK', 'player': 'RUS', 'indicator': 'treaty', 'value': 1}]
         self._write_ties()
-        s = self.sec(build.compute('05'))
+        s = self.sec(build.compute('05', as_of='2026-12-10'))
         self.assertEqual(s['RUS']['bloc'], 'RUS')
         self.assertEqual(s['PAK']['patron'], 'RUS')            # treaty 40 beats China's arms 20
 
@@ -85,7 +109,7 @@ class BoardTest(unittest.TestCase):
         self.ties += [{'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1},
                       {'tile': 'KEN', 'player': 'CHN', 'indicator': 'bases', 'value': 1}]
         self._write_ties()
-        s = self.sec(build.compute('05'))
+        s = self.sec(build.compute('05', as_of='2026-12-10'))
         self.assertEqual(s['POL']['firmness'], 0)
         self.assertEqual(s['KEN']['patron'], 'CHN')            # 25 = 25: China has more military weight than France
 
@@ -107,20 +131,19 @@ class BoardTest(unittest.TestCase):
     def test_nested_bloc_follows_the_patron_chain(self):
         self.ties.append({'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1})
         self._write_ties()
-        s = self.sec(build.compute('05'))
+        s = self.sec(build.compute('05', as_of='2026-12-10'))
         self.assertEqual((s['KEN']['patron'], s['KEN']['bloc']), ('FRA', 'USA'))
 
     def test_later_row_ends_a_tie(self):
         self.ties.append({'tile': 'MLI', 'player': 'RUS', 'indicator': 'bases', 'value': 0})
         self._write_ties()
-        s = self.sec(build.compute('05'))
+        s = self.sec(build.compute('05', as_of='2026-12-10'))
         self.assertEqual(s['MLI']['patron'], 'FRA')              # Russia's bases ended: France's trainers remain
 
     def test_economic_camp_from_alignment_and_leverage_as_its_own_view(self):
-        write_csv(os.path.join(self.d, 'curated', 'economic_ties.csv'), TIE_HDR, [
-            dict(tile='KEN', player='USA', indicator='fta', value=1, source_url='https://example.invalid', date='2026-12-01', verified='Y'),
-            dict(tile='PAK', player='CHN', indicator='customs_union', value=1, source_url='https://example.invalid', date='2026-12-01', verified='Y')])
-        rows = build.compute('05')
+        self._write_ties(econ=[dict(tile='KEN', player='USA', indicator='fta', value=1),
+                               dict(tile='PAK', player='CHN', indicator='customs_union', value=1)])
+        rows = build.compute('05', as_of='2026-12-10')
         e = {r['tile']: r for r in rows if r['dimension'] == 'economic'}
         lv = {r['tile']: r for r in rows if r['dimension'] == 'leverage'}
         self.assertEqual((e['POL']['patron'], e['POL']['firmness']), ('EU', 3))   # EU members: EU camp by rule
@@ -133,14 +156,14 @@ class BoardTest(unittest.TestCase):
 
     def test_change_needs_margin_in_two_editions_or_a_decisive_move(self):
         prev = {('MLI', 'security'): {'patron': 'FRA', 'firmness': '1', 'challenger': '', 'challenger_streak': '0'}}
-        s1 = self.sec(build.compute('06', prev))
+        s1 = self.sec(build.compute('06', prev, as_of='2026-12-10'))
         self.assertEqual(s1['MLI']['patron'], 'FRA')              # first edition of a lead: kept, challenger noted
         self.assertEqual((s1['MLI']['challenger'], s1['MLI']['challenger_streak']), ('RUS', 1))
         prev2 = {('MLI', 'security'): dict(s1['MLI'])}
-        s2 = self.sec(build.compute('07', prev2))
+        s2 = self.sec(build.compute('07', prev2, as_of='2026-12-10'))
         self.assertEqual(s2['MLI']['patron'], 'RUS')              # second consecutive edition: changes
         self.assertIn('margin', s2['MLI']['change'])
-        s3 = self.sec(build.compute('06', prev, {('MLI', 'security'): ['MV-06-G3-01']}))
+        s3 = self.sec(build.compute('06', prev, {('MLI', 'security'): ['MV-06-G3-01']}, as_of='2026-12-10'))
         self.assertEqual(s3['MLI']['patron'], 'RUS')              # decisive move: at once
         self.assertEqual(s3['MLI']['moves'], 'MV-06-G3-01')
 

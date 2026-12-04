@@ -6,7 +6,7 @@ Computes this edition's board from the structural ties and the moves, and explai
 
 1. `python3 -m tools.board check` must print "curated tables OK". If not, fix the rows it names only when the fix is a missing source you can verify; otherwise list them as gaps.
 2. `python3 -m tools.board build --edition <NR>`, then `python3 -m tools.board maps --edition <NR>`. Snapshots are append-only: never edit `world_board/board.csv`.
-3. **Shifts.** From `world_board/board_latest.json`, every tile with a non-empty `change`: the old and new patron or firmness, and the move or moves that caused it (`world_board/moves.csv`, this edition), with their sources. A change with no move behind it (e.g. structural data refreshed by stage BB) is labelled "structural update", not a shift.
+3. **Shifts.** From `world_board/board_latest.json`, every tile with a non-empty `change`: the old and new patron or firmness, and the move or moves that caused it (the graph's moves of this edition: `python3 -m tools.graph sql "SELECT * FROM moves WHERE edition='<NN>'"` after `python3 -m tools.graph index`), with their sources. A change with no move behind it (e.g. structural data refreshed by stage BB) is labelled "structural update", not a shift.
 4. **Swing board.** The tiles with firmness 0–1 or a challenger. For the 10 most likely to move next, give one line each: which player is gaining, through which lever, and which move would decide it.
 5. **Scoreboard.** Three views, compared with the previous edition when there is one:
    - security camps: military weight and number of tiles;

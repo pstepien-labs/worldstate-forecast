@@ -1,7 +1,7 @@
 """Compute the World Board (spec §3–§4): tiles, military weight, security ties, leverage, camps, firmness, scoreboard.
 
-Inputs (world_board/): countries.csv, structural.csv, weights.csv, curated/security_ties.csv, curated/eu_members.csv,
-curated/nuclear.csv, curated/power_projection.csv, leverage.csv (from `leverage`), moves.csv.
+Inputs (world_board/): countries.csv, structural.csv, weights.csv, curated/eu_members.csv, curated/nuclear.csv,
+curated/power_projection.csv, leverage.csv (from `leverage`); ties and moves from the world graph (world_graph/, §15).
 Output: one snapshot per edition appended to board.csv, plus board_latest.json (for the report, the site and the maps).
 """
 import math
@@ -64,46 +64,41 @@ def military_weight(tile_ids, p=None):
     return {t: v / s for t, v in mw.items()}
 
 
-def _ties(fname, pts, tile_ids):
-    """tile -> {player: points} and (tile, player) -> indicators, from a curated, sourced tie table.
-    Only verified rows count; a later row for the same (tile, player, indicator) supersedes (value 0 ends a tie)."""
-    ties = defaultdict(lambda: defaultdict(float))
-    flags = defaultdict(set)
-    latest = {}
-    for r in read_csv(wb_path('curated', fname)):
-        if r.get('verified', 'Y').upper() != 'Y':
-            continue
-        t, pl, ind = r.get('tile'), r.get('player'), r.get('indicator')
-        if t in tile_ids and pl != t and ind in pts:
-            latest[(t, pl, ind)] = r
-    for (t, pl, ind), r in latest.items():
-        v = fnum(r.get('value'), 1.0)
-        if v <= 0:
-            continue
-        ties[t][pl] += pts[ind] * (v if ind in ('arms',) else 1.0)
-        flags[(t, pl)].add(ind)
-    return ties, flags
+def state_date():
+    """The edition's state date (editions/CURRENT.md), else today: the date the graph is read at."""
+    import os
+    from datetime import date
+    p = os.path.join(os.path.dirname(wb_path()), 'editions', 'CURRENT.md')
+    try:
+        for line in open(p, encoding='utf-8'):
+            if line.startswith('STATE_DATE='):
+                return line.split('=', 1)[1].strip()
+    except OSError:
+        pass
+    return date.today().isoformat()
 
 
-def security_ties(tile_ids, p=None):
-    """Security ties (spec §3.1) from curated/security_ties.csv."""
+def security_ties(tile_ids, p=None, as_of=None):
+    """Security ties (spec §3.1) from the world graph at `as_of` (methodology v2.0 §15)."""
+    from tools.graph.derive import ties_at
     p = p or params()
     pts = {'treaty': p.get('sec_treaty', 40), 'bases': p.get('sec_bases', 25), 'arms': p.get('sec_arms', 25),
            'trainers': p.get('sec_trainers', 10), 'exercises': p.get('sec_exercises', 5), 'mnna': p.get('sec_mnna', 20)}
-    return _ties('security_ties.csv', pts, tile_ids)
+    return ties_at('security', as_of or state_date(), tile_ids, pts)
 
 
 ECON_BINDING = {'customs_union', 'currency'}
 
 
-def economic_ties(tile_ids, p=None):
-    """Economic alignment ties (spec §3.2, amendment 04.12.2026) from curated/economic_ties.csv: a shared economic
+def economic_ties(tile_ids, p=None, as_of=None):
+    """Economic alignment ties (spec §3.2, amendment 04.12.2026) from the world graph at `as_of`: a shared economic
     camp, i.e. countries that act together economically, not who holds leverage."""
+    from tools.graph.derive import ties_at
     p = p or params()
     pts = {'customs_union': p.get('eco_customs_union', 40), 'currency': p.get('eco_currency', 25),
            'sanctions': p.get('eco_sanctions', 25), 'fta': p.get('eco_fta', 20), 'payments': p.get('eco_payments', 15),
            'bloc': p.get('eco_bloc', 10)}
-    return _ties('economic_ties.csv', pts, tile_ids)
+    return ties_at('economic', as_of or state_date(), tile_ids, pts)
 
 
 def leverage(tile_ids, p=None):
@@ -154,14 +149,14 @@ def _bloc(patron, patrons):
     return cur
 
 
-def compute(edition, prev=None, decisive=None, p=None):
+def compute(edition, prev=None, decisive=None, p=None, as_of=None):
     """Board rows for one edition. `prev`: {(tile, dim): previous row}; `decisive`: {(tile, dim): [move ids]}."""
     p = p or params()
     tl = tiles()
     ids = {r['iso3'] for r in tl}
     eu = eu_members()
-    sec, flags = security_ties(ids, p)
-    eco, eflags = economic_ties(ids, p)
+    sec, flags = security_ties(ids, p, as_of)
+    eco, eflags = economic_ties(ids, p, as_of)
     lev = leverage(ids, p)
     # A tie without a binding instrument (treaty, bases; customs union for the economy) makes a patron only if the
     # patron is clearly stronger than the client (weights.csv patron_ratio): buying arms from a power, or trading
@@ -250,12 +245,16 @@ def previous_snapshot():
 
 
 def decisive_moves(since_edition):
-    """(tile, dimension) -> move ids of decisive moves recorded for an edition after `since_edition`."""
+    """(tile, dimension) -> move ids of decisive moves recorded in the graph for an edition after `since_edition`."""
+    from tools.graph.derive import moves_since
     out = defaultdict(list)
-    for m in read_csv(wb_path('moves.csv')):
-        if m.get('decisive', '').upper() == 'Y' and m.get('edition', '') > (since_edition or ''):
-            for dim in ('security', 'economic') if m.get('dimension') == 'both' else (m.get('dimension'),):
-                out[(m['tile'], dim)].append(m['id'])
+    for m in moves_since(since_edition):
+        if not m.get('decisive'):
+            continue
+        dims = ('security', 'economic') if m.get('dimension') == 'both' else (m.get('dimension'),)
+        for t in m.get('targets', []):
+            for dim in dims:
+                out[(t.split(':', 1)[1], dim)].append(m['id'])
     return out
 
 

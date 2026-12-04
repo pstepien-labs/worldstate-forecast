@@ -4,7 +4,7 @@
 >   - `python3 -m tools.board check` prints OK;
 >   - `world_board/board.csv` gained exactly one snapshot for this edition and no earlier row changed;
 >   - every shift in the report has a move with a primary or two independent sources;
->   - every move in `moves.csv` of this edition has sources and a type of methodology v2.0 §5.1;
+>   - every move of this edition in the world graph (`python3 -m tools.graph check` prints "graph OK"; moves via `python3 -m tools.graph sql`) has sources and a type of methodology v2.0 §5.1;
 >   - no report item rests on a statement alone.
 > - **7v2. Sources:** each swing tile has at least two sources from different sides in its sweep, or the gap is recorded.
 >

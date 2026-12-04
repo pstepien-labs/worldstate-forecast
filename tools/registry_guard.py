@@ -22,7 +22,10 @@ APPEND_ONLY = ('forecasts.csv', 'benchmarks.csv', 'resolutions.csv', 'question_m
 MUTABLE_QUESTION_FIELDS = {'status', 'notes'}
 
 
-BOARD_APPEND_ONLY = ('world_board/board.csv', 'world_board/moves.csv')  # methodology v2.0 (CLAUDE.md rule 3.19)
+BOARD_APPEND_ONLY = ('world_board/board.csv', 'world_board/moves.csv',  # methodology v2.0 (CLAUDE.md rule 3.19)
+                     'world_graph/nodes.jsonl', 'world_graph/edges.jsonl', 'world_graph/events.jsonl')  # §15 graph
+# Tables replaced by the world graph on 04.12.2026 (framework 3.2.0): kept as written, never changed again.
+FROZEN = ('world_board/curated/security_ties.csv', 'world_board/curated/economic_ties.csv', 'world_board/moves.csv')
 
 
 def load(ref, name):
@@ -60,6 +63,10 @@ def check(base_ref, head_ref=None):
             if hl[i] != line:
                 problems.append(f'{name}: line {i + 1} changed\n    was: {line[:160]}\n    now: {hl[i][:160]}')
                 break
+    for name in FROZEN if load(base_ref, 'world_graph/edges.jsonl') is not None else ():  # only after the migration
+        b, h = load(base_ref, name), load(head_ref, name)
+        if b is not None and h is not None and lines(b) != lines(h):
+            problems.append(f'{name}: frozen since 04.12.2026 (the world graph replaced it); write through python3 -m tools.graph')
     b, h = load(base_ref, 'questions.csv'), load(head_ref, 'questions.csv')
     if b is not None:
         if h is None:

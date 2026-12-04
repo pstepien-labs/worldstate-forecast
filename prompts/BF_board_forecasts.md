@@ -6,7 +6,7 @@ One forecasting session gives the official forecasts of this edition: new questi
 
 ## Inputs
 
-- `<DIRECTORY>/BU_board.md`, `world_board/board_latest.json`, `world_board/moves.csv` (the window);
+- `<DIRECTORY>/BU_board.md`, `world_board/board_latest.json`, the moves of the window from the world graph (`python3 -m tools.graph index`, then `python3 -m tools.graph sql "SELECT * FROM moves WHERE edition='<NN>'"`);
 - `registry/questions.csv` and `registry/question_meta.csv`: active questions with `form` starting with `BOARD`, and the open ones under v1.x (v1.x questions are not re-forecast);
 - the base rate of shifts: until the board has three or more editions, use the change rates you can document for the tile's firmness level, or the persistence baseline.
 

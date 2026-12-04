@@ -25,11 +25,15 @@ def cmd_status(_):
     ids = {r['iso3'] for r in tl}
     sec, _f = build.security_ties(ids)
     lev = build.leverage(ids)
-    cur = read_csv(wb_path('curated', 'security_ties.csv'))
-    print(f'tiles: {len(ids)}')
-    print(f"security ties: {len(cur)} curated rows ({Counter(r['indicator'] for r in cur)}), tiles with any tie: {sum(1 for t in ids if sec.get(t))}")
-    print(f'economic: tiles with leverage data: {sum(1 for t in ids if lev.get(t))}')
-    print(f"power projection rows: {len(read_csv(wb_path('curated', 'power_projection.csv')))} · moves: {len(read_csv(wb_path('moves.csv')))}")
+    from tools.graph.schema import EDGE_TYPES
+    from tools.graph.store import Graph
+    g = Graph()
+    now_ = g.state_at(build.state_date())
+    print(f'tiles: {len(ids)} · state date {build.state_date()}')
+    print(f"graph edges active: {len(now_)} ({Counter(EDGE_TYPES[r['type']][1] for r in now_)}), "
+          f"tiles with any security tie: {sum(1 for t in ids if sec.get(t))}")
+    print(f'leverage: tiles with trade data: {sum(1 for t in ids if lev.get(t))}')
+    print(f"power projection rows: {len(read_csv(wb_path('curated', 'power_projection.csv')))} · moves (graph): {len(g.events_log)}")
     last, _p = build.previous_snapshot()
     print(f'last board snapshot: edition {last}')
     return 0
@@ -38,25 +42,17 @@ def cmd_status(_):
 def cmd_check(_):
     ids = {r['iso3'] for r in read_csv(wb_path('countries.csv'))} | {'EU'}
     bad, warn = [], []
-    for name in ('security_ties.csv', 'economic_ties.csv', 'eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
+    for name in ('eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
         for i, r in enumerate(read_csv(wb_path('curated', name)), 2):
             if not (r.get('source_url') or '').startswith('http'):
                 bad.append(f'{name}:{i} no source URL')
             for k in ('tile', 'player', 'iso3'):
                 if r.get(k) and r[k] not in ids:
                     bad.append(f'{name}:{i} unknown {k} {r[k]}')
-    for i, m in enumerate(read_csv(wb_path('moves.csv')), 2):
-        if not (m.get('sources') or '').startswith('http'):
-            bad.append(f'moves.csv:{i} no source')
-        # tile rules enforced from edition 06 (04.12.2026); earlier rows stay as written (append-only) and only warn
-        target = bad if (m.get('edition') or '') >= '06' else warn
-        if m.get('tile') not in ids:
-            target.append(f"moves.csv:{i} tile must be one ISO3 code of world_board/countries.csv, got {m.get('tile')!r} (one row per tile)")
-        elif m.get('actor') == m.get('tile'):
-            target.append(f'moves.csv:{i} actor equals tile: a move is one actor acting towards another tile')
-    for w in warn:
-        print('warning (before edition 06, kept as written): ' + w)
-    print('\n'.join(bad) or 'curated tables OK')
+    # ties and moves live in the world graph from 04.12.2026 (§15); the old tables are frozen
+    from tools.graph.store import Graph
+    bad += ['graph: ' + p for p in Graph().check()]
+    print('\n'.join(bad) or 'curated tables OK · graph OK')
     return 1 if bad else 0
 
 
