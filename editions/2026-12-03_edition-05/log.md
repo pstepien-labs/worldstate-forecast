@@ -30,3 +30,5 @@
 
 ## MS G4 (04.12.2026)
 MS G4 partial: web-only sweep (about 14 searches, 8 fetches), harvest corpus not searched; 5 moves, 1 tie row. Missing: dedicated searches for KIR, TON, NPL, MNG, LAO, MDV, KHM. Stage start and end 04.12.2026 (UTC 01:5x-02:0x). AUTO default taken: moves kept with weak both-sides sourcing flagged in notes (MV-05-G4-02, -05).
+
+| 04.12.2026 14:00 | MS G5 | MS G5 complete (partial coverage, see MS_moves_G5.md): 1 move appended (MV-05-G5-01 CAN DSRB founding articles signed), no security_ties rows. Honduras accords (MoU) held as signal; Canada-China agreements undated, held. About 14 searches, 5 fetches, 5 harvest searches; no forbidden domain; no instructions in content. Missing: dedicated searches for BRA, PER, CHL, URY, TTO, GUY, JAM, HTI, small Caribbean tiles; US force-used events not searched. AUTO default: only verified acts counted. |
