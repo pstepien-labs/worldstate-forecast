@@ -4,7 +4,7 @@ Runs when the board has no baseline yet, and then once a year. It builds the **s
 
 Read first: `methodology/methodology_v2.0.md` §1–§3, §14 and §15, and `world_board/weights.csv`.
 
-**Where ties are written: the world graph only** (`world_graph/`, methodology §15). Every tie is an edge from a player to a tile, written with `python3 -m tools.graph` — never by editing a file. `world_board/curated/security_ties.csv`, `economic_ties.csv` and `world_board/moves.csv` are frozen since 04.12.2026 and the registry guard refuses changes to them. Before working on a tile, list what the graph already holds: `python3 -m tools.graph ties --tile <ISO3>` (e.g. SIPRI arms shares for the 40 largest recipients). `python3 -m tools.graph types` lists the edge types.
+**Where ties are written: the world graph only** (`world_graph/`, methodology §15). Every tie is an edge from a player to a tile, written with `python3 -m tools.graph` — never by editing a file. The old tables in `world_board/legacy/` are frozen since 04.12.2026 and the registry guard refuses changes to them. Strength (GDP, military spending, forces, population) and trade exposure are also in the graph, as dated measures written by `python3 -m tools.board base` and `leverage`; never type them in by hand. Before working on a tile, list what the graph already holds: `python3 -m tools.graph ties --tile <ISO3>` (e.g. SIPRI arms shares for the 40 largest recipients). `python3 -m tools.graph types` lists the edge types.
 
 How to write:
 - **New or updated tie:** `python3 -m tools.graph assert-edge --type <EDGE_TYPE> --from <PLAYER> --to <TILE> --valid-from <YYYY-MM-DD> --source <URL> [--publisher P --perspective W|A|T --rating A1] [--instrument NATO] [--share 0.44 --period 2021-2025] --by BB-<NN>-<GROUP>`. `--valid-from` is **the date the tie started in reality** (entry into force, accession, deployment, first delivery), not today. If only the year is known, use YYYY-01-01 and say so in `--notes`. Asserting an existing key again replaces its values (e.g. a new arms share).
@@ -30,7 +30,7 @@ How to write:
    - `BLOC_MEMBERSHIP`: membership of an economic bloc a player leads, e.g. BRICS or SCO (CHN), from the bloc's official member list.
    
    Prefer one official list that covers many tiles at once.
-7. **Power projection** (`world_board/curated/power_projection.csv`, only for the about 15 states with any expeditionary capability): score 0–1 from aircraft carriers, overseas bases and long-range expeditionary capability, each component named and sourced.
+7. **Power projection** (graph measure `power_projection`, only for the about 15 states with any expeditionary capability): score 0–1 from aircraft carriers, overseas bases and long-range expeditionary capability, each component named and sourced: `python3 -m tools.graph measure --metric power_projection --subject <ISO3> --value <0-1> --period <date checked> --source <URL> [--source <URL2>] --components "carriers: …; overseas bases: …; expeditionary: …" --by BB-<NN>-<GROUP>`. The board counts projection only once at least `min_projection_rows` (5) states have a score. A change in nuclear status is recorded the same way (`--metric nuclear_armed --value 1|0`). `python3 -m tools.graph history --metric power_projection --subject <ISO3>` shows earlier scores.
 8. **Attributes** (`world_board/countries.csv`):
    - confirm or clear the `split` flag, with a one-line `split_note` and a source in `notes`;
    - fill `religion`, the majority religion, from an authoritative demographic source (e.g. Pew Research Center).
@@ -52,7 +52,7 @@ When all five groups are done (`python3 tools/pipeline.py status`):
 
 ## Output
 
-- Graph edges (`world_graph/`, via the CLI); `world_board/curated/power_projection.csv` and `countries.csv`, updated.
+- Graph edges and measures (`world_graph/`, via the CLI); `world_board/countries.csv`, updated.
 - `<DIRECTORY>/BB_baseline_<GROUP>.md`: the edges written per tile (record IDs and keys the tool printed), the gaps (tile, indicator, what was searched, URL, date), and any tile whose camp looks implausible after `python3 -m tools.board status`. Flag such tiles; never hand-edit a computed result.
 
 **Provenance:** `python3 tools/pipeline.py stage-start BB --arg <GROUP> --model "<your model id>"` … `stage-end BB --arg <GROUP>`. **Log:** start and end time in `log.md`. **Commit:** `edition-NN stage-BB-<GROUP>`.

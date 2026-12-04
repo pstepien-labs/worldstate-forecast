@@ -58,30 +58,33 @@ def countries(f=None):
     return rows
 
 
-def wb_indicators(f=None):
-    """Latest non-empty value (last 6 years) per country for WB_INDICATORS -> world_board/structural.csv."""
+def wb_indicators(f=None, by='board-base'):
+    """Every year the World Bank returns (last 6) for WB_INDICATORS, recorded as measures in the world graph
+    (methodology v2.0 §15, framework 3.3.0): only observations that are new or changed are appended."""
+    from tools.graph import datasets
+    from tools.graph.store import Graph
     f = f or Fetcher(min_delay=1)
-    vals = {}
+    g = datasets.ensure(Graph(), by)
+    nodes = g.nodes()
+    recs = []
     for key, code in WB_INDICATORS.items():
         data = _get_json(f, f'{WB_API}/country/all/indicator/{code}?format=json&per_page=20000&mrv=6',
                          raw_path('wb', f'{code}.json'))
         if not data or len(data) < 2 or not data[1]:
             raise SystemExit(f'World Bank indicator {code} could not be downloaded; rerun `python3 -m tools.board base`')
-        for row in data[1]:
-            iso, v = row.get('countryiso3code'), row.get('value')
-            if not iso or v is None:
-                continue
-            cur = vals.setdefault(iso, {})
-            if key not in cur or int(row['date']) > int(cur[key + '_year']):
-                cur[key], cur[key + '_year'] = v, row['date']
+        recs += wb_measures(key, code, data[1], nodes)
+    return g.record_measures(recs, by)
+
+
+def wb_measures(key, code, rows, nodes):
+    """World Bank API rows -> measure records for actors that are graph nodes (aggregates such as WLD are skipped)."""
     out = []
-    for iso, d in sorted(vals.items()):
-        r = {'iso3': iso}
-        for key in WB_INDICATORS:
-            r[key], r[key + '_year'] = d.get(key, ''), d.get(key + '_year', '')
-        out.append(r)
-    hdr = ['iso3'] + [x for k in WB_INDICATORS for x in (k, k + '_year')]
-    write_csv(wb_path('structural.csv'), hdr, out)
+    for row in rows:
+        iso, v = row.get('countryiso3code'), row.get('value')
+        if not iso or v is None or f'ACT:{iso}' not in nodes:
+            continue
+        out.append({'metric': key, 'subject': f'ACT:{iso}', 'period': str(row['date']), 'value': float(v),
+                    'dataset': 'DS:WORLD_BANK_WDI', 'props': {'indicator': code}})
     return out
 
 

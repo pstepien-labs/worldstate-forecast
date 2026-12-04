@@ -51,7 +51,7 @@ DEFAULTS = {
 # Files an automatic improvement may never change (framework 1.10, user decision 20.11.2026;
 # framework 2.0: every methodology version file and the driver list of methodology v1.1).
 PROTECTED = ('CLAUDE.md', 'methodology/methodology_v', 'registry/', 'world_model/drivers.csv', 'world_board/weights.csv',
-             'world_board/board.csv', 'world_board/moves.csv', 'world_graph/', 'tools/graph/', 'tools/blindness_guard.py',
+             'world_board/board.csv', 'world_board/moves.csv', 'world_graph/', 'tools/graph/', 'world_board/legacy/', 'tools/blindness_guard.py',
              'tools/registry_guard.py', 'tools/autopilot.py', 'scripts/autopilot.sh', '.claude/', '.github/',
              'editions/', 'docs/', 'autopilot.conf', 'AUTOPILOT_INBOX.md')
 # Changes to these need the replay gate (they change how forecasts are made and can be replayed).

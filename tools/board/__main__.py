@@ -1,12 +1,12 @@
 """World Board command line (methodology v2.0 draft).
 
-  python3 -m tools.board base               countries + World Bank indicators -> world_board/countries_base.csv, structural.csv
+  python3 -m tools.board base               countries -> world_board/countries_base.csv; World Bank indicators -> graph measures
   python3 -m tools.board trade [--year Y]   bilateral trade by channel (COMTRADE_API_KEY in .env; cached, resumable)
-  python3 -m tools.board leverage [--year Y] pairwise leverage -> world_board/leverage.csv
+  python3 -m tools.board leverage [--year Y] pairwise trade exposure -> graph measures (trade_exposure)
   python3 -m tools.board build --edition NN  compute the board for an edition (append-only snapshot), board_latest.json
   python3 -m tools.board maps --edition NN   SVG maps -> world_board/maps/
   python3 -m tools.board status             coverage: tiles with security ties, leverage, curated tables, last snapshot
-  python3 -m tools.board check              curated tables: every row has a source URL and a date; no unknown tiles
+  python3 -m tools.board check              curated table (EU members) and the whole world graph re-validated
 """
 import argparse
 import json
@@ -33,7 +33,14 @@ def cmd_status(_):
     print(f"graph edges active: {len(now_)} ({Counter(EDGE_TYPES[r['type']][1] for r in now_)}), "
           f"tiles with any security tie: {sum(1 for t in ids if sec.get(t))}")
     print(f'leverage: tiles with trade data: {sum(1 for t in ids if lev.get(t))}')
-    print(f"power projection rows: {len(read_csv(wb_path('curated', 'power_projection.csv')))} · moves (graph): {len(g.events_log)}")
+    from tools.graph.derive import exposure_at, nuclear_at, projection_at, strength_at
+    at = build.state_date()
+    st = strength_at(at)
+    ex = exposure_at(at)
+    print(f"strength (graph measures): GDP for {sum(1 for t in ids if st.get(t, {}).get('gdp_usd'))} tiles, military spending for "
+          f"{sum(1 for t in ids if st.get(t, {}).get('milex_usd'))}, forces for {sum(1 for t in ids if st.get(t, {}).get('forces'))}")
+    print(f"nuclear-armed: {len(nuclear_at(at))} · power projection rows: {len(projection_at(at))} · trade exposure: "
+          f"{len(ex)} pairs (year {ex[0]['year'] if ex else '-'}) · moves (graph): {len(g.events_log)}")
     last, _p = build.previous_snapshot()
     print(f'last board snapshot: edition {last}')
     return 0
@@ -41,8 +48,8 @@ def cmd_status(_):
 
 def cmd_check(_):
     ids = {r['iso3'] for r in read_csv(wb_path('countries.csv'))} | {'EU'}
-    bad, warn = [], []
-    for name in ('eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
+    bad = []
+    for name in ('eu_members.csv',):
         for i, r in enumerate(read_csv(wb_path('curated', name)), 2):
             if not (r.get('source_url') or '').startswith('http'):
                 bad.append(f'{name}:{i} no source URL')
@@ -64,7 +71,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     load_env()
     if a.cmd == 'base':
-        print(len(fetch.countries()), 'economies;', len(fetch.wb_indicators()), 'indicator rows')
+        print(len(fetch.countries()), 'economies;', len(fetch.wb_indicators()), 'new or changed World Bank observations recorded')
     elif a.cmd == 'trade':
         key = os.environ.get('COMTRADE_API_KEY', '')
         if not key:
@@ -76,7 +83,7 @@ def main(argv=None):
         print('calls:', fetch.trade_keyed(reporters, key, year=a.year))
     elif a.cmd == 'leverage':
         rows, cov = leverage.compute(a.year)
-        print(len(rows), 'leverage rows;', json.dumps(cov))
+        print(len(rows), 'trade exposure pairs;', json.dumps(cov))
     elif a.cmd == 'build':
         if not a.edition:
             sys.exit('--edition NN required')

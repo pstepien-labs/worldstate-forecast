@@ -54,7 +54,7 @@ def run():
 
     recs = []
     for fname in ('security_ties.csv', 'economic_ties.csv'):
-        for r in read_csv(wb_path('curated', fname)):
+        for r in read_csv(legacy(fname)):
             if r.get('verified', 'Y').upper() != 'Y':
                 continue
             etype = INDICATOR_TO_EDGE[r['indicator']]
@@ -84,7 +84,7 @@ def run():
 
     ids = {r['iso3'] for r in countries}
     moves = []
-    for m in read_csv(wb_path('moves.csv')):
+    for m in read_csv(legacy('moves.csv')):
         actor = NON_STATE.get(m['actor'], (m['actor'],))[0]
         targets = [t for t in re.findall(r'\b[A-Z]{3}\b', m['tile']) if t in ids]
         mtype = m['type'] if targets and m['tile'] != m['actor'] else 'Signal'
@@ -99,3 +99,59 @@ def run():
                       'notes': (m.get('notes', '') + (' | migrated as Signal: not a move between two tiles' if mtype == 'Signal' else '')).strip(' |')})
     g.record_moves(moves)
     return len(nodes), len(g.edges_log), len(moves)
+
+
+BY_MEASURES = 'migration-2026-12-04-measures'
+
+
+def run_measures():
+    """One-time migration (framework 3.3.0) of the strength and leverage tables into graph measures:
+    World Bank indicators (every cached year), nuclear status, power projection, trade exposure (leverage.csv)."""
+    import json
+    import os
+
+    from tools.board.common import raw_path
+    from tools.board.fetch import WB_INDICATORS, wb_measures
+
+    from . import datasets
+    g = Graph()
+    if g.measures_log:
+        raise GraphError('the graph already has measures; this migration runs once')
+    datasets.ensure(g, BY_MEASURES)
+    lev = read_csv(legacy('leverage.csv'))
+    datasets.ensure_economies(g, [c for r in lev for c in (r['supplier'], r['tile'])], BY_MEASURES)
+    nodes = g.nodes()
+    recs = []
+    for key, code_ in WB_INDICATORS.items():
+        p = raw_path('wb', f'{code_}.json')
+        if os.path.exists(p):  # every year the API returned (the table kept only the latest)
+            data = json.load(open(p, encoding='utf-8'))
+            recs += wb_measures(key, code_, data[1], nodes)
+        else:
+            for r in read_csv(legacy('structural.csv')):
+                if r.get(key) and f"ACT:{r['iso3']}" in nodes:
+                    recs.append({'metric': key, 'subject': f"ACT:{r['iso3']}", 'period': r[key + '_year'],
+                                 'value': float(r[key]), 'dataset': 'DS:WORLD_BANK_WDI', 'props': {'indicator': code_}})
+    for r in read_csv(legacy('nuclear.csv')):
+        recs.append({'metric': 'nuclear_armed', 'subject': f"ACT:{r['iso3']}", 'period': r['checked'], 'value': 1,
+                     'sources': [{'url': r['source_url'], 'publisher': '', 'perspective': '', 'rating': ''}]})
+    for r in read_csv(legacy('power_projection.csv')):
+        recs.append({'metric': 'power_projection', 'subject': f"ACT:{r['iso3']}", 'period': r['checked'],
+                     'value': float(r['score']), 'props': {'components': r.get('components', '')},
+                     'sources': [{'url': r['source_url'], 'publisher': '', 'perspective': '', 'rating': ''}]})
+    for r in lev:
+        recs.append({'metric': 'trade_exposure', 'subject': f"ACT:{r['supplier']}", 'object': f"ACT:{r['tile']}",
+                     'channel': r['channel'], 'period': str(r['year']), 'value': float(r['leverage']),
+                     'dataset': 'DS:UN_COMTRADE',
+                     'props': {'share': float(r['share']), 'dependence': float(r['dependence']),
+                               'concentration': float(r['concentration'])}})
+    return len(g.record_measures(recs, BY_MEASURES, skip_unchanged=False))
+
+
+def legacy(name):
+    """Frozen tables: world_board/legacy/ after the 3.3.0 move, world_board/(curated/) before it."""
+    import os
+    for p in (wb_path('legacy', name), wb_path('curated', name), wb_path(name)):
+        if os.path.exists(p):
+            return p
+    return wb_path('legacy', name)

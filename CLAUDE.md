@@ -17,8 +17,8 @@ RUNBOOK.md                       step-by-step guide for a local run (human)
 README.md                        overview (human)
 VERSION                          framework version (semver; see methodology_changes.md, "Versioning")
 methodology/                     methodology_v2.0.md (World Board, from edition 05), methodology_v1.1.md (edition 04), methodology_v1.0.md (editions 01–03), methodology_changes.md
-world_board/                     methodology v2.0: countries (tiles), weights, curated attributes (EU members, nuclear, power projection), leverage, board.csv (append-only snapshots), maps; security_ties.csv, economic_ties.csv and moves.csv frozen since 04.12.2026
-world_graph/                     methodology v2.0 §15: the world graph — nodes, edges (sourced ties, bitemporal) and events (moves), append-only JSONL, written only through `python3 -m tools.graph`
+world_board/                     methodology v2.0: countries (tiles), weights, EU members, board.csv (append-only snapshots), board_latest.json, maps; legacy/ (the tables the world graph replaced, frozen)
+world_graph/                     methodology v2.0 §15: the world graph — nodes (actors, instruments, datasets), edges (sourced ties, bitemporal), events (moves) and measures (dated strength and trade-exposure figures), append-only JSONL, written only through `python3 -m tools.graph` and `python3 -m tools.board base / leverage`
 world_model/                     methodology v1.1: drivers (D1–D13), power ledger, chains, actor models, quiet-but-important list (stage W)
 prompts/                         stage instructions 00–08, BB/MS/BU/BF (World Board, v2.0), 07_report_v2, W (world model, v1.1), H (harvest), V (re-check), I (interim), R (replay), E, S, M, Q, Q_evidence; learning/ L1–L5; RUN_edition, RUN_learning (orchestrators)
 registry/                        questions, question_meta (v1.1 importance metadata), forecasts, benchmarks, resolutions, sources, editions, quant_map, relations (.csv)

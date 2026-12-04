@@ -75,6 +75,35 @@ class GraphTest(unittest.TestCase):
         with self.assertRaises(store.GraphError):
             g.record_moves([mv])                               # ids are unique
 
+    def test_measures_are_dated_appended_and_validated(self):
+        from tools.graph.derive import exposure_at, strength_at
+        g = store.Graph()
+        m = lambda **kw: dict({'metric': 'gdp_usd', 'subject': 'ACT:POL', 'period': '2024', 'value': 9e11, 'sources': SRC}, **kw)
+        for bad, msg in ((m(metric='mood'), 'unknown metric'), (m(subject='ACT:XXX'), 'not an actor'),
+                         (m(period='24'), 'YYYY'), (m(value=-1), '>= 0'), (m(sources=[]), 'source'),
+                         (m(metric='trade_exposure', object='ACT:USA', value=0.2), 'channel'),
+                         (m(metric='trade_exposure', object='ACT:POL', channel='energy', value=0.1), 'same actor')):
+            with self.assertRaises(store.GraphError) as cm:
+                g.record_measures([bad], 't')
+            self.assertIn(msg, str(cm.exception))
+        g.record_measures([m(), m(period='2025', value=9.5e11)], 't')
+        self.assertEqual(g.record_measures([m()], 't'), [])                    # unchanged: not written again
+        before = g.measures_log[-1]['recorded_at']
+        time.sleep(1.1)
+        g.record_measures([m(period='2025', value=9.7e11)], 't')               # a revised figure is a new record
+        self.assertEqual(strength_at('2026-12-01', g)['POL']['gdp_usd'], 9.7e11)
+        self.assertEqual(strength_at('2024-06-30', g)['POL']['gdp_usd'], 9e11)  # the year in force at that date
+        self.assertEqual(strength_at('2026-12-01', g, recorded_by=before)['POL']['gdp_usd'], 9.5e11)  # as known then
+        x = lambda a, v, y: {'metric': 'trade_exposure', 'subject': f'ACT:{a}', 'object': 'ACT:MLI', 'channel': 'market',
+                             'period': y, 'value': v, 'sources': SRC}
+        g.record_measures([x('FRA', 0.4, '2022'), x('RUS', 0.1, '2022'), x('RUS', 0.3, '2023')], 't')
+        rows = exposure_at('2026-12-01', g)
+        self.assertEqual([(r['supplier'], r['exposure']) for r in rows], [('RUS', 0.3)])  # one year, never mixed
+        key = g.measures_log[-1]['key']
+        g.record_measures([{'op': 'retract', 'key': key, 'notes': 'wrong partner code'}], 't')
+        self.assertEqual({r['supplier'] for r in exposure_at('2026-12-01', g)}, {'FRA', 'RUS'})  # back to 2022
+        self.assertEqual(store.Graph().check(), [])
+
     def test_index_and_sql(self):
         g = store.Graph()
         g.assert_edges([self.edge()], 't')

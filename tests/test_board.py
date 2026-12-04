@@ -13,6 +13,8 @@ TIE_HDR = ['tile', 'player', 'indicator', 'value', 'source_url', 'date', 'verifi
 
 
 class BoardTest(unittest.TestCase):
+    SRC = [{'url': 'https://example.invalid', 'publisher': '', 'perspective': '', 'rating': ''}]
+
     def setUp(self):
         self.d = tempfile.mkdtemp()
         self._wb = common.WB
@@ -25,8 +27,13 @@ class BoardTest(unittest.TestCase):
         w('countries_base.csv', ['iso3', 'name'], [{'iso3': t, 'name': t} for t in tiles])
         spend = {'USA': 900, 'CHN': 300, 'RUS': 150, 'PAK': 10, 'DEU': 80, 'ISR': 30, 'MLI': 1, 'FRA': 60, 'POL': 40, 'KEN': 2}
         gdp = {'USA': 27000, 'CHN': 18000, 'RUS': 2000, 'PAK': 350, 'DEU': 4500, 'ISR': 500, 'MLI': 20, 'FRA': 3000, 'POL': 800, 'KEN': 110}
-        w('structural.csv', ['iso3', 'gdp_usd', 'milex_usd', 'forces'],
-          [{'iso3': t, 'gdp_usd': gdp[t] * 1e9, 'milex_usd': spend[t] * 1e9, 'forces': spend[t] * 1000} for t in tiles])
+        # strength and trade exposure are graph measures (framework 3.3.0), written with the ties in _write_ties
+        self.strength = [{'metric': m, 'subject': 'ACT:' + t, 'period': '2025', 'value': v, 'sources': self.SRC}
+                         for t in tiles for m, v in (('gdp_usd', gdp[t] * 1e9), ('milex_usd', spend[t] * 1e9),
+                                                     ('forces', spend[t] * 1000))]
+        self.exposure = [{'metric': 'trade_exposure', 'subject': 'ACT:' + a, 'object': 'ACT:KEN', 'channel': 'energy',
+                          'period': '2023', 'value': v, 'sources': self.SRC}
+                         for a, v in (('CHN', 0.3), ('FRA', 0.1), ('DEU', 0.1))]
         w('weights.csv', ['name', 'value'], [{'name': k, 'value': v} for k, v in
                                               {'sec_treaty': 40, 'sec_bases': 25, 'sec_arms': 25, 'sec_trainers': 10,
                                                'min_tie_security': 10, 'patron_ratio': 2.0, 'change_margin': 0.2,
@@ -46,11 +53,6 @@ class BoardTest(unittest.TestCase):
             {'tile': 'MLI', 'player': 'FRA', 'indicator': 'trainers', 'value': 1},
         ]
         self._write_ties()
-        w('leverage.csv', ['supplier', 'tile', 'channel', 'leverage'],
-          [{'supplier': 'CHN', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.3},
-           {'supplier': 'FRA', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.1},
-           {'supplier': 'DEU', 'tile': 'KEN', 'channel': 'energy', 'leverage': 0.1}])
-        w('moves.csv', ['id', 'edition', 'tile', 'dimension', 'decisive', 'sources'], [])
 
     def _write_ties(self, econ=()):
         """Write the test ties into a fresh graph (the board reads ties only from the graph)."""
@@ -74,6 +76,7 @@ class BoardTest(unittest.TestCase):
         g.assert_edges(recs, 'test')
         if ends:
             g.assert_edges(ends, 'test')
+        g.record_measures(self.strength + self.exposure, 'test')
 
     def tearDown(self):
         common.WB = self._wb
@@ -115,9 +118,10 @@ class BoardTest(unittest.TestCase):
 
     def test_projection_table_needs_enough_rows(self):
         ids = {'USA', 'CHN', 'RUS', 'PAK', 'DEU', 'ISR', 'MLI', 'FRA', 'POL', 'KEN'}
-        without = build.military_weight(ids)
-        write_csv(os.path.join(self.d, 'curated', 'power_projection.csv'), ['iso3', 'score'], [{'iso3': 'USA', 'score': 1}])
-        self.assertAlmostEqual(build.military_weight(ids)['USA'], without['USA'])  # one row is ignored
+        without = build.military_weight(ids, as_of='2026-12-10')
+        gstore.Graph().record_measures([{'metric': 'power_projection', 'subject': 'ACT:USA', 'period': '2026-12-01',
+                                         'value': 1, 'sources': self.SRC}], 'test')
+        self.assertAlmostEqual(build.military_weight(ids, as_of='2026-12-10')['USA'], without['USA'])  # one row is ignored
 
     def test_pre_split_economic_rows_are_not_a_previous_state(self):
         write_csv(os.path.join(self.d, 'board.csv'), build.BOARD_HDR,

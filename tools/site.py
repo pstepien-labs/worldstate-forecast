@@ -368,7 +368,7 @@ def build():
                  if has_brief else []) + [
         ('Reports', 'Every edition: the board and its maps, the shifts with the moves behind them, the swing board, forecasts, quality control (editions 01–04: facts, analysis, scenarios)', 'Markdown',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(latest_report_url)}">latest</a> · <a href="{e(repo)}/tree/main/editions">all</a>'),
-        ('World Board data', 'Board snapshots per edition, the latest board, maps, and the world graph: every tie and move with its dates and sources (append-only)', 'CSV, JSON, JSONL, SVG',
+        ('World Board data', 'Board snapshots per edition, the latest board, maps, and the world graph: every tie, move and measure (strength, trade exposure) with its dates and sources (append-only)', 'CSV, JSON, JSONL, SVG',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(repo)}/tree/main/world_graph">world graph</a> · <a href="{e(repo)}/blob/main/world_board/board.csv">board.csv</a> · <a href="{e(repo)}/blob/main/world_board/board_latest.json">latest board</a> · <a href="{e(repo)}/tree/main/docs/board">maps</a>'),
         ('Forecast registry', 'Questions with resolution criteria, every forecast (official, and by lens for editions 01–04), resolutions, edition versions', 'CSV, JSON',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="data/forecasts.json">JSON</a> · <a href="{e(repo)}/tree/main/registry">CSV</a>'),
@@ -487,14 +487,14 @@ def build():
 
 > {cfg.get('tagline', '')}
 
-An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and leverage (who could hurt a country most, one map per power). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every tie and move is a dated, sourced record in an open, append-only graph. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
+An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and leverage (who could hurt a country most, one map per power). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every tie, move and measure (each player's strength and each pair's trade exposure, year by year) is a dated, sourced record in an open, append-only graph. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
 
 Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, latest edition {latest_ed} (state date {ed_row.get('state_date')}), {active} open questions, {len(outcomes)} resolved.
 
 ## Data (CC BY 4.0)
 - [Latest official forecasts, JSON]({site}/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range (editions 01-04 only), outcome if resolved
 - [Questions CSV]({site}/data/questions.csv), [all forecasts CSV]({site}/data/forecasts.csv), [resolutions CSV]({site}/data/resolutions.csv), [editions and versions CSV]({site}/data/editions.csv) — separator ';', UTF-8 with BOM
-- [World graph]({repo}/tree/main/world_graph): nodes, edges (ties: type, player, tile, valid_from/valid_to, recorded_at, sources) and events (moves), append-only JSONL; schema in methodology v2.0 section 15
+- [World graph]({repo}/tree/main/world_graph): nodes, edges (ties: type, player, tile, valid_from/valid_to, recorded_at, sources), events (moves) and measures (metric, subject, object, channel, period, value, dataset or sources, recorded_at), append-only JSONL; schema in methodology v2.0 section 15
 - [Board snapshots CSV]({repo}/blob/main/world_board/board.csv) and [latest board JSON]({repo}/blob/main/world_board/board_latest.json): per tile and dimension the direct patron, camp (bloc), firmness 0-3, margin and change; [maps SVG]({repo}/tree/main/docs/board)
 
 ## Reports

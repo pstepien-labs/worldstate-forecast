@@ -11,7 +11,12 @@ The world is read as a **board game of domination**. Every state is a tile of th
 Every two weeks an edition:
 
 1. **Sweeps for moves** in five regional groups. Each move needs a primary source or two independent sources from different sides.
-2. **Updates the world graph.** Every tie between a player and a tile is a typed, dated, sourced record in an append-only graph (`world_graph/`). Ties include treaties, bases, trainers, arms shares, customs unions, currency pegs, sanctions, trade pacts, payment systems and blocs. Moves are events in the same graph. A tie that ends is closed, never erased. See [methodology §15](methodology/methodology_v2.0.md).
+2. **Updates the world graph** (`world_graph/`, [methodology §15](methodology/methodology_v2.0.md)), the one append-only, time-stamped store behind everything:
+   - **ties** between a player and a tile, each a typed, dated, sourced record: treaties, bases, trainers, arms shares, customs unions, currency pegs, sanctions, trade pacts, payment systems, blocs;
+   - **moves**, as events;
+   - **measures**, dated figures: each player's strength (GDP, military spending, forces, population, every year available), nuclear status, power projection, and the trade exposure of every pair by channel and year.
+
+   New data is added, never written over: a tie that ends is closed, a revised figure is a new record, and the graph can be read as it stood at any date.
 3. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`). There are three views:
    - **security camps**: who protects or arms a country;
    - **economic camps**: who it acts with economically; the EU is one camp;
@@ -36,6 +41,7 @@ Every stage records its provenance: framework version, methodology version, comm
 |---|---|
 | `python3 tools/pipeline.py status` | state of the current edition and the exact next step |
 | `python3 -m tools.graph ties --tile POL` | the ties of a country in the world graph, with sources |
+| `python3 -m tools.graph history --metric gdp_usd --subject CHN` | a measure over time (also trade exposure: `--metric trade_exposure --subject CHN --object KEN --channel energy`) |
 | `python3 -m tools.graph check` | re-validates every graph record (must print "graph OK") |
 | `python3 -m tools.graph index` then `sql "SELECT …"` | query the graph through a rebuildable SQLite index (a cache, not committed) |
 | `python3 -m tools.board status` / `build` / `maps` | board inputs, the computed board, the SVG maps |
@@ -49,8 +55,8 @@ Full procedure: **[RUNBOOK.md](RUNBOOK.md)**. Standing rules: **[CLAUDE.md](CLAU
 | Path | What it is |
 |---|---|
 | `methodology/` | `methodology_v2.0.md` (the World Board, in force from edition 05), v1.1 (edition 04), v1.0 (editions 01–03), and `methodology_changes.md` (every change, with versions) |
-| `world_graph/` | the world graph: nodes, edges (ties) and events (moves), append-only JSONL, written only through `python3 -m tools.graph` |
-| `world_board/` | tiles (`countries.csv`), rule weights, curated attributes, leverage, board snapshots (`board.csv`, append-only), latest board, maps |
+| `world_graph/` | the world graph: nodes (actors, instruments, datasets), edges (ties), events (moves) and measures (strength, trade exposure), append-only JSONL, written only through `python3 -m tools.graph` and the data refreshes |
+| `world_board/` | tiles (`countries.csv`), rule weights, EU members, board snapshots (`board.csv`, append-only), latest board, maps; `legacy/` holds the frozen tables the graph replaced |
 | `registry/` | questions, forecasts, resolutions, editions (append-only CSV) |
 | `editions/` | every edition: sweeps, board update, forecasts, report, quality control, provenance |
 | `prompts/` | stage instructions, e.g. BB, MS, BU, BF, `07_report_v2` (v2.0) and 00–08 (v1.x) |

@@ -1,7 +1,8 @@
 """Compute the World Board (spec §3–§4): tiles, military weight, security ties, leverage, camps, firmness, scoreboard.
 
-Inputs (world_board/): countries.csv, structural.csv, weights.csv, curated/eu_members.csv, curated/nuclear.csv,
-curated/power_projection.csv, leverage.csv (from `leverage`); ties and moves from the world graph (world_graph/, §15).
+Inputs: world_board/countries.csv, weights.csv, curated/eu_members.csv; from the world graph (world_graph/, §15) at
+the state date: ties and moves, and the measures (strength: GDP, military spending, forces; nuclear status; power
+projection; trade exposure for leverage).
 Output: one snapshot per edition appended to board.csv, plus board_latest.json (for the report, the site and the maps).
 """
 import math
@@ -40,12 +41,20 @@ def eu_members():
     return {r['iso3'] for r in read_csv(wb_path('curated', 'eu_members.csv'))}
 
 
-def military_weight(tile_ids, p=None):
+def strength(as_of=None):
+    """iso3 -> latest GDP, military spending, forces, population up to the state date (graph measures)."""
+    from tools.graph.derive import strength_at
+    return strength_at(as_of or state_date())
+
+
+def military_weight(tile_ids, p=None, as_of=None):
     """Spec §3.1: share of spending, of forces and power projection, x nuclear multiplier, normalised to sum 1."""
+    from tools.graph.derive import nuclear_at, projection_at
     p = p or params()
-    st = {r['iso3']: r for r in read_csv(wb_path('structural.csv'))}
-    proj = {r['iso3']: fnum(r.get('score')) for r in read_csv(wb_path('curated', 'power_projection.csv'))}
-    nuc = {r['iso3'] for r in read_csv(wb_path('curated', 'nuclear.csv'))}
+    at = as_of or state_date()
+    st = strength(at)
+    proj = projection_at(at)
+    nuc = nuclear_at(at)
     spend = {t: fnum(st.get(t, {}).get('milex_usd')) for t in tile_ids}
     forces = {t: fnum(st.get(t, {}).get('forces')) for t in tile_ids}
     # the projection table counts only once it covers the expeditionary powers (weights.csv min_projection_rows):
@@ -101,19 +110,23 @@ def economic_ties(tile_ids, p=None, as_of=None):
     return ties_at('economic', as_of or state_date(), tile_ids, pts)
 
 
-def leverage(tile_ids, p=None):
-    """tile -> {player: total leverage} from leverage.csv (EU members summed as player EU)."""
+def leverage(tile_ids, p=None, as_of=None):
+    """tile -> {player: total leverage} (spec §3.2): trade exposure from the graph x criticality k_c
+    (x world-supply concentration when use_concentration = 1); EU members summed as player EU."""
+    from tools.graph.derive import exposure_at
     p = p or params()
     eu = eu_members()
+    conc_on = bool(p.get('use_concentration', 0))
     lev = defaultdict(lambda: defaultdict(float))
-    for r in read_csv(wb_path('leverage.csv')):
+    for r in exposure_at(as_of or state_date()):
         a, b = r['supplier'], r['tile']
         if b not in tile_ids:
             continue
         player = EU if a in eu else a
         if player == b or (player == EU and b in eu):
             continue
-        lev[b][player] += fnum(r['leverage']) * p.get('k_' + r['channel'], 1.0)
+        conc = fnum(r.get('concentration'), 1.0) if conc_on else 1.0
+        lev[b][player] += r['exposure'] * conc * p.get('k_' + r['channel'], 1.0)
     return lev
 
 
@@ -157,12 +170,12 @@ def compute(edition, prev=None, decisive=None, p=None, as_of=None):
     eu = eu_members()
     sec, flags = security_ties(ids, p, as_of)
     eco, eflags = economic_ties(ids, p, as_of)
-    lev = leverage(ids, p)
+    lev = leverage(ids, p, as_of)
     # A tie without a binding instrument (treaty, bases; customs union for the economy) makes a patron only if the
     # patron is clearly stronger than the client (weights.csv patron_ratio): buying arms from a power, or trading
     # with it, does not make a great power its client (dry run 03.12.2026: China -> Russia through arms imports).
-    mw = military_weight(ids, p)
-    st = {r['iso3']: r for r in read_csv(wb_path('structural.csv'))}
+    mw = military_weight(ids, p, as_of)
+    st = strength(as_of)
     gdp = {t: fnum(st.get(t, {}).get('gdp_usd')) for t in ids}
     gdp[EU] = sum(gdp.get(x, 0) for x in eu)
     ratio = p.get('patron_ratio', 2.0)
@@ -258,12 +271,12 @@ def decisive_moves(since_edition):
     return out
 
 
-def scoreboard(rows, p=None):
+def scoreboard(rows, p=None, as_of=None):
     """Spec §4: camp shares by dimension (military weight, leverage reach by GDP, tile count) and NEP."""
     p = p or params()
     ids = {r['tile'] for r in rows}
-    mw = military_weight(ids, p)
-    st = {r['iso3']: r for r in read_csv(wb_path('structural.csv'))}
+    mw = military_weight(ids, p, as_of)
+    st = strength(as_of)
     gdp = {t: fnum(st.get(t, {}).get('gdp_usd')) for t in ids}
     tg = sum(gdp.values()) or 1
     out = {'security': defaultdict(lambda: {'tiles': 0, 'military_weight': 0.0}),
@@ -281,7 +294,7 @@ def scoreboard(rows, p=None):
     # net economic power (spec §3.2): leverage held x size of the target minus leverage suffered x own size
     # lev[b][a] = leverage of a over b. Held by a: sum over b of lev[b][a] x GDP(b). Suffered by b (EU members
     # summed as EU): sum over a of lev[b][a] x GDP(b).
-    lev = leverage(ids, p)
+    lev = leverage(ids, p, as_of)
     eu = eu_members()
     nep = defaultdict(float)
     for b, d in lev.items():

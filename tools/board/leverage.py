@@ -8,14 +8,16 @@ L_c(A->B) = s_c(A,B) x d_c(B) x conc_c, where
          stored, but it multiplies only when weights.csv sets use_concentration = 1: as a constant per channel it
          acted as a hidden channel weight (technology and materials about 3x energy and markets) and put Japan,
          Korea, Australia and the UK in a locked China camp and Mexico in no camp (dry run 03.12.2026).
-The criticality k_c is applied in build.py from world_board/weights.csv.
+The criticality k_c and the concentration switch are rules: build.py applies them from world_board/weights.csv.
+Framework 3.3.0: the result is recorded in the world graph as `trade_exposure` measures (s x d per supplier, tile,
+channel and year; share, dependence and the raw concentration in props). A recomputation of the same year appends
+only changed values and retracts pairs that dropped out; a new year adds a new matrix.
 """
 from collections import defaultdict
 
-from .common import CHANNELS, params, read_csv, wb_path, write_csv
+from .common import CHANNELS
 from .fetch import comtrade_codes, trade_rows
 
-HDR = ['supplier', 'tile', 'channel', 'share', 'dependence', 'concentration', 'leverage', 'year', 'source']
 
 
 def _p90(vals):
@@ -32,15 +34,16 @@ def _hhi_norm(totals):
     return max(0.0, (h - 1 / n) / (1 - 1 / n))
 
 
-def compute(year=2023, min_leverage=1e-5):
+def compute(year=2023, min_leverage=1e-5, by='board-leverage'):
+    from datetime import date
+
+    from tools.graph import datasets
+    from tools.graph.derive import strength_at
+    from tools.graph.store import Graph
     m49 = comtrade_codes()
     m49[490] = 'TWN'  # Comtrade "Other Asia, nes" is Taiwan
-    gdp = {}
-    for r in read_csv(wb_path('structural.csv')):
-        try:
-            gdp[r['iso3']] = float(r['gdp_usd'])
-        except (TypeError, ValueError):
-            pass
+    # GDP: the latest figure in the graph (as the former structural.csv did)
+    gdp = {iso: float(d['gdp_usd']) for iso, d in strength_at(date.today().isoformat()).items() if d.get('gdp_usd')}
     flows = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))  # ch -> B -> A -> value
     for ch, flow, rep, partner, cmd, val in trade_rows(year):
         if partner == 0 or val <= 0:
@@ -58,10 +61,9 @@ def compute(year=2023, min_leverage=1e-5):
             for a, v in d.items():
                 supply[a] += v
         conc_raw = _hhi_norm(supply)
-        conc = conc_raw if params().get('use_concentration', 0) else 1.0
         dep_raw = {b: sum(d.values()) / gdp[b] for b, d in data.items() if gdp.get(b)}
         p90 = _p90(dep_raw.values())
-        coverage[ch] = {'reporters': len(data), 'with_gdp': len(dep_raw), 'world_hhi_norm': round(conc_raw, 4), 'applied': conc}
+        coverage[ch] = {'reporters': len(data), 'with_gdp': len(dep_raw), 'world_hhi_norm': round(conc_raw, 4)}
         for b, d in data.items():
             tot = sum(d.values())
             if not tot or b not in dep_raw:
@@ -69,10 +71,19 @@ def compute(year=2023, min_leverage=1e-5):
             dep = min(1.0, dep_raw[b] / p90) if p90 else 0.0
             for a, v in d.items():
                 s = v / tot
-                lev = s * dep * conc
-                if lev >= min_leverage:
-                    out.append({'supplier': a, 'tile': b, 'channel': ch, 'share': round(s, 4), 'dependence': round(dep, 4),
-                                'concentration': round(conc_raw, 4), 'leverage': round(lev, 6), 'year': year,
-                                'source': 'UN Comtrade data API, HS (importer-reported; market channel exporter-reported)'})
-    write_csv(wb_path('leverage.csv'), HDR, out)
+                exp = s * dep
+                if exp >= min_leverage:
+                    out.append({'metric': 'trade_exposure', 'subject': f'ACT:{a}', 'object': f'ACT:{b}', 'channel': ch,
+                                'period': str(year), 'value': round(exp, 6), 'dataset': 'DS:UN_COMTRADE',
+                                'props': {'share': round(s, 4), 'dependence': round(dep, 4), 'concentration': round(conc_raw, 4)}})
+    g = datasets.ensure(Graph(), by)
+    datasets.ensure_economies(g, [r[k][4:] for r in out for k in ('subject', 'object')], by)
+    written = g.record_measures(out, by)
+    keep = {(r['subject'], r['object'], r['channel']) for r in out}
+    gone = [{'op': 'retract', 'key': k, 'notes': f'not in the {year} recomputation'}
+            for k, r in g.current_measures().items()
+            if r['metric'] == 'trade_exposure' and r['period'] == str(year) and (r['subject'], r['object'], r['channel']) not in keep]
+    if gone:
+        g.record_measures(gone, by)
+    coverage['written'], coverage['retracted'] = len(written), len(gone)
     return out, coverage

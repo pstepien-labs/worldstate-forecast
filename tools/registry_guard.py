@@ -23,12 +23,24 @@ MUTABLE_QUESTION_FIELDS = {'status', 'notes'}
 
 
 BOARD_APPEND_ONLY = ('world_board/board.csv', 'world_board/moves.csv',  # methodology v2.0 (CLAUDE.md rule 3.19)
-                     'world_graph/nodes.jsonl', 'world_graph/edges.jsonl', 'world_graph/events.jsonl')  # §15 graph
-# Tables replaced by the world graph on 04.12.2026 (framework 3.2.0): kept as written, never changed again.
-FROZEN = ('world_board/curated/security_ties.csv', 'world_board/curated/economic_ties.csv', 'world_board/moves.csv')
+                     'world_graph/nodes.jsonl', 'world_graph/edges.jsonl', 'world_graph/events.jsonl',
+                     'world_graph/measures.jsonl')  # §15 graph
+# Tables replaced by the world graph on 04.12.2026 (framework 3.2.0 and 3.3.0): kept as written, never changed again.
+FROZEN = ('world_board/curated/security_ties.csv', 'world_board/curated/economic_ties.csv', 'world_board/moves.csv',
+          'world_board/structural.csv', 'world_board/leverage.csv', 'world_board/curated/nuclear.csv',
+          'world_board/curated/power_projection.csv')
+# Framework 3.3.0 moved the frozen tables to world_board/legacy/: a path is read at its new place when the old is gone.
+RENAMED = {p: 'world_board/legacy/' + p.rsplit('/', 1)[1] for p in FROZEN}
 
 
 def load(ref, name):
+    out = _load(ref, name)
+    if out is None and name in RENAMED:
+        out = _load(ref, RENAMED[name])
+    return out
+
+
+def _load(ref, name):
     rel = name if '/' in name else f'registry/{name}'
     if ref is None:
         p = os.path.join(ROOT, rel)

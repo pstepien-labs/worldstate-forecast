@@ -5,19 +5,26 @@ world_graph/edges.jsonl   edge records   {rid, op, key, type, from, to, props, v
                                            sources, confidence, by, notes}
 world_graph/events.jsonl  move records   {rid, id, edition, date, actor, targets, type, dimension, channel, status,
                                            decisive, effect, sources, recorded_at, notes}
+world_graph/measures.jsonl measure records {rid, op, key, metric, subject, object, channel, period, value, props,
+                                           dataset, sources, recorded_at, by, notes}  (framework 3.3.0)
 Records are never changed. A relation that ended in reality gets an `end` record (valid_to); a record that was wrong
-gets a `retract` record. `state_at(T, R)` gives the relations valid at date T as known at recording time R.
+gets a `retract` record. `state_at(T, R)` gives the relations valid at date T as known at recording time R;
+`measures_at(metric, T, R)` gives, per series, the latest observation for a period up to T as known at R.
+A refresh of a dataset writes only the observations that are new or changed.
 """
 import json
 import os
 import re
 from datetime import datetime, timezone
 
-from .schema import EDGE_TYPES, EVENT_TYPES, NODE_TYPES, OPS, PERSPECTIVES, edge_key
+import math
+
+from .schema import EDGE_TYPES, EVENT_TYPES, METRICS, NODE_TYPES, OPS, PERSPECTIVES, edge_key, measure_key, series_key
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 GRAPH = os.path.join(ROOT, 'world_graph')
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+PERIOD = {'year': re.compile(r'^\d{4}$'), 'date': DATE}
 
 
 class GraphError(ValueError):
@@ -48,11 +55,15 @@ def load(name):
     return out
 
 
-def _append(name, records):
+def _append(name, records, compact=False):
     os.makedirs(GRAPH, exist_ok=True)
     with open(path(name), 'a', encoding='utf-8') as f:
         for r in records:
-            f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n')
+            if compact:  # measures: no empty optional fields, no spaces (tens of thousands of records)
+                r = {k: v for k, v in r.items() if v not in ('', [], {}, None)}
+                f.write(json.dumps(r, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n')
+            else:
+                f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n')
         f.flush()
         os.fsync(f.fileno())
 
@@ -71,6 +82,13 @@ class Graph:
         self.nodes_log = load('nodes.jsonl')
         self.edges_log = load('edges.jsonl')
         self.events_log = load('events.jsonl')
+        self._measures = None  # loaded on first use (tens of thousands of records)
+
+    @property
+    def measures_log(self):
+        if self._measures is None:
+            self._measures = load('measures.jsonl')
+        return self._measures
 
     # ---------- nodes ----------
     def nodes(self):
@@ -87,7 +105,7 @@ class Graph:
             raise GraphError(f"node {r.get('id')}: unknown type {r.get('type')!r}")
         if r.get('kind') not in NODE_TYPES[r['type']]:
             raise GraphError(f"node {r['id']}: kind {r.get('kind')!r} not allowed for {r['type']}")
-        if not re.match(r'^(ACT|INS|FAC):[A-Za-z0-9_\-]+$', r.get('id', '')):
+        if not re.match(r'^(ACT|INS|FAC|DS):[A-Za-z0-9_\-]+$', r.get('id', '')):
             raise GraphError(f"node id {r.get('id')!r} must look like ACT:USA, INS:NATO or FAC:DJIBOUTI_CAMP_LEMONNIER")
 
     def add_nodes(self, recs, by):
@@ -225,6 +243,116 @@ class Graph:
         self.events_log += out
         return out
 
+    # ---------- measures (dated observations) ----------
+    def current_measures(self):
+        out = {}
+        for r in self.measures_log:
+            if r['op'] == 'retract':
+                out.pop(r['key'], None)
+            else:
+                out[r['key']] = r
+        return out
+
+    def _check_measure(self, r, nodes, cur):
+        what = f"measure {r.get('key')}"
+        if r.get('op') == 'retract':
+            if r.get('key') not in cur:
+                raise GraphError(f'{what}: nothing to retract')
+            if not r.get('notes'):
+                raise GraphError(f'{what}: retract needs a reason in notes')
+            return
+        if r.get('op') != 'assert':
+            raise GraphError(f'{what}: op must be assert or retract')
+        m = r.get('metric')
+        if m not in METRICS:
+            raise GraphError(f'{what}: unknown metric {m!r}; allowed: {sorted(METRICS)}')
+        _dim, needs_obj, _unit, pfmt = METRICS[m]
+        if r.get('subject') not in nodes or nodes[r['subject']]['type'] != 'actor':
+            raise GraphError(f"{what}: subject {r.get('subject')!r} is not an actor node")
+        if needs_obj:
+            if r.get('object') not in nodes or nodes[r['object']]['type'] != 'actor':
+                raise GraphError(f"{what}: object {r.get('object')!r} is not an actor node")
+            if r['object'] == r['subject']:
+                raise GraphError(f'{what}: subject and object are the same actor')
+        elif r.get('object'):
+            raise GraphError(f'{what}: {m} takes no object')
+        if not PERIOD[pfmt].match(str(r.get('period', ''))):
+            raise GraphError(f"{what}: period must be {'YYYY' if pfmt == 'year' else 'YYYY-MM-DD'}")
+        try:
+            v = float(r.get('value'))
+        except (TypeError, ValueError):
+            raise GraphError(f'{what}: value must be a number')
+        if math.isnan(v) or math.isinf(v) or v < 0:
+            raise GraphError(f'{what}: value must be a finite number >= 0')
+        if m in ('trade_exposure', 'power_projection') and v > 1:
+            raise GraphError(f'{what}: {m} must be in [0, 1]')
+        if m == 'nuclear_armed' and v not in (0, 1):
+            raise GraphError(f'{what}: nuclear_armed is 0 or 1')
+        if m == 'trade_exposure' and not r.get('channel'):
+            raise GraphError(f'{what}: trade_exposure needs a channel')
+        ds = r.get('dataset')
+        if ds:
+            if ds not in nodes or nodes[ds]['type'] != 'dataset':
+                raise GraphError(f'{what}: dataset {ds!r} is not a dataset node')
+        else:
+            self._check_sources(r.get('sources'), what)
+
+    def record_measures(self, recs, by, skip_unchanged=True):
+        """Append observations. With skip_unchanged, an observation equal to the current one for its key is not
+        written again (a refresh adds only what is new or changed)."""
+        nodes = self.nodes()
+        cur = self.current_measures()
+        out = []
+        n = _next_rid('M', self.measures_log)
+        for rec in recs:
+            r = {'op': 'assert', 'object': '', 'channel': '', 'props': {}, 'dataset': '', 'sources': [], 'notes': '',
+                 **rec, 'recorded_at': now(), 'by': rec.get('by') or by}
+            if r['op'] == 'retract':
+                old = cur.get(r.get('key'))
+                if old:
+                    r = {**{k: old.get(k, '') for k in ('metric', 'subject', 'object', 'channel', 'period')}, **r}
+            else:
+                r['period'] = str(r.get('period', ''))
+                r['key'] = measure_key(r.get('metric', ''), r.get('subject', ''), r['object'], r['channel'], r['period'])
+                old = cur.get(r['key'])
+                if skip_unchanged and old and float(old['value']) == float(r.get('value', 'nan')) \
+                        and (old.get('props') or {}) == (r['props'] or {}) and (old.get('dataset') or '') == (r['dataset'] or ''):
+                    continue
+            self._check_measure(r, nodes, cur)
+            n += 1
+            r['rid'] = f'M-{n:06d}'
+            out.append(r)
+            if r['op'] == 'retract':
+                cur.pop(r['key'], None)
+            else:
+                cur[r['key']] = r
+        if out:
+            _append('measures.jsonl', out, compact=True)
+            self.measures_log.extend({k: v for k, v in r.items() if v not in ('', [], {}, None)} for r in out)
+        return out
+
+    def measures_at(self, metric, at, recorded_by=None):
+        """series key -> the observation with the latest period not after `at` (YYYY-MM-DD), as known at
+        `recorded_by`. Year periods count from their year (a 2025 figure is usable in 2025 and later)."""
+        pfmt = METRICS[metric][3]
+        limit = at[:4] if pfmt == 'year' else at
+        cur = {}
+        for r in self.measures_log:
+            if r.get('metric') != metric or (recorded_by and r['recorded_at'] > recorded_by):
+                continue
+            if r['op'] == 'retract':
+                cur.pop(r['key'], None)
+            else:
+                cur[r['key']] = r
+        best = {}
+        for r in cur.values():
+            if r['period'] > limit:
+                continue
+            sk = series_key(r['metric'], r['subject'], r.get('object', ''), r.get('channel', ''))
+            if sk not in best or r['period'] > best[sk]['period']:
+                best[sk] = r
+        return best
+
     # ---------- reads ----------
     def state_at(self, valid_at, recorded_by=None):
         """Active assert records at date `valid_at` (YYYY-MM-DD), as known at `recorded_by` (ISO time; default: all)."""
@@ -246,7 +374,7 @@ class Graph:
         """Re-validate every record in order (as if written again). Returns a list of problems."""
         problems = []
         replay = Graph.__new__(Graph)
-        replay.nodes_log, replay.edges_log, replay.events_log = [], [], []
+        replay.nodes_log, replay.edges_log, replay.events_log, replay._measures = [], [], [], []
         for r in self.nodes_log:
             try:
                 replay._check_node(r, replay.nodes())
@@ -261,6 +389,17 @@ class Graph:
             except GraphError as e:
                 problems.append(f"{r.get('rid')}: {e}")
             replay.edges_log.append(r)
+        mcur = {}
+        nodes_now = replay.nodes()
+        for r in self.measures_log:
+            try:
+                replay._check_measure(r, nodes_now, mcur)
+            except GraphError as e:
+                problems.append(f"{r.get('rid')}: {e}")
+            if r.get('op') == 'retract':
+                mcur.pop(r.get('key'), None)
+            else:
+                mcur[r.get('key')] = r
         seen = set()
         for r in self.events_log:
             if r['id'] in seen:

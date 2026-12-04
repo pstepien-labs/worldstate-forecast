@@ -18,6 +18,7 @@ class PublicTextTest(unittest.TestCase):
     def test_readme_names_the_methodology_in_force(self):
         self.assertIn(f'methodology_{METHOD}.md', read('README.md'))
         self.assertIn('world_graph/', read('README.md'))
+        self.assertIn('measures', read('README.md'))
 
     def test_landing_page_has_no_retired_pipeline_steps(self):
         if METHOD < 'v2':
