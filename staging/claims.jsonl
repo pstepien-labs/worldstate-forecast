@@ -18,3 +18,5 @@
 {"at": "2026-12-04T22:15:48Z", "cid": "C-000008", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-04T22:15:48Z", "cid": "C-000009", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-04T22:15:48Z", "cid": "C-000010", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-04T22:19:09Z", "cid": "C-000011", "items": [], "kind": "claim", "op": "retract-move", "record": {"id": "MV-20261204-02", "notes": "sources were truncated URLs (The National: HTTP 404; NYT link cut off); the act may be filed again with full, working links"}, "run": "fix-2026-12-04"}
+{"at": "2026-12-04T22:19:09Z", "cid": "C-000011", "decision": "promoted", "kind": "decision", "reason": "", "rid": "V-000016"}

@@ -15,6 +15,8 @@ The graph is the product: every record you add is a fact anyone can query (`pyth
 - **lead tiles** (about 8): tiles named in harvested items that contain a word of a binding act, rotated by how long ago each tile was reviewed;
 - **gap tiles** (about 4): tiles never reviewed, or reviewed longest ago.
 
+**Order of work: gap tiles first (section 3), then lead tiles (section 2).** Gap tiles fill the foundation every query rests on; a run that skips them has not done its job. Work every tile of both lists; when the budget runs short, spend less per lead tile, never skip the gap tiles.
+
 For each tile, `python3 -m tools.refine card <ISO3> --date <DATE>` shows what the graph holds (relations by family, measures, recent moves), the topics with nothing recorded, and its lead items. Lead items are harvested headlines: **leads, never evidence**, never quoted, never published.
 
 ## 2. Lead tiles: moves
@@ -26,13 +28,14 @@ For each lead tile, read its lead items and decide which point at a **binding or
 3. **File the move:** `python3 -m tools.graph claim record-move --id MV-<YYYYMMDD>-<NN> --date <date of the act> --actor <ISO3 or node> --targets <ISO3>[,…] --type <§5.1 type> --dimension security|economic|both [--channel …] --status signed|in force|executed [--decisive] [--responds-to MV-…] [--instrument INS:…] --effect "<what changed, in plain words>" --source <URL> [--source <URL2>] --item <harvest id> --run G-<DATE>`
    - IDs: today's date and a running number (`MV-20261205-01`, `-02`, …).
    - `--responds-to`: when the act answers an earlier recorded move by the target (an action and its reaction, possibly in another dimension or place). Check `python3 -m tools.graph levers <A> <B>` for the moves between the two. Leave it out when the link is not stated or evident from the sources.
+   - **Sources: copy each URL whole, exactly as the page's address** (never shorten or cut it). `promote` opens every link and rejects a claim with a dead one (HTTP 404, 410, no such domain).
    - Targets may be states, territories (TER:…) or non-state actors (ACT:…). A missing actor or territory is added first: `claim add-node --id ACT:<CODE> --kind actor:armed_group|company|government --name "…" --state <ISO3> --alias "…" --source <URL> --run …`.
 4. **File the relations the move changed**, naming the move with `--by MV-…`:
    - new: `claim assert-edge --type <TYPE> --from <A> --to <B> --observed <DATE> [--valid-from <date it took effect>] --source <URL> --by MV-… --run …`;
    - ended: find its key (`python3 -m tools.graph tile <ISO3>`), then `claim end-edge --key <KEY> --valid-to <date it ended> --source <URL> --by MV-… --run …`.
    Relation types (`python3 -m tools.graph types`): MEMBER_OF (a state joins a treaty, union, bloc, sanctions regime; `--role member|aligned|designated|observer|suspended`), FORCES_PRESENCE, TRAINING_MISSION, JOINT_EXERCISE, PROXY_SUPPORT, CURRENCY_ANCHOR, GOVERNS, CONTROLS (`--extent full|partial`), OWNS (`--share`), OPERATES, ARMED_CONFLICT (`--intensity war|clashes|strikes`), OCCUPIES, SANCTIONS (`--scope full|sectoral|financial|export_controls|arms_embargo|trade_embargo|individuals`), DIPLOMATIC_BREAK. A treaty that is signed but not in force is a move, not yet a MEMBER_OF.
 
-If a tile has no act after reading its leads: `claim checked --node ACT:<ISO3> --notes "no binding act in <n> leads" --run …`.
+If a tile has no act after reading its leads: `claim checked --node ACT:<ISO3> --notes "no binding act in <n> leads read; looked closer at: <topics>" --run …`. Mark a tile `checked` only after reading every lead title on its card and opening the ones that could be acts; "leads scanned" is not a review.
 
 ## 3. Gap tiles: the facts every tile should have
 

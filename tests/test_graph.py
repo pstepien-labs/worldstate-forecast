@@ -146,7 +146,7 @@ class GraphTest(unittest.TestCase):
         claims.file_claim('checked', {'node': 'ACT:UKR', 'date': '2026-12-05'}, run='G-T', graph=g)
         with self.assertRaises(store.GraphError):  # structure is checked when a claim is filed
             claims.file_claim('assert-edge', self.edge(type='LIKES'), run='G-T', graph=g)
-        done, rejected = claims.promote('G-T', store.Graph())
+        done, rejected = claims.promote('G-T', store.Graph(), check_links=False)
         self.assertEqual({c for c, _r in done}, {cid1, cid2, cid4, 'C-000006'})
         self.assertEqual({c for c, _w in rejected}, {cid3, cid5})
         self.assertIn('primary source', dict(rejected)[cid3])
@@ -158,6 +158,23 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(claims.pending(), [])
         self.assertEqual(claims.last_checked()['ACT:UKR'], '2026-12-05')
         self.assertEqual(g.check(), [])
+
+    def test_dead_links_are_rejected_and_outages_wait(self):
+        g = store.Graph()
+        two = [{'url': 'https://a.example.com/x'}, {'url': 'https://b.example.org/y'}]
+        claims.file_claim('assert-edge', self.edge(sources=two), run='L', graph=g)
+        orig = claims.link_status
+        try:
+            def outage(url, timeout=15):
+                raise claims.Unreachable('offline')
+            claims.link_status = outage
+            self.assertEqual(claims.promote('L', store.Graph()), ([], []))
+            self.assertEqual(len(claims.pending()), 1)              # still pending, not rejected
+            claims.link_status = lambda url, timeout=15: 404 if 'b.example' in url else 200
+            done, rejected = claims.promote('L', store.Graph())
+            self.assertIn('dead source link', rejected[0][1])
+        finally:
+            claims.link_status = orig
 
     def test_sources_perspective_and_primary(self):
         self.assertTrue(sources.is_primary('https://www.state.gov/x'))

@@ -129,8 +129,37 @@ def file_claim(op, record, items=(), run='', graph=None):
     return cid
 
 
-def promote(run=None, graph=None):
-    """Decide every pending claim (of one run, or all), in the order filed. Returns (promoted, rejected) lists."""
+class Unreachable(Exception):
+    """The network did not answer: the claim stays pending, it is not rejected."""
+
+
+def link_status(url, timeout=15):
+    """HTTP status of a source URL (HEAD, then GET), or raise Unreachable when there is no answer at all."""
+    import urllib.error
+    import urllib.request
+    headers = {'User-Agent': 'Mozilla/5.0 (compatible; worldstate-forecast link check; +https://pstepien-labs.github.io/worldstate-forecast/)'}
+    for method in ('HEAD', 'GET'):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method=method, headers=headers), timeout=timeout) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            if method == 'HEAD' and e.code in (400, 403, 405, 501):
+                continue  # some servers refuse HEAD: try GET
+            return e.code
+        except Exception as e:  # DNS failure, timeout, refused connection
+            if 'Name or service not known' in str(e) or 'nodename nor servname' in str(e):
+                return 0  # the domain does not exist: a broken link, not an outage
+            raise Unreachable(str(e))
+    return 0
+
+
+DEAD = {0, 404, 410}  # 401, 402, 403, 429 and 451 mean the page exists behind a login, paywall or bot block
+
+
+def promote(run=None, graph=None, check_links=True):
+    """Decide every pending claim (of one run, or all), in the order filed. Returns (promoted, rejected) lists.
+    With check_links, every source URL is opened: a dead link (404, 410, no such domain) rejects the claim, so a
+    truncated or invented URL never reaches the public graph; no answer at all leaves the claim pending."""
     g = graph or Graph()
     log = load()
     todo = [c for c in pending(log) if run is None or c.get('run') == run]
@@ -142,6 +171,12 @@ def promote(run=None, graph=None):
             nodes = g.nodes()
             if rec.get('sources'):
                 rec['sources'] = src.complete(rec['sources'], parties(rec, nodes))
+            if check_links:
+                for x in rec.get('sources') or []:
+                    code = link_status(x.get('url', ''))
+                    if code in DEAD:
+                        raise GraphError(f"dead source link (HTTP {code or 'no such domain'}): {x.get('url')}; "
+                                         'file the claim again with the full, working URL')
             bad = [x['url'] for x in rec.get('sources') or [] if src.not_linkable(x.get('url', ''))]
             if bad:
                 raise GraphError(f'source never linked in public outputs (no_republish.txt): {bad[0]}; use it as a lead only')
@@ -171,6 +206,8 @@ def promote(run=None, graph=None):
                 rid = 'checked'
             done.append((c['cid'], rid))
             decisions.append({'kind': 'decision', 'cid': c['cid'], 'decision': 'promoted', 'rid': rid, 'reason': '', 'at': now()})
+        except Unreachable:
+            continue  # network down: decide this claim on the next promote
         except GraphError as e:
             reason = str(e)
             rejected.append((c['cid'], reason))
