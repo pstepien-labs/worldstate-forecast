@@ -30,12 +30,21 @@ def main(argv=None):
         if not key:
             sys.exit('COMTRADE_API_KEY missing in .env (free key: https://comtradedeveloper.un.org/, product "comtrade - v1")')
         rep = fetch.read_json(fetch.raw_path('comtrade', 'Reporters.json'), {}) or {}
-        code = {r['reporterCodeIsoAlpha3']: r['reporterCode'] for r in rep.get('results', []) if not r.get('isGroup')}
+        # current codes only: an expired code of the same country (USA 841, India 356, Belgium-Luxembourg 58) has no
+        # recent data, and taking it silently left those countries without their own reports (found 04.12.2026)
+        code = {r['reporterCodeIsoAlpha3']: r['reporterCode'] for r in rep.get('results', [])
+                if not r.get('isGroup') and not r.get('entryExpiredDate')}
         code.setdefault('TWN', 490)
         import csv
         with open(fetch.COUNTRIES_BASE, encoding='utf-8-sig', newline='') as f:
             tiles = [r['iso3'] for r in csv.DictReader(f, delimiter=';')]
-        print('calls:', fetch.trade_keyed([(t, code[t]) for t in tiles if t in code], key, year=a.year))
+        reporters = [(t, code[t]) for t in tiles if t in code]
+        print('calls:', fetch.trade_keyed(reporters, key, year=a.year))
+        have = {r[2] for r in fetch.trade_rows(a.year)}
+        missing = [x for x in reporters if x[0] not in have]
+        if missing:  # reporters the cached batches do not contain (e.g. a code fixed later): one extra batch
+            print('missing reporters, fetched again:', [x[0] for x in missing])
+            print('calls:', fetch.trade_keyed(missing, key, year=a.year, prefix='batch_fix_'))
     elif a.cmd == 'comtrade':
         print(json.dumps(comtrade.run(a.year)))
     return 0

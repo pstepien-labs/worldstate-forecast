@@ -14,6 +14,7 @@ keeps the coverage report honest about what was looked at.
 import json
 import os
 import re
+from collections import defaultdict
 
 from . import sources as src
 from .schema import edge_key
@@ -109,6 +110,9 @@ def _shape(op, rec, g, nodes, moves):
     elif op == 'checked':
         if r.get('node') not in nodes:
             raise GraphError(f"checked: node {r.get('node')!r} does not exist")
+        bad = set(r.get('topics') or []) - REVIEW_TOPICS
+        if bad:
+            raise GraphError(f'checked: unknown topics {sorted(bad)}; allowed: {sorted(REVIEW_TOPICS)}')
         if not DATE.match(r.get('date', '')):
             raise GraphError('checked: date must be YYYY-MM-DD')
     return r
@@ -215,6 +219,22 @@ def promote(run=None, graph=None, check_links=True):
     if decisions:
         _append(decisions)
     return done, rejected
+
+
+REVIEW_TOPICS = {'security', 'economic', 'governance', 'conflict'}
+
+
+def reviewed_topics():
+    """node id -> {topic: latest date} from promoted `checked` claims that name the topics they reviewed in full
+    (--topics). A review of the day's leads names no topic: it says nothing about what does not exist."""
+    log = load()
+    ok = {r['cid'] for r in log if r['kind'] == 'decision' and r['decision'] == 'promoted'}
+    out = defaultdict(dict)
+    for c in log:
+        if c['kind'] == 'claim' and c['op'] == 'checked' and c['cid'] in ok:
+            for t in c['record'].get('topics') or []:
+                out[c['record']['node']][t] = max(out[c['record']['node']].get(t, ''), c['record'].get('date', ''))
+    return out
 
 
 def last_checked():

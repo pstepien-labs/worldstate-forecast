@@ -163,7 +163,7 @@ def trade_rows(year=2023):
 CT_DATA = 'https://comtradeapi.un.org/data/v1/get/C/A/HS'
 
 
-def trade_keyed(reporters, key, year=2023, channels=None, batch=60, f=None, echo=print):
+def trade_keyed(reporters, key, year=2023, channels=None, batch=60, f=None, echo=print, prefix='batch_'):
     """Full Comtrade data API with a free subscription key (COMTRADE_API_KEY in .env): many reporters per call.
     Cached per channel, flow and batch under data/board_raw/comtrade/<year>/<channel>/<flow>/batch_NN.json."""
     f = f or Fetcher(min_delay=3)
@@ -172,7 +172,7 @@ def trade_keyed(reporters, key, year=2023, channels=None, batch=60, f=None, echo
         flow = 'X' if ch == 'market' else 'M'
         for i in range(0, len(reporters), batch):
             part = reporters[i:i + batch]
-            cache = raw_path('comtrade', str(year), ch, flow, f'batch_{i // batch:02d}.json')
+            cache = raw_path('comtrade', str(year), ch, flow, f'{prefix}{i // batch:02d}.json')
             if os.path.exists(cache):
                 continue
             url = (f"{CT_DATA}?reporterCode={','.join(str(m) for _, m in part)}&period={year}"

@@ -50,6 +50,7 @@ Every stage records its provenance: framework version, methodology version, comm
 | `python3 -m tools.graph coverage` | per country: what is recorded and when it was last reviewed |
 | `python3 -m tools.graph history --metric gdp_usd --subject CHN` | a measure over time (also trade: `--metric trade_value_usd --subject CHN --object KEN --channel energy`) |
 | `python3 -m tools.refine plan` | today's work list for the graph refresh |
+| `python3 -m tools.refine completeness --csv FILE` | coverage audit: every country of the world, 8 topics, level, trust, news visibility |
 | `python3 -m tools.graph check` | re-validates every graph record (must print "graph OK") |
 | `python3 -m tools.graph index` then `sql "SELECT …"` | query the graph through a rebuildable SQLite index (a cache, not committed) |
 | `python3 -m tools.board status` / `build` / `maps` | board inputs, the computed board, the SVG maps |

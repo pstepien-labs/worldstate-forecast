@@ -159,3 +159,31 @@ def write_maps(edition, out_dir=None):
             fh.write(render_leverage(holder, lev_rows, names, f'Biggest goods-trade leverage held by {HOLDER_LABEL[holder]} · edition {edition} (finance, services, technology control not measured)'))
         paths.append(p)
     return paths
+
+
+def render_bands(values, bands, title, note, names=None):
+    """A sequential map for audits: values = tile -> band index (0 = lowest), bands = [(label, colour)];
+    tiles without a value are white. Used by the coverage audit (tools/refine/completeness.py)."""
+    names = names or {}
+    geo = json.load(open(wb_path('geo', 'ne_110m_admin_0_countries.geojson'), encoding='utf-8'))
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H + TOP + 70}" role="img" aria-label="{_esc(title)}" '
+             f'font-family="system-ui, -apple-system, Segoe UI, sans-serif">', f'<rect width="{W}" height="{H + TOP + 70}" fill="{SURFACE}"/>',
+             f'<text x="12" y="22" font-size="17" font-weight="600" fill="#0b0b0b">{_esc(title)}</text>']
+    for f in geo['features']:
+        code = f['properties'].get('ADM0_A3')
+        if code == 'ATA':
+            continue
+        tile = NE_TO_TILE.get(code, code)
+        d = _path(f['geometry'])
+        b = values.get(tile)
+        label = bands[b][0] if b is not None else 'not assessed'
+        fill = bands[b][1] if b is not None else '#ffffff'
+        parts.append(f'<path d="{d}" fill="{fill}" stroke="#b8bcc2" stroke-width="0.4"><title>{_esc(names.get(tile, f["properties"].get("ADMIN", tile)))}: {_esc(label)}</title></path>')
+    x, y = 12, H + TOP + 30
+    for label, col in bands:
+        parts.append(f'<rect x="{x}" y="{y - 11}" width="14" height="14" rx="2" fill="{col}" stroke="#b8bcc2" stroke-width="0.4"/>'
+                     f'<text x="{x + 20}" y="{y}" font-size="13" fill="#0b0b0b">{_esc(label)}</text>')
+        x += 34 + 7 * len(label)
+    parts.append(f'<text x="12" y="{y + 24}" font-size="12" fill="{INK}">{_esc(note)}</text>')
+    parts.append('</svg>')
+    return '\n'.join(parts)

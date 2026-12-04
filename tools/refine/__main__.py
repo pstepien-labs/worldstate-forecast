@@ -2,6 +2,7 @@
 
   python3 -m tools.refine plan [--days 2] [--lead-tiles 8] [--gap-tiles 4]   today's work list -> data/refine/leads/<date>.json
   python3 -m tools.refine card TILE [--date YYYY-MM-DD]                      the graph card of a tile and its lead items
+  python3 -m tools.refine completeness [--at DATE] [--days 14] [--csv PATH]  per-country coverage of the world (audit)
 Lead items are harvested headlines: local only (data/ is git-ignored), never published, never evidence.
 """
 import argparse
@@ -24,6 +25,10 @@ def main(argv=None):
     conf = load_conf()
     p.add_argument('--lead-tiles', type=int, default=int(conf.get('GRAPH_REFRESH_LEAD_TILES') or 8))
     p.add_argument('--gap-tiles', type=int, default=int(conf.get('GRAPH_REFRESH_GAP_TILES') or 4))
+    cp = sub.add_parser('completeness')
+    cp.add_argument('--at', default=date.today().isoformat())
+    cp.add_argument('--days', type=int, default=14, help='harvest window for visibility (0 = skip)')
+    cp.add_argument('--csv')
     c = sub.add_parser('card')
     c.add_argument('tile')
     c.add_argument('--date', default=date.today().isoformat())
@@ -39,6 +44,16 @@ def main(argv=None):
         print('gap tiles (never or longest unreviewed):')
         for r in pl['gaps']:
             print(f"  {r['tile']:9} {r['name'][:30]:30} last reviewed {r['last_reviewed'] or 'never'}")
+    elif a.cmd == 'completeness':
+        from . import completeness as cm
+        rows = cm.audit(a.at, a.days)
+        if a.csv:
+            print('written', cm.write_csv(rows, a.csv))
+        countries = [r for r in rows if r['node'].startswith('ACT:')]
+        print(f"{len(countries)} countries, {len(rows) - len(countries)} de facto entities; entities missing: "
+              f"{[r['node'] for r in rows if r['entity'] == 'no'] or 'none'}; mean score {sum(r['score'] for r in countries) / len(countries):.0f}/100")
+        for t, cnt in cm.summary(rows).items():
+            print(f'  {t:20} ' + ', '.join(f'{k} {v}' for k, v in sorted(cnt.items(), key=lambda kv: -kv[1])))
     elif a.cmd == 'card':
         tile = a.tile if ':' in a.tile else 'ACT:' + a.tile
         print('\n'.join(queries.tile_card(tile)))

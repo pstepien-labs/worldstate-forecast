@@ -14,7 +14,8 @@ Researched facts enter the graph only as claims, which `promote` checks against 
           [--responds-to MV-…] [--instrument INS:…] [--facility FAC:…] --effect "..." --source URL [--item ID] --run …
   python3 -m tools.graph claim measure --metric power_projection --subject FRA --value 0.45 --period 2026-12-17 \\
           [--object X --channel energy] [--components "..."] --source URL --run …
-  python3 -m tools.graph claim checked --node ACT:MLI --date 2026-12-05 --notes "no binding act in the leads" --run …
+  python3 -m tools.graph claim checked --node ACT:MLI --date 2026-12-05 [--topics security,economic,governance,conflict] \\
+          --notes "no binding act in the leads" --run …
   python3 -m tools.graph promote [--run G-2026-12-05]    evidence standard, then write; prints every decision
   python3 -m tools.graph pending                         claims not decided yet
 Questions anyone can ask (same answer for everyone):
@@ -183,7 +184,10 @@ def claim_record(a):
                     'channel': a.channel, 'period': a.period, 'value': float(a.value), 'props': props,
                     'sources': sources(a), 'notes': a.notes}
     if op == 'checked':
-        return op, {'node': nid(a.node), 'date': a.date, 'notes': a.notes}
+        rec = {'node': nid(a.node), 'date': a.date, 'notes': a.notes}
+        if a.topics:
+            rec['topics'] = [t.strip() for t in a.topics.split(',') if t.strip()]
+        return op, rec
     raise GraphError(f'unknown claim {op}')
 
 
@@ -236,6 +240,8 @@ def claim_parser(sub):
     ck = cs.add_parser('checked')
     ck.add_argument('--node', required=True)
     ck.add_argument('--date', default=date.today().isoformat())
+    ck.add_argument('--topics', help='topics reviewed in full, so that "none recorded" means none exists: '
+                                     'security,economic,governance,conflict (leave out for a review of the day\'s leads)')
     add_source_args(ck, required=False)
 
 

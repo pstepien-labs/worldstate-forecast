@@ -208,6 +208,33 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(rows, [('ACT:POL', 'INS:NATO', 'membership')])
 
 
+class CompletenessTest(GraphTest):
+    def test_absence_is_unclear_until_the_topic_is_reviewed(self):
+        from tools.refine import completeness as cm
+        ref = os.path.join(self.d, 'world.csv')
+        with open(ref, 'w', encoding='utf-8') as f:
+            f.write('node;iso2;name;status;region;source\nACT:POL;PL;Poland;un_member;Europe;x\nACT:MLI;ML;Mali;un_member;Africa;x\n'
+                    'ACT:XXX;XX;Nowhere;un_member;;x\n')
+        old = cm.REF
+        cm.REF = ref
+        try:
+            g = store.Graph()
+            g.assert_edges([self.edge()], 't')
+            rows = {r['node']: r for r in cm.audit('2026-12-05', 0, store.Graph())}
+            self.assertEqual(rows['ACT:XXX']['entity'], 'no')
+            self.assertEqual(rows['ACT:POL']['security_ties'], 'minimal')
+            self.assertEqual(rows['ACT:POL']['security_ties_trust'], 'single source')  # one non-primary source
+            self.assertEqual(rows['ACT:MLI']['conflict_coercion'], 'unclear')
+            claims.file_claim('checked', {'node': 'ACT:MLI', 'date': '2026-12-05'}, run='t', graph=store.Graph())
+            claims.file_claim('checked', {'node': 'ACT:MLI', 'date': '2026-12-05', 'topics': ['conflict']}, run='t', graph=store.Graph())
+            claims.promote('t', store.Graph(), check_links=False)
+            rows = {r['node']: r for r in cm.audit('2026-12-05', 0, store.Graph())}
+            self.assertEqual(rows['ACT:MLI']['conflict_coercion'], 'no')          # reviewed in full: none exists
+            self.assertEqual(rows['ACT:MLI']['security_ties'], 'unclear')         # a leads review says nothing about it
+        finally:
+            cm.REF = old
+
+
 class LeadsTest(unittest.TestCase):
     def test_names_match_whole_words_and_the_longest_wins(self):
         from tools.refine import leads
@@ -217,7 +244,7 @@ class LeadsTest(unittest.TestCase):
                  'ACT:RUS': {'id': 'ACT:RUS', 'type': 'actor', 'kind': 'state', 'name': 'Russia', 'props': {'aliases': ['Росси']}},
                  'ACT:GRP': {'id': 'ACT:GRP', 'type': 'actor', 'kind': 'armed_group', 'name': 'Wagner',
                              'props': {'state': 'ACT:RUS'}}}
-        ms = [(leads._pattern(a), len(a), nid) for nid, n in nodes.items() for a in [n['name']] + n['props'].get('aliases', [])]
+        ms = leads.Matchers([(a, nid) for nid, n in nodes.items() for a in [n['name']] + n['props'].get('aliases', [])])
         self.assertEqual(leads.tiles_of('Nigerian troops deployed', ms, nodes), {'ACT:NGA'})
         self.assertEqual(leads.tiles_of('Malian junta signs deal; malicious code', ms, nodes), {'ACT:MLI'})
         self.assertEqual(leads.tiles_of('Войска России вошли', ms, nodes), {'ACT:RUS'})

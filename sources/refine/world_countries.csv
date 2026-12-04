@@ -1,0 +1,207 @@
+﻿# Reference list of the countries of the world for coverage checks (framework 4.0.0, 04.12.2026): the 193 UN member
+# states (un.org, parsed 04.12.2026), the 2 UN observer states, Taiwan and Kosovo (197 countries), and 6 de facto
+# entities that hold territory without wide recognition (territory nodes in the graph, not countries of the board).
+node;iso2;name;status;region;source
+ACT:AFG;AF;Afghanistan;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:AGO;AO;Angola;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:ALB;AL;Albania;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:AND;AD;Andorra;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:ARE;AE;United Arab Emirates;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ARG;AR;Argentina;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:ARM;AM;Armenia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:ATG;AG;Antigua and Barbuda;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:AUS;AU;Australia;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:AUT;AT;Austria;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:AZE;AZ;Azerbaijan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:BDI;BI;Burundi;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:BEL;BE;Belgium;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:BEN;BJ;Benin;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:BFA;BF;Burkina Faso;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:BGD;BD;Bangladesh;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:BGR;BG;Bulgaria;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:BHR;BH;Bahrain;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:BHS;BS;Bahamas (The);un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:BIH;BA;Bosnia and Herzegovina;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:BLR;BY;Belarus;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:BLZ;BZ;Belize;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:BOL;BO;Bolivia (Plurinational State of);un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:BRA;BR;Brazil;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:BRB;BB;Barbados;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:BRN;BN;Brunei Darussalam;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:BTN;BT;Bhutan;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:BWA;BW;Botswana;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:CAF;CF;Central African Republic;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:CAN;CA;Canada;un_member;North America;https://www.un.org/en/about-us/member-states
+ACT:CHE;CH;Switzerland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:CHL;CL;Chile;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:CHN;CN;China (the People's Republic of);un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:CIV;CI;Côte D'Ivoire;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:CMR;CM;Cameroon;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:COD;CD;Democratic Republic of the Congo;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:COG;CG;Congo;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:COL;CO;Colombia;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:COM;KM;Comoros;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:CPV;CV;Cabo Verde;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:CRI;CR;Costa Rica;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:CUB;CU;Cuba;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:CYP;CY;Cyprus;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:CZE;CZ;Czechia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:DEU;DE;Germany;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:DJI;DJ;Djibouti;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:DMA;DM;Dominica;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:DNK;DK;Denmark;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:DOM;DO;Dominican Republic;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:DZA;DZ;Algeria;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ECU;EC;Ecuador;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:EGY;EG;Egypt;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ERI;ER;Eritrea;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:ESP;ES;Spain;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:EST;EE;Estonia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:ETH;ET;Ethiopia;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:FIN;FI;Finland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:FJI;FJ;Fiji;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:FRA;FR;France;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:FSM;FM;Micronesia (Federated States of);un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:GAB;GA;Gabon;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GBR;GB;United Kingdom of Great Britain and Northern Ireland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:GEO;GE;Georgia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:GHA;GH;Ghana;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GIN;GN;Guinea;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GMB;GM;Gambia (Republic of The);un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GNB;GW;Guinea Bissau;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GNQ;GQ;Equatorial Guinea;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:GRC;GR;Greece;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:GRD;GD;Grenada;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:GTM;GT;Guatemala;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:GUY;GY;Guyana;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:HND;HN;Honduras;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:HRV;HR;Croatia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:HTI;HT;Haiti;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:HUN;HU;Hungary;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:IDN;ID;Indonesia;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:IND;IN;India;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:IRL;IE;Ireland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:IRN;IR;Iran (Islamic Republic of);un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:IRQ;IQ;Iraq;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ISL;IS;Iceland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:ISR;IL;Israel;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ITA;IT;Italy;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:JAM;JM;Jamaica;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:JOR;JO;Jordan;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:JPN;JP;Japan;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:KAZ;KZ;Kazakhstan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:KEN;KE;Kenya;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:KGZ;KG;Kyrgyzstan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:KHM;KH;Cambodia;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:KIR;KI;Kiribati;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:KNA;KN;Saint Kitts and Nevis;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:KOR;KR;Republic of Korea;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:KWT;KW;Kuwait;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:LAO;LA;Lao People’s Democratic Republic;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:LBN;LB;Lebanon;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:LBR;LR;Liberia;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:LBY;LY;Libya;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:LCA;LC;Saint Lucia;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:LIE;LI;Liechtenstein;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:LKA;LK;Sri Lanka;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:LSO;LS;Lesotho;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:LTU;LT;Lithuania;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:LUX;LU;Luxembourg;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:LVA;LV;Latvia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:MAR;MA;Morocco;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:MCO;MC;Monaco;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:MDA;MD;Republic of Moldova;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:MDG;MG;Madagascar;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MDV;MV;Maldives;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:MEX;MX;Mexico;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:MHL;MH;Marshall Islands;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:MKD;MK;North Macedonia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:MLI;ML;Mali;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MLT;MT;Malta;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:MMR;MM;Myanmar;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:MNE;ME;Montenegro;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:MNG;MN;Mongolia;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:MOZ;MZ;Mozambique;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MRT;MR;Mauritania;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MUS;MU;Mauritius;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MWI;MW;Malawi;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:MYS;MY;Malaysia;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:NAM;NA;Namibia;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:NER;NE;Niger;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:NGA;NG;Nigeria;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:NIC;NI;Nicaragua;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:NLD;NL;Netherlands (Kingdom of the);un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:NOR;NO;Norway;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:NPL;NP;Nepal;un_member;South Asia;https://www.un.org/en/about-us/member-states
+ACT:NRU;NR;Nauru;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:NZL;NZ;New Zealand;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:OMN;OM;Oman;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:PAK;PK;Pakistan;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:PAN;PA;Panama;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:PER;PE;Peru;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:PHL;PH;Philippines;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:PLW;PW;Palau;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:PNG;PG;Papua New Guinea;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:POL;PL;Poland;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:PRK;KP;Democratic People's Republic of Korea;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:PRT;PT;Portugal;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:PRY;PY;Paraguay;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:PSE;PS;State of Palestine;un_observer;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/about-permanent-observers
+ACT:QAT;QA;Qatar;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ROU;RO;Romania;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:RUS;RU;Russian Federation;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:RWA;RW;Rwanda;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SAU;SA;Saudi Arabia;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:SDN;SD;Sudan;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SEN;SN;Senegal;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SGP;SG;Singapore;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:SLB;SB;Solomon Islands;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:SLE;SL;Sierra Leone;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SLV;SV;El Salvador;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:SMR;SM;San Marino;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:SOM;SO;Somalia;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SRB;RS;Serbia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:SSD;SS;South Sudan;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:STP;ST;Sao Tome and Principe;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SUR;SR;Suriname;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:SVK;SK;Slovakia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:SVN;SI;Slovenia;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:SWE;SE;Sweden;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:SWZ;SZ;Eswatini;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SYC;SC;Seychelles;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:SYR;SY;Syrian Arab Republic;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:TCD;TD;Chad;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:TGO;TG;Togo;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:THA;TH;Thailand;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:TJK;TJ;Tajikistan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:TKM;TM;Turkmenistan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:TLS;TL;Timor-Leste;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:TON;TO;Tonga;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:TTO;TT;Trinidad and Tobago;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:TUN;TN;Tunisia;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:TUR;TR;Türkiye;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:TUV;TV;Tuvalu;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:TWN;TW;Taiwan;limited_recognition;East Asia & Pacific;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+ACT:TZA;TZ;United Republic of Tanzania;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:UGA;UG;Uganda;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:UKR;UA;Ukraine;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:URY;UY;Uruguay;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:USA;US;United States of America;un_member;North America;https://www.un.org/en/about-us/member-states
+ACT:UZB;UZ;Uzbekistan;un_member;Europe & Central Asia;https://www.un.org/en/about-us/member-states
+ACT:VAT;VA;Holy See;un_observer;Europe & Central Asia;https://www.un.org/en/about-us/about-permanent-observers
+ACT:VCT;VC;Saint Vincent and the Grenadines;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:VEN;VE;Venezuela, Bolivarian Republic of;un_member;Latin America & Caribbean;https://www.un.org/en/about-us/member-states
+ACT:VNM;VN;Viet Nam;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:VUT;VU;Vanuatu;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:WSM;WS;Samoa;un_member;East Asia & Pacific;https://www.un.org/en/about-us/member-states
+ACT:XKX;XK;Kosovo;limited_recognition;Europe & Central Asia;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+ACT:YEM;YE;Yemen;un_member;Middle East, North Africa, Afghanistan & Pakistan;https://www.un.org/en/about-us/member-states
+ACT:ZAF;ZA;South Africa;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:ZMB;ZM;Zambia;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+ACT:ZWE;ZW;Zimbabwe;un_member;Sub-Saharan Africa;https://www.un.org/en/about-us/member-states
+TER:SOMALILAND;;Somaliland;de_facto (claimed by SOM);;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+TER:NORTHERN_CYPRUS;;Northern Cyprus;de_facto (claimed by CYP);;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+TER:ABKHAZIA;;Abkhazia;de_facto (claimed by GEO);;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+TER:SOUTH_OSSETIA;;South Ossetia;de_facto (claimed by GEO);;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+TER:TRANSNISTRIA;;Transnistria;de_facto (claimed by MDA);;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition
+TER:WESTERN_SAHARA;;Western Sahara (SADR);"de_facto (disputed; non-self-governing territory)";;https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition

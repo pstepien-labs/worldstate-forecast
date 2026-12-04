@@ -343,7 +343,7 @@ def build():
                  + '</div></div>')
 
     # data & access
-    data_rows = ([('Executive report', f'Edition {latest_ed} in a few pages: the board, the pressure points, the swing board, the forecasts and the limits of the run', 'PDF, HTML',
+    data_rows = ([('Executive report', f'Edition {latest_ed}: what the world graph holds and how much of the world it covers, country by country (completeness audit; an experimental run)', 'PDF, HTML',
                    f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(brief_rel)}">PDF</a> · <a href="{e(brief_rel[:-4])}.html">web</a>')]
                  if has_brief else []) + [
         ('Reports', 'Every edition: the board and its maps, the shifts with the moves behind them, the swing board, forecasts, quality control (editions 01–04: facts, analysis, scenarios)', 'Markdown',
@@ -479,7 +479,7 @@ Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, la
 
 ## Reports
 - [Latest report]({latest_report_url})
-{f"- [Latest executive report, PDF]({site}/{brief_rel}): the edition in a few pages; derived from the report, adds nothing to it" + chr(10) if has_brief else ""}- [All editions]({repo}/tree/main/editions)
+{f"- [Latest executive report, PDF]({site}/{brief_rel}): what the world graph holds and how much of the world it covers, country by country (completeness audit); per-country data in docs/data/" + chr(10) if has_brief else ""}- [All editions]({repo}/tree/main/editions)
 
 ## Method
 - [Methodology {newest_methodology()[1]}]({repo}/blob/main/{newest_methodology()[0]}) (earlier versions stay in the same folder)

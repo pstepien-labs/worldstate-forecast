@@ -35,30 +35,54 @@ def _rows(name):
         return list(csv.DictReader((l for l in f if not l.startswith('#')), delimiter=';'))
 
 
-def _pattern(alias):
-    whole = alias.endswith('$')
-    a = alias.rstrip('$')
-    flags = 0 if any(c.isupper() for c in a) else re.I
-    if re.match(r'^[\x00-\x7f’]+$', a):  # Latin script: whole word, common English endings
-        return re.compile(r'(?<![\w])' + re.escape(a) + SUFFIX + r'(?![\w])', flags)
-    return re.compile(r'(?<![\w])' + re.escape(a) + (r'(?![\w])' if whole else ''), flags)
+def _latin(a):
+    return bool(re.match(r'^[\x00-\x7f’]+$', a))
+
+
+class Matchers:
+    """All usable names compiled into a few alternation patterns (fast enough for weeks of harvest):
+    Latin names as whole words with common English endings; other scripts as word-start stems, or whole words when
+    written with a trailing $. A name with a capital letter matches case-sensitively, an all-lowercase stem in any case."""
+
+    def __init__(self, names):
+        groups = defaultdict(dict)  # (latin, whole, ci) -> {key: (alias length, node id)}
+        for alias, nid in names:
+            whole = alias.endswith('$')
+            a = alias.rstrip('$')
+            ci = not any(c.isupper() for c in a)
+            latin = _latin(a)
+            key = a.lower() if ci else a
+            groups[(latin, whole or latin, ci)].setdefault(key, (len(a), nid))
+        self.parts = []
+        for (latin, whole, ci), d in groups.items():
+            alts = '|'.join(re.escape(k) for k in sorted(d, key=len, reverse=True))
+            pat = r'(?<![\w])(' + alts + ')' + (SUFFIX if latin else '') + (r'(?![\w])' if whole else '')
+            self.parts.append((re.compile(pat, re.I if ci else 0), ci, d))
+
+    def hits(self, text):
+        out = []
+        for pat, ci, d in self.parts:
+            for m in pat.finditer(text):
+                k = m.group(1).lower() if ci else m.group(1)
+                if k in d:
+                    out.append((m.start(), m.end(), d[k][0], d[k][1]))
+        return out
 
 
 def matchers(nodes):
-    """[(pattern, alias length, node id)] for every usable alias."""
+    """Compiled name matchers for every actor and territory node (graph names, props.aliases, aliases.csv)."""
     extra = defaultdict(list)
     for r in _rows('aliases.csv'):
         extra[r['node']] += [x.strip() for x in r['aliases'].split('|') if x.strip()]
-    out = []
-    for nid, n in nodes.items():
+    names = []
+    for nid, n in sorted(nodes.items()):
         if n['type'] not in ('actor', 'territory'):
             continue
-        names = {n['name']} | set((n.get('props') or {}).get('aliases') or []) | set(extra.get(nid, []))
-        for a in names:
+        for a in {n['name']} | set((n.get('props') or {}).get('aliases') or []) | set(extra.get(nid, [])):
             if len(a.rstrip('$')) <= 2 and a.rstrip('$') not in SHORT_OK:
                 continue
-            out.append((_pattern(a), len(a), nid))
-    return out
+            names.append((a, nid))
+    return Matchers(names)
 
 
 def act_pattern():
@@ -68,13 +92,10 @@ def act_pattern():
     return re.compile(r'(?<![\w])(?:' + '|'.join(re.escape(t) for t in sorted(terms, key=len, reverse=True)) + ')', re.I)
 
 
-def tiles_of(text, ms, nodes):
-    """Tile ids an item is about: the longest match wins where names overlap (Nigerian -> Nigeria, not Niger)."""
-    hits = []
-    for pat, alen, nid in ms:
-        for m in pat.finditer(text):
-            hits.append((m.start(), m.end(), alen, nid))
-    hits.sort(key=lambda h: (h[0], -(h[1] - h[0]), -h[2]))
+def tiles_of(text, ms, nodes, territories=False):
+    """Tile ids an item is about: the longest match wins where names overlap (Nigerian -> Nigeria, not Niger).
+    A non-state node counts for its state; with territories, a territory node also counts for itself."""
+    hits = ms.hits(text)
     taken, found = [], set()
     for s, e, _alen, nid in sorted(hits, key=lambda h: (-(h[1] - h[0]), -h[2])):
         if any(s < te and ts < e for ts, te in taken):
@@ -88,6 +109,8 @@ def tiles_of(text, ms, nodes):
             tiles.add(nid)
         elif (n.get('props') or {}).get('state') in nodes:
             tiles.add(n['props']['state'])
+        if territories and n['type'] == 'territory':
+            tiles.add(nid)
     return tiles
 
 

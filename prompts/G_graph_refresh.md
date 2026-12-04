@@ -44,7 +44,7 @@ For each gap tile, fill the topics the card lists as empty, from official or ref
 2. **alliances and economic blocs**: MEMBER_OF the defence treaties, customs unions, free-trade agreements, blocs, currency arrangements and sanctions regimes the tile belongs to. Prefer one official member list that covers many tiles at once, and record every member of it while you have it open.
 3. **conflict and sanctions**: active armed conflicts, occupations, territory held by armed groups (CONTROLS), sanctions in force against or by the tile.
 4. **foreign forces**: bases, stationed forces, training missions of other states on the tile.
-Topics with nothing to record stay empty: an empty topic is not a gap for a state at peace. End each gap tile with `claim checked --node ACT:<ISO3> --notes "<topics reviewed>" --run …`.
+Topics with nothing to record stay empty: an empty topic is not a gap for a state at peace. End each gap tile with `claim checked --node ACT:<ISO3> --topics <the topics you reviewed in full: security,economic,governance,conflict> --notes "<what you searched>" --run …`. Name a topic only when you searched it fully: the coverage audit then reads "nothing recorded" as "none exists" for that topic.
 
 Dates: `--observed` is today (the sources attest the relation now); `--valid-from` only when a source gives the start date. Never guess a date and never fill a fact from memory (CLAUDE.md rule 1).
 
