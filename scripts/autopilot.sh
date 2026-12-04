@@ -132,16 +132,28 @@ publish() {
 }
 
 release_editions() {  # WP-21: one GitHub release per published edition (Zenodo archives it if linked)
+  # 3.3.1: World Board editions (methodology v2.0, from 05) have no executive brief; they are released once their
+  # `edition-NN site` commit exists, with the report and the maps. v1.x editions are released with their brief.
   command -v gh >/dev/null 2>&1 || return 0
-  local tag nr dir
+  local tag nr dir notes
+  local -a files
   for tag in $(git tag -l 'edition-*' | sort); do
     nr=${tag#edition-}
     [ "$nr" -ge 2 ] 2>/dev/null || continue
-    [ -f "docs/briefs/edition-$nr.pdf" ] || continue
     "$PY" -c "import json,sys;d=json.load(open('$DATA/state.json')) if __import__('os').path.exists('$DATA/state.json') else {};sys.exit(0 if '$tag' in d.get('released',[]) else 1)" && continue
     dir=$(ls -d editions/*_edition-"$nr" 2>/dev/null | head -1)
-    if gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" "$dir/07_report.md" "docs/briefs/edition-$nr.pdf" \
-        --title "Edition $nr" --notes "Forecast edition $nr. Report and executive brief; forecasts frozen in this tag's history (registry/forecasts.csv)." >/dev/null 2>>"$LOG"; then
+    { [ -n "$dir" ] && [ -f "$dir/07_report.md" ]; } || continue
+    if [ -f "docs/briefs/edition-$nr.pdf" ]; then
+      files=("$dir/07_report.md" "docs/briefs/edition-$nr.pdf")
+      notes="Forecast edition $nr. Report and executive brief; forecasts frozen in this tag's history (registry/forecasts.csv)."
+    elif ls world_board/maps/*_"$nr".svg >/dev/null 2>&1 && [ -n "$(git log -1 --format=%H --extended-regexp --grep="^edition-$nr site")" ]; then
+      files=("$dir/07_report.md" world_board/maps/*_"$nr".svg)
+      notes="World Board edition $nr (methodology v2.0). One-page report and maps: security camps, economic camps, and leverage per power. Board snapshot in world_board/board.csv; ties, moves and measures in world_graph/; forecasts frozen in this tag's history (registry/forecasts.csv)."
+    else
+      continue
+    fi
+    if gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" "${files[@]}" \
+        --title "Edition $nr" --notes "$notes" >/dev/null 2>>"$LOG"; then
       "$PY" - "$DATA/state.json" "$tag" <<'EOF'
 import json, os, sys
 p, t = sys.argv[1:]
