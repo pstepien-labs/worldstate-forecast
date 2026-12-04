@@ -426,6 +426,7 @@ case "${1:-status}" in
   resume) rm -f "$DATA/PAUSED"; echo "Resumed." ;;
   improve) take_lock; improve "${2:?edition}" ;;   # manual run of the gated improvement step (normally from tick)
   backup) BACKUP_DIR=${2:-$BACKUP_DIR}; [ -n "$BACKUP_DIR" ] || { echo "Set BACKUP_DIR in autopilot.conf or pass a folder."; exit 1; }; backup ;;
+  publish) take_lock; publish ;;   # push committed work to GitHub now (normally at the end of each tick)
   tail) tail -n 40 -f "$LOG" ;;
   status)
     status_json; echo "Next action: $($AP decide)"
