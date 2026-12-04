@@ -4,6 +4,14 @@
 
 Public site: **https://pstepien-labs.github.io/worldstate-forecast/** · Latest report: [`editions/`](editions/) · Method: [methodology v2.0](methodology/methodology_v2.0.md)
 
+## Roadmap: where the project stands
+
+The project works in three phases, in this order:
+
+1. **Now: completeness and coverage of the world.** Every country in the world graph, and the basic facts for each: who governs, alliances and economic blocs, foreign forces, conflicts and sanctions, strength and trade. A coverage audit (`python3 -m tools.refine completeness`) measures progress at every edition; the first one (04.12.2026) found all 197 countries present and a mean coverage score of 40/100. [Coverage report](https://pstepien-labs.github.io/worldstate-forecast/briefs/edition-05.pdf).
+2. **Next: data quality, consistency and trust.** Sourced start dates, second sources, consistency checks, finance and services data.
+3. **Then: insights and forecasts**, read from a graph that is complete and trusted. Until then the World Board and its forecasts run as an experiment.
+
 ## What it is (from edition 05, 03.12.2026: the World Board)
 
 The world is read as a **board game of domination**. Every state is a tile of the board, and a few players try to extend their control over it. **Only moves change the board.** A move is a binding or physical act: troops and bases, laws, tariffs and sanctions in force, treaties, customs unions, governments replaced, supply and debt deals. Statements, threats, plans and summit language are words, and they are not recorded.

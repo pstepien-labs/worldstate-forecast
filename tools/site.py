@@ -192,6 +192,39 @@ def board_section():
             + (f'<p class="ledger-note">Swing board (contested or leaning): {sw}.</p>' if sw else ''))
 
 
+def coverage_section(report_url):
+    """Roadmap phase 1: live figures from the newest coverage audit (docs/data/coverage_world_<date>.csv, written by
+    python3 -m tools.refine completeness) and its map (docs/coverage/coverage_score_<date>.svg)."""
+    import csv
+    import glob
+    files = sorted(glob.glob(os.path.join(ROOT, 'docs', 'data', 'coverage_world_*.csv')))
+    if not files:
+        return ''
+    day = os.path.basename(files[-1])[len('coverage_world_'):-4]
+    with open(files[-1], encoding='utf-8-sig', newline='') as f:
+        rows = [r for r in csv.DictReader(f, delimiter=';') if r['node'].startswith('ACT:')]
+    n = len(rows)
+    known = lambda t: sum(1 for r in rows if r[t] in ('high', 'partial', 'minimal', 'no'))
+    topics = [('Economy size', 'economy_size'), ('Trade', 'trade'), ('Military strength', 'military_strength'),
+              ('Security ties', 'security_ties'), ('Economic alignment', 'economic_alignment'),
+              ('Conflict &amp; coercion', 'conflict_coercion'), ('Who governs', 'governance')]
+    bars = ''.join(f'<span>{lab}</span><span class="bar"><i style="width:{100 * known(t) / n:.1f}%"></i></span><b>{known(t)}/{n}</b>'
+                   for lab, t in topics)
+    entities = sum(1 for r in rows if r['entity'] == 'yes')
+    mean = sum(int(r['score']) for r in rows) / n
+    when = ddmmyyyy(day)
+    img = f'coverage/coverage_score_{day}.svg'
+    map_html = (f'<img src="{e(img)}" alt="Coverage score by country, {e(when)}">'
+                if os.path.exists(os.path.join(ROOT, 'docs', img)) else '')
+    return (f'<div class="cov"><div><h3>Phase 1 today: coverage audit of {e(when)}</h3>'
+            f'<p style="margin-bottom:14px">{entities} of {n} countries have an entity in the graph. Mean coverage score '
+            f'<b>{mean:.0f}/100</b>. Countries with each topic recorded (or confirmed not to exist):</p>'
+            f'<div class="bars">{bars}</div>'
+            f'<p class="note">Statistics are nearly complete; relations are not, and the gap is the work of phase 1. '
+            f'<a href="{e(report_url)}">Coverage report</a> · <a href="data/{e(os.path.basename(files[-1]))}">per-country data (CSV)</a>.</p></div>'
+            f'<div>{map_html}<p class="note">What the graph knows about each country (score 0&ndash;100, average of eight topics).</p></div></div>')
+
+
 def newest_methodology():
     """Newest methodology file (the one in force for the next edition), e.g. 'methodology/methodology_v1.1.md'."""
     best = (1, 0)
@@ -395,7 +428,8 @@ def build():
                  'STATS': stats_html, 'LEDGER': '\n        '.join(rows), 'LEDGER_NOTE': ledger_note, 'TRACK': track,
                  'DATA_ROWS': data_html, 'SUPPORT': support, 'CONTACT': contact, 'FOOTER_META': footer,
                  'SOURCES': e(cfg.get('harvest_sources', '')), 'LANGUAGES': e(cfg.get('harvest_languages', '')),
-                 'BOARD': board_section()}.items():
+                 'BOARD': board_section(), 'COVERAGE': coverage_section(brief_rel if has_brief else latest_report_url),
+                 'COVERAGE_REPORT_URL': e(brief_rel if has_brief else latest_report_url)}.items():
         tpl = tpl.replace('{{' + k + '}}', v)
     assert '{{' not in tpl, 'unfilled placeholder in site/template.html'
 

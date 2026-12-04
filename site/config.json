@@ -1,7 +1,7 @@
 {
   "name": "Worldstate Forecast",
   "operator_name": "Pawel Stepien",
-  "tagline": "Calibrated balance-of-power forecasts. Frozen before the outcome. Scored after.",
+  "tagline": "An open graph of who holds what over whom, built from binding acts. Now: covering the world; then trust; then insight.",
   "repo_url": "https://github.com/pstepien-labs/worldstate-forecast",
   "site_url": "https://pstepien-labs.github.io/worldstate-forecast/",
   "contact_email": "",
