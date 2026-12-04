@@ -5,7 +5,7 @@ title: "Challenge Q-XXXX: "
 labels: challenge
 ---
 
-**Question ID and edition** (e.g. Q-0028, edition 01):
+**Question ID and edition** (e.g. Q-0189, edition 05):
 
 **Direction** (the probability should be higher / lower):
 

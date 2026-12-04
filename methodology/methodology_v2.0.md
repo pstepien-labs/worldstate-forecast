@@ -166,7 +166,7 @@ A move is a **binding or physical act**: signed and in force, executed, delivere
 
 ### 5.3 Effect on the board
 
-Each move is recorded in `world_board/moves.csv` (append-only): date, actor, target tile, type, dimension, channel, size, status (signed, in force, executed), sources, and the tie it changes with the estimated change. The board is recomputed from the yearly base plus the moves since.
+Each move is recorded in the world graph as an event (`world_graph/events.jsonl`, append-only, §15; until 04.12.2026 in `world_board/moves.csv`): date, actor, target tile, type, dimension, channel, size, status (signed, in force, executed), sources, and the tie it changes with the estimated change. The board is recomputed from the yearly base plus the moves since.
 
 ## 6. Collection
 
@@ -266,7 +266,7 @@ The autopilot and its stages are restated for this cadence as the last step of t
 - **Tools.** `python3 -m tools.board` (base, trade, leverage, build, maps, status, check); parameters in `world_board/weights.csv`; curated, sourced inputs in `world_board/curated/`.
 - **Substitutability (03.12.2026).** The world-supply concentration term (1 − r) is computed and stored, but it is not applied by default (`use_concentration = 0`). As one constant per channel, it worked as a hidden channel weight, about 3 times higher for technology and materials than for energy and markets. In the dry run that locked Japan, South Korea, Australia and the UK into the China camp and left Mexico with no camp. Channels are weighted only by k_c until a supplier-specific measure of how hard a supplier is to replace is built. Gap: India, Belarus and Cuba have no reported Comtrade data for 2023; filling from the exporters' side is planned.
 - **Economic camps and leverage are two views (owner decision 04.12.2026; from edition 06).**
-  - **Economic camp = alignment:** countries that act together economically against the rest, as the EU does. Computed like the security camps, from sourced and binding ties in `world_board/curated/economic_ties.csv`:
+  - **Economic camp = alignment:** countries that act together economically against the rest, as the EU does. Computed like the security camps, from sourced and binding ties (economic edges of the world graph, §15; until 04.12.2026 `world_board/curated/economic_ties.csv`):
     - customs union or single market, 40 points, binding;
     - currency pegged to or replaced by a player's currency, 25, binding;
     - joining a player's sanctions regime against a rival, 25;

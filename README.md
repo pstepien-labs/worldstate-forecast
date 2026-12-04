@@ -1,115 +1,82 @@
-# Calibrated Balance-of-Power Forecast — starter kit
+# Worldstate Forecast — Calibrated Balance-of-Power Forecast
 
-**Mission:** forecast the moves of the great powers more accurately than simple baselines — and prove it by measurement.
+**Mission:** forecast the moves of the great powers more accurately than simple baselines, and prove it by measurement.
 
-> **From edition 05 (03.12.2026): the World Board** (`methodology/methodology_v2.0.md`). The world as a board game of domination: every state is a piece of the board, a few players try to extend control over it, and **only moves** (troops and bases, laws, tariffs and sanctions in force, treaties, governments replaced, supply and debt deals) change it. Each edition publishes two maps of camps (security and economic leverage), the shifts with the moves that caused them, the swing board and a few calibrated forecasts on board changes. Editions 01–04 (methodology v1.0/v1.1) remain as the earlier track record.
+Public site: **https://pstepien-labs.github.io/worldstate-forecast/** · Latest report: [`editions/`](editions/) · Method: [methodology v2.0](methodology/methodology_v2.0.md)
 
-*Calibrated Balance-of-Power Forecast* is an open, auditable process for forecasting great-power moves (USA, EU, Russia, China, Iran, Ukraine) with an AI agent (Claude Code) and **measuring** whether it beats simple baselines. Each two-weekly edition runs 10 stages: fact collection with three-perspective sourcing (Western / actor / third party), a world-model update (power ledger, move → counter-move chains, actor models; methodology v1.1), analysis, three blind forecasting "lenses", a red team, aggregation, freezing forecasts in an append-only CSV registry, benchmarking, and a report. Accuracy is scored with the Brier score, Brier skill score, calibration and bootstrap intervals (`tools/scores.py`, Python standard library only). The git history of the registry is the evidence that forecasts were not edited after the fact. Nothing here is investment advice.
+## What it is (from edition 05, 03.12.2026: the World Board)
 
-The kit is a set of files for Claude Code plus three small tools (Python standard library only):
+The world is read as a **board game of domination**. Every state is a tile of the board, and a few players try to extend their control over it. **Only moves change the board.** A move is a binding or physical act: troops and bases, laws, tariffs and sanctions in force, treaties, customs unions, governments replaced, supply and debt deals. Statements, threats, plans and summit language are signals, and they count for nothing.
 
-- a **local harvester** that collects news feeds, official pages, public Telegram channels, GDELT article lists and primary datasets continuously, across about 18 languages, resumably and observably;
-- a **pipeline tool** that tells you the next step and records the **provenance** of every stage (framework version, methodology version, commit, prompt, model);
-- the **scoring script**.
+Every two weeks an edition:
 
-Everything else is instructions in Markdown and a registry in CSV.
+1. **Sweeps for moves** in five regional groups. Each move needs a primary source or two independent sources from different sides.
+2. **Updates the world graph.** Every tie between a player and a tile is a typed, dated, sourced record in an append-only graph (`world_graph/`). Ties include treaties, bases, trainers, arms shares, customs unions, currency pegs, sanctions, trade pacts, payment systems and blocs. Moves are events in the same graph. A tie that ends is closed, never erased. See [methodology §15](methodology/methodology_v2.0.md).
+3. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`). There are three views:
+   - **security camps**: who protects or arms a country;
+   - **economic camps**: who it acts with economically; the EU is one camp;
+   - **leverage**: who could hurt it most, with one map per power, because exposure is not alignment.
 
-> **Language note.** The project was run in Polish until 28.09.2026 and then translated into English in full (files, prompts, registry, editions 00–01). The method and all numbers are unchanged; the Polish originals remain at git tag `wydanie-01`. Details and the code mapping: `methodology/methodology_changes.md`.
+   Each country gets a direct patron, a camp and a firmness from 0 (contested) to 3 (locked). Camps are never set by hand.
+4. **Reports the shifts** with the moves that caused them, and the swing board: the countries most likely to move next.
+5. **Forecasts board changes.** A few calibrated probabilities are frozen in an append-only registry before the outcome and scored with the Brier score against the board staying as it is.
 
-## Quick start (local machine)
+Editions 01–04 used methodology v1.0 and v1.1: three blind forecasting lenses, a red team, and benchmarks against forecasting crowds. They remain as the earlier track record, and every methodology version is scored as its own cohort. The git history of the registry is the evidence that forecasts were not edited after the fact. Nothing here is investment, financial or political advice.
 
-```bash
-gh repo clone pstepien-labs/worldstate-forecast && cd worldstate-forecast   # private repo: gh auth login first
-python3 -m tools.harvester selftest      # 21/21 checks
-claude
-```
+## How it runs
 
-Then, inside Claude Code:
+The project runs **unattended**:
+- A local harvester collects news feeds, official pages, GDELT and primary datasets in about 18 languages. A headline is only a lead, never evidence.
+- `scripts/autopilot.sh` (launchd) runs each edition with Claude Code as a sequence of stage sub-agents, each in its own clean context: 00, H, 01, BB (baseline), MS (moves sweep), BU (board update), BF (forecasts), 07 (report), 08 (quality control).
+- The autopilot publishes the site from `docs/`. A critical quality-control item blocks publication.
 
-| Type | When |
+Every stage records its provenance: framework version, methodology version, commit, prompt and model.
+
+| Command | What it does |
 |---|---|
-| `/gH start` | once — starts continuous background harvesting |
-| `/edition` | every two weeks (on or after the date `/next` shows) — produces the whole edition and the report |
-| `/next` | whenever unsure |
-| `/learn` | optional, between editions — reviews past editions and proposes improvements |
-| `/social` | optional — drafts X posts (signals against frozen forecasts, release threads); you post them |
+| `python3 tools/pipeline.py status` | state of the current edition and the exact next step |
+| `python3 -m tools.graph ties --tile POL` | the ties of a country in the world graph, with sources |
+| `python3 -m tools.graph check` | re-validates every graph record (must print "graph OK") |
+| `python3 -m tools.graph index` then `sql "SELECT …"` | query the graph through a rebuildable SQLite index (a cache, not committed) |
+| `python3 -m tools.board status` / `build` / `maps` | board inputs, the computed board, the SVG maps |
+| `python3 tools/scores.py` | Brier, skill score, calibration, bootstrap intervals |
+| `scripts/autopilot.sh status` / `pause` / `resume` | the unattended cycle |
 
-Full procedure: **[RUNBOOK.md](RUNBOOK.md)**. Public site, contributions, support and X: **[LAUNCH.md](LAUNCH.md)**.
-
-## Requirements
-
-- Claude Code (CLI) with web search and fetch; macOS or Linux (Windows: WSL2).
-- `git` and `python3` 3.9+ (no extra libraries).
-- Optional: free API keys for primary data (`.env.example`); `pandoc` for a PDF of the report.
+Full procedure: **[RUNBOOK.md](RUNBOOK.md)**. Standing rules: **[CLAUDE.md](CLAUDE.md)**.
 
 ## Contents
 
 | Path | What it is |
 |---|---|
-| `RUNBOOK.md` | Step-by-step guide: setup, harvest, edition, learning loop, troubleshooting |
-| `CLAUDE.md` | Standing rules; Claude Code loads them automatically in every session in this directory |
-| `VERSION` | Framework version (semantic versioning; scheme in `methodology/methodology_changes.md`) |
-| `methodology/methodology_v1.1.md` | The method in force from edition 04 (approved 22.11.2026): questions come from a model of power, not from the headlines. `methodology_v1.0.md` (editions 01–03) stays unchanged |
-| `world_model/` | Structural drivers D1–D13, power ledger (13 actors × 9 factors), move → counter-move chains, actor models, quiet-but-important list |
-| `prompts/00–08, W, H, M, Q` | Stage instructions: edition stages, world model (W, between 02 and 03), harvest, mini-retrospective, quarterly review |
-| `prompts/learning/L1–L5` | Learning loop: hindsight audit, performance by version, reasoning trace, sources, framework proposals |
-| `.claude/commands/`, `.claude/agents/` | `/edition`, `/learn`, `/next`, `/gH`; single stages `/g00` … `/g08`, `/gL1` … `/gL5`, `/gM`, `/gQ`; the `stage-runner` sub-agent |
-| `registry/*.csv` | Questions, forecasts, benchmarks, resolutions, sources, **editions** (append-only) |
-| `sources/source_map.md`, `sources/harvest/` | Sources by actor and perspective; harvester configuration (feeds, datasets, keywords, source universe) |
-| `tools/harvester/` | Local harvester (`python3 -m tools.harvester --help`) |
-| `tools/pipeline.py` | Next step, provenance, edition register |
-| `tools/scores.py` | Brier, BSS, calibration, directional bias, bootstrap; filters by edition and framework version |
-| `scripts/harvest.sh` | Start / stop / status / tail of the background harvester |
-| `tools/site.py`, `site/`, `docs/` | Public landing page and open data pack (GitHub Pages from `/docs`), rebuilt after every edition |
-| `social/` | X post drafts and the log of signals against frozen forecasts |
-| `editions/` | Edition 00 (starting point) and edition 01 (first full edition) |
+| `methodology/` | `methodology_v2.0.md` (the World Board, in force from edition 05), v1.1 (edition 04), v1.0 (editions 01–03), and `methodology_changes.md` (every change, with versions) |
+| `world_graph/` | the world graph: nodes, edges (ties) and events (moves), append-only JSONL, written only through `python3 -m tools.graph` |
+| `world_board/` | tiles (`countries.csv`), rule weights, curated attributes, leverage, board snapshots (`board.csv`, append-only), latest board, maps |
+| `registry/` | questions, forecasts, resolutions, editions (append-only CSV) |
+| `editions/` | every edition: sweeps, board update, forecasts, report, quality control, provenance |
+| `prompts/` | stage instructions, e.g. BB, MS, BU, BF, `07_report_v2` (v2.0) and 00–08 (v1.x) |
+| `tools/` | `graph/` (world graph), `board/` (board data, camps, maps), `harvester/`, `pipeline.py`, `scores.py`, `site.py`, `registry_guard.py`, `autopilot.py`; Python standard library only |
+| `docs/` | the public site and open data (GitHub Pages) |
+| `world_model/` | the methodology v1.1 world model (edition 04), kept for the record |
 
-## How one edition runs
+## Rules that are never broken
 
-Harvest continuously between editions. Then `/edition` runs the stages 00–08, each as a separate sub-agent with a clean context. Stages pass results through files. Stage 00 builds the harvest digest, stage 02 verifies its leads and fills the flagged gaps with web search, stage W (from methodology v1.1) updates the world model and proposes questions from it, and stages 03–06 reason and forecast blind. Stage 07 writes the report with a provenance line, and stage 08 checks everything and registers the edition. Details, times and recovery: [RUNBOOK.md](RUNBOOK.md).
+1. **Append-only.** The registry, the board snapshots and the world graph are never edited; git confirms it (`tools/registry_guard.py`).
+2. **Only sourced moves change the board.** A computed camp is never changed by hand; a wrong result is fixed in the sourced inputs or the rules.
+3. **Method frozen for a quarter.** Changes go through the quarterly review and are versioned, so improvements can be told apart from luck.
 
-## Schedule
+## Requirements (to run your own series)
 
-**Edition 01 — state 23.09.2026: "Start-up with measurement"** (done).
-- Full collection in four vector groups.
-- Standing panel of 40 questions from the edition 00 proposals plus 33 open questions.
-- About 40% of questions with a deadline around 06–07.10, so that edition 02 has its first resolutions.
-- First blind forecasts of the three lenses, red team, freezing, benchmarks, report.
-
-**Edition 02 — state on or after 07.10.2026: "First feedback loop".**
-- Run it no earlier than 07.10: 23 questions have deadlines on 06–07.10.
-- First resolutions and indicative scores.
-- Collection in "changes and verification" mode: facts from 01 confirmed or removed with a reason.
-- A larger share of actor-side sources for key events.
-
-**Edition 03 — around 02.11.2026: "Before the cluster of dates".**
-- Just before 03.11 (US elections), 10.11 (rare earths) and 18–19.11 (APEC). Many questions will resolve within three weeks — a good test.
-- After the edition: `/gM` — mini-retrospective of the **process** (no change of method).
-
-Then editions 04–06 (every two weeks) without changes to the method and the quarterly review `/gQ` around 21.12.2026.
-
-## What you do
-
-1. Keep the harvester running between editions (`scripts/harvest.sh status`).
-2. Approve resolutions flagged VERIFY (a new row with a higher `version` in `registry/resolutions.csv`).
-3. Accept or reject proposals from the learning loop (`/gL5`), the mini-retrospective and the quarterly review.
-4. Once per edition, read `08_quality_control.md`: blindness violations, edits to the registry history, coverage and provenance gaps.
-
-## Three rules that must not be broken
-
-1. **Append-only registry.** The forecast history is the evidence; git confirms it.
-2. **Forecast blindness.** The lenses and the red team see neither the benchmarks nor each other.
-3. **Method frozen for a quarter.** Otherwise it is impossible to tell what helped. Every methodology version is scored as its own cohort.
-
-## Disclaimer
-
-The forecasts are probabilistic and for research purposes. This is not investment, financial or political advice. Facts come from the public sources given in the records; their content belongs to the publishers.
+- Claude Code (CLI) with web search and fetch; macOS or Linux.
+- `git` and `python3` 3.9+; no extra libraries.
+- Optional free API keys (`.env.example`), e.g. UN Comtrade for the leverage view.
 
 ## Contributing
 
-Issues and change proposals are welcome — details in [CONTRIBUTING.md](CONTRIBUTING.md). Two things are not negotiable: we do not edit existing registry rows, and we do not change the methodology in force outside the quarterly review. The one exception so far, methodology v1.1 on 22.11.2026, was approved by the owner and is scored as a separate cohort.
+Issues are welcome: a missing or wrong tie or move (with a source), a source in your language, a challenge to a forecast, a bug. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+> **Language note.** The project ran in Polish until 28.09.2026 and was then translated into English in full; the Polish originals remain at git tag `wydanie-01` (`methodology/methodology_changes.md`).
 
 ## License
 
 - Code (`tools/`, `scripts/`): [MIT](LICENSE).
-- Methodology, prompts, registry, editions and other content: [CC BY 4.0](LICENSE-CONTENT.md).
+- Methodology, prompts, registry, world graph, board, editions and other content: [CC BY 4.0](LICENSE-CONTENT.md).

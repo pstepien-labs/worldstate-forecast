@@ -7,8 +7,8 @@
 It is niche on purpose. It is not a news site, a think tank or a trading signal. Its credibility comes from four things that are rare in geopolitical commentary:
 
 1. **Pre-registration.** Every forecast is a probability with a dated resolution criterion, in an append-only registry whose git history proves nothing was edited.
-2. **Measurement.** Brier scores against a "nothing changes" baseline and forecasting crowds, with misses published as prominently as hits.
-3. **Three perspectives.** Western sources, the actor's own side and a third party, across about 200 sources in 18 languages.
+2. **Measurement.** Brier scores against a "nothing changes" baseline (from edition 05: the board staying as it is; editions 01–04 also against forecasting crowds), with misses published as prominently as hits.
+3. **Moves, not words, from all sides.** From edition 05 (the World Board) only binding or physical acts change the board, each with a primary source or two independent sources from different sides; every tie and move is an open, dated, sourced record in the world graph. About 200 sources in 18 languages.
 4. **Openness and versioning.** Method, prompts, code and data are public, and every report names the framework version and AI models behind it.
 
 Tone everywhere: calm, precise, non-partisan, honest about limits ("one person with AI assistance").
@@ -106,6 +106,8 @@ Growth comes slowly and from credibility:
 - **Credit outside help.** Credit contributors whose evidence or sources made it into a report.
 
 ## 5. First 90 days
+
+*The original plan of September 2026, kept for the record. Since then: methodology v2.0, the World Board (edition 05, 03.12.2026); editions run and publish unattended through the autopilot; X runs as a separate project since 03.12.2026.*
 
 | When | Milestone |
 |---|---|

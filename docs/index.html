@@ -227,7 +227,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
         <dl>
           <dt>edition</dt><dd>05 · state 03.12.2026</dd>
           <dt>frozen in</dt><dd><a href="https://github.com/pstepien-labs/worldstate-forecast/commit/1c23509">commit 1c23509</a></dd>
-          <dt>lens spread</dt><dd>60%–60% (three blind lenses)</dd>
+          <dt>made by</dt><dd>one forecasting session on the World Board (methodology v2.0)</dd>
           <dt>resolves</dt><dd>30.06.2027 · source: pm.gov.au; dfat.gov.au (Australian Treaty Series); solomons.</dd>
         </dl>
       </aside>
@@ -238,17 +238,17 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
     <section id="method">
       <div class="sec-head">
         <h2>How an edition is made</h2>
-        <p>The same pipeline runs every two weeks. Each stage is written down as an instruction file in the repository, so anyone can rerun it, criticise it or improve it.</p>
+        <p>The same pipeline runs every two weeks (methodology v2.0, the World Board, from edition 05). Each stage is written down as an instruction file in the repository, so anyone can rerun it, criticise it or improve it.</p>
       </div>
       <ol class="steps">
-        <li><h3>Harvest</h3><p>About 200 sources in 18 languages are collected continuously: news agencies, ministries, state and exile media, GDELT and primary data such as IMF PortWatch transits.</p></li>
-        <li><h3>Facts from three sides</h3><p>Every key event is sourced from a Western outlet, the actor's own side and a third party. Missing perspectives are recorded as gaps, not filled in.</p></li>
-        <li><h3>World Board</h3><p>From edition 05: the moves of the fortnight update the board of camps; the report shows what shifted and why.</p></li>
-        <li><h3>Analysis</h3><p>Key assumptions, competing hypotheses and warning indicators. Facts, assessments and forecasts are kept apart.</p></li>
-        <li><h3>Three blind lenses</h3><p>Great-power strategy, base rates and domestic constraints each forecast every question in a separate session, without seeing each other.</p></li>
-        <li><h3>Red team</h3><p>A fourth session attacks the analysis and may adjust a forecast by at most 15 points, only with evidence.</p></li>
-        <li><h3>Freeze</h3><p>The official forecast is committed to an append-only registry. Git history is the proof that nothing was edited later. Only then are prediction markets consulted for comparison.</p></li>
-        <li><h3>Score</h3><p>When questions resolve, Brier scores are computed against a status-quo baseline and the crowd, including the misses.</p></li>
+        <li><h3>Harvest</h3><p>About 200 sources in 18 languages are collected continuously: news agencies, ministries, state and exile media, GDELT and primary data. A headline is only a lead, never evidence.</p></li>
+        <li><h3>The world graph</h3><p>Every tie between a power and a country &mdash; a treaty, bases, trainers, an arms share, a customs union, a currency peg, sanctions, a trade pact &mdash; is a dated, sourced record in an open, append-only graph. A tie that ends is closed, never erased.</p></li>
+        <li><h3>Moves sweep</h3><p>Five regional sweeps look for moves only: acts that are in force, executed, delivered or deployed. Each needs a primary source or two independent sources from different sides. Statements and threats are signals and count for nothing.</p></li>
+        <li><h3>Board build</h3><p>Camps are computed from the graph by fixed, public rules, never set by hand: security camps, economic camps and leverage, with firmness from contested to locked.</p></li>
+        <li><h3>Shifts and swing board</h3><p>What changed since the last edition and the move that caused it, and the countries most likely to move next.</p></li>
+        <li><h3>Forecasts</h3><p>A few calibrated forecasts per edition, only on changes to the board, written in one session and frozen in an append-only registry before the outcome. Git history is the proof that nothing was edited later.</p></li>
+        <li><h3>Report and quality control</h3><p>A one-page report with the maps, then an independent check of every source and number. A critical issue blocks publication.</p></li>
+        <li><h3>Score</h3><p>When questions resolve, Brier scores are computed against the board simply staying as it is, misses included.</p></li>
       </ol>
     </section>
 
@@ -260,7 +260,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
       <div class="principles">
         <div><h3>Three views</h3><p>Security camps: who protects or arms a country. Economic camps: who it acts with economically (single markets, currency, sanctions, trade pacts). Leverage: who could hurt it most &mdash; one map per power, because exposure is not alignment.</p></div>
         <div><h3>Camps and patrons</h3><p>Each country has a direct patron, which can be a regional power such as T&uuml;rkiye, Iran or India, inside a bigger camp. Firmness runs from contested to locked.</p></div>
-        <div><h3>Shifts, not news</h3><p>Every edition shows which countries moved, and the move that caused it, with sources. The swing board shows who is likely to move next.</p></div>
+        <div><h3>Shifts, not news</h3><p>Every edition shows which countries moved, and the move that caused it, with sources. The swing board shows who is likely to move next. Every tie and move behind the maps is open data.</p></div>
         <div><h3>Forecasts on the board</h3><p>A few calibrated forecasts per edition, only on board changes, scored against the board simply staying as it is.</p></div>
       </div>
       <figure style="margin:18px 0"><img src="board/security.svg" alt="Security camps, edition 05" style="width:100%;height:auto"></figure><p class="ledger-note">Edition 05 computed its economic map from leverage (who could hurt a country most). From edition 06 the economic map shows economic alignment camps; leverage is shown separately, one map per holder. The leverage maps below are derived on 04.12.2026 from the same 2023 trade data; the edition 05 snapshot in board.csv is unchanged.</p><h3 style="margin-top:24px">Who could hurt whom: biggest economic leverage, by holder</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px"><figure style="margin:0"><img src="board/leverage_CHN.svg" alt="Countries where China holds the biggest economic leverage" style="width:100%;height:auto"><figcaption style="font-size:0.9rem;margin-top:4px"><b>China</b> could hurt 34 countries most</figcaption></figure><figure style="margin:0"><img src="board/leverage_USA.svg" alt="Countries where the US holds the biggest economic leverage" style="width:100%;height:auto"><figcaption style="font-size:0.9rem;margin-top:4px"><b>The US</b> could hurt 23 countries most</figcaption></figure><figure style="margin:0"><img src="board/leverage_EU.svg" alt="Countries where the EU holds the biggest economic leverage" style="width:100%;height:auto"><figcaption style="font-size:0.9rem;margin-top:4px"><b>The EU</b> could hurt 28 countries most</figcaption></figure><figure style="margin:0"><img src="board/leverage_RUS.svg" alt="Countries where Russia holds the biggest economic leverage" style="width:100%;height:auto"><figcaption style="font-size:0.9rem;margin-top:4px"><b>Russia</b> could hurt 10 countries most</figcaption></figure></div><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Dimension</th><th>Camp</th><th>Share</th><th>Countries</th></tr></thead><tbody><tr><td class="k">security</td><td>US camp</td><td class="mono" data-label="Share">61.4% military weight</td><td class="mono" data-label="Countries">70</td></tr><tr><td class="k">security</td><td>China camp</td><td class="mono" data-label="Share">14.9% military weight</td><td class="mono" data-label="Countries">4</td></tr><tr><td class="k">security</td><td>non-aligned</td><td class="mono" data-label="Share">14.1% military weight</td><td class="mono" data-label="Countries">103</td></tr><tr><td class="k">security</td><td>Russia camp</td><td class="mono" data-label="Share">8.3% military weight</td><td class="mono" data-label="Countries">13</td></tr><tr><td class="k">security</td><td>Iran, Islamic Rep. bloc</td><td class="mono" data-label="Share">1.3% military weight</td><td class="mono" data-label="Countries">4</td></tr><tr><td class="k">leverage</td><td>China</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">34</td></tr><tr><td class="k">leverage</td><td>EU</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">28</td></tr><tr><td class="k">leverage</td><td>US</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">23</td></tr><tr><td class="k">leverage</td><td>United Arab Emirates</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">11</td></tr><tr><td class="k">leverage</td><td>Russia</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">10</td></tr><tr><td class="k">leverage</td><td>South Africa</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">6</td></tr><tr><td class="k">leverage</td><td>Singapore</td><td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">5</td></tr></tbody></table></div><p class="ledger-note">Edition 05 is the baseline: no shifts yet. From the next edition, every move that changes a country's camp is listed here with its sources.</p><p class="ledger-note">Swing board (contested or leaning): Djibouti, Korea, Dem. People&#x27;s Rep., Brazil, Singapore.</p>
@@ -274,7 +274,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
       <div class="principles">
         <div><h3>Pre-registered</h3><p>Probabilities from 1% to 99%, written to a registry that is never edited, with dated resolution criteria and sources fixed in advance.</p></div>
         <div><h3>Three perspectives per event</h3><p>A statement from Moscow, Washington, Beijing or Tehran is recorded as a fact about a statement, never as proof that the event happened.</p></div>
-        <div><h3>Measured against baselines</h3><p>Accuracy is compared with "nothing changes" and with forecasting crowds. No conclusions are drawn before 30 resolved questions.</p></div>
+        <div><h3>Measured against baselines</h3><p>Accuracy is compared with "nothing changes": the board staying as it is. Editions 01&ndash;04 were also compared with forecasting crowds. No conclusions are drawn before 30 resolved questions.</p></div>
         <div><h3>Open by default</h3><p>Methodology, prompts, code, forecasts and reports are public. Code under MIT, content under CC BY 4.0.</p></div>
         <div><h3>Versioned</h3><p>Every report states the framework version, methodology version and AI models that produced it, so improvements can be told apart from luck.</p></div>
         <div><h3>Honest about its limits</h3><p>This is an experiment run by one person with AI assistance. It is not a newsroom, a think tank or a trading signal.</p></div>
@@ -284,7 +284,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
     <section id="forecasts">
       <div class="sec-head">
         <h2>Open forecasts</h2>
-        <p>A selection from the latest edition, across all eight vectors. The full list with resolution criteria is in the registry.</p>
+        <p>The forecasts of the latest edition, all on changes to the board. Questions from earlier editions stay open in the registry until they resolve and are scored.</p>
       </div>
       <div class="ledger" role="table" aria-label="Open forecasts">
         <div class="row head" role="row"><span role="columnheader">ID</span><span role="columnheader">Question</span><span role="columnheader">Resolves</span><span role="columnheader">Official forecast</span><span role="columnheader">Vector</span></div>
@@ -297,7 +297,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
         <div class="row" role="row"><span class="id" role="cell">Q-0193</span><span class="qt" role="cell">Will Mali&#x27;s security direct patron on the World Board stop being Russia by 31.12.2027 as a result of moves?</span><span class="date" role="cell">31.12.2027</span><span class="prob" role="cell"><span class="bar"><i style="width:13.0%"></i></span><b>13%</b></span><span class="vec" role="cell">MIL</span></div>
         <div class="row" role="row"><span class="id" role="cell">Q-0194</span><span class="qt" role="cell">Will the United States and Azerbaijan sign a contract for, or the US deliver, major defence articles for Azerbaijan by 31.12.2027?</span><span class="date" role="cell">31.12.2027</span><span class="prob" role="cell"><span class="bar"><i style="width:25.0%"></i></span><b>25%</b></span><span class="vec" role="cell">MIL</span></div>
       </div>
-      <p class="ledger-note">Official forecasts (aggregate of three blind lenses after red team) from edition 05, frozen in commit 1c23509. All 8 forecasts: <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/registry/forecasts.csv">registry/forecasts.csv</a> · <a href="data/forecasts.json">forecasts.json</a>.</p>
+      <p class="ledger-note">Official forecasts (one forecasting session on changes to the World Board (methodology v2.0; recorded as run AGG_RT)) from edition 05, frozen in commit 1c23509. All 8 forecasts: <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/registry/forecasts.csv">registry/forecasts.csv</a> · <a href="data/forecasts.json">forecasts.json</a>.</p>
     </section>
 
     <section id="record">
@@ -317,11 +317,12 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
         <table>
           <thead><tr><th>What</th><th>Contents</th><th>Format</th><th>Access</th></tr></thead>
           <tbody>
-            <tr><td class="k">Reports</td><td>Every edition: facts with sources, analysis, scenarios, forecasts, quality control</td><td class="mono" data-label="Format">Markdown</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/editions/2026-12-03_edition-05/07_report.md">latest</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/editions">all</a></td></tr>
-            <tr><td class="k">Forecast registry</td><td>Questions with resolution criteria, every forecast by lens and official, resolutions, edition versions</td><td class="mono" data-label="Format">CSV, JSON</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="data/forecasts.json">JSON</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/registry">CSV</a></td></tr>
-            <tr><td class="k">Methodology and prompts</td><td>The method, every stage instruction, the source map and harvester configuration</td><td class="mono" data-label="Format">Markdown, CSV</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/methodology/methodology_v2.0.md">method</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/prompts">prompts</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/world_model">world model</a></td></tr>
+            <tr><td class="k">Reports</td><td>Every edition: the board and its maps, the shifts with the moves behind them, the swing board, forecasts, quality control (editions 01–04: facts, analysis, scenarios)</td><td class="mono" data-label="Format">Markdown</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/editions/2026-12-03_edition-05/07_report.md">latest</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/editions">all</a></td></tr>
+            <tr><td class="k">World Board data</td><td>Board snapshots per edition, the latest board, maps, and the world graph: every tie and move with its dates and sources (append-only)</td><td class="mono" data-label="Format">CSV, JSON, JSONL, SVG</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/world_graph">world graph</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/board.csv">board.csv</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/board_latest.json">latest board</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/docs/board">maps</a></td></tr>
+            <tr><td class="k">Forecast registry</td><td>Questions with resolution criteria, every forecast (official, and by lens for editions 01–04), resolutions, edition versions</td><td class="mono" data-label="Format">CSV, JSON</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="data/forecasts.json">JSON</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/registry">CSV</a></td></tr>
+            <tr><td class="k">Methodology and prompts</td><td>The method, every stage instruction, the source map and harvester configuration</td><td class="mono" data-label="Format">Markdown, CSV</td><td data-label="Access"><span class="pill free">free · CC BY 4.0</span> <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/methodology/methodology_v2.0.md">method</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/tree/main/prompts">prompts</a> · <a href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/weights.csv">board weights</a></td></tr>
             <tr><td class="k">For AI assistants</td><td>A guide that lets any AI assistant read and query the forecasts and reports</td><td class="mono" data-label="Format">llms.txt, JSON</td><td data-label="Access"><span class="pill free">free</span> <a href="llms.txt">llms.txt</a></td></tr>
-            <tr><td class="k">Software</td><td>Harvester, scoring, pipeline: run your own independent forecast series</td><td class="mono" data-label="Format">Python</td><td data-label="Access"><span class="pill free">free · MIT</span> <a href="https://github.com/pstepien-labs/worldstate-forecast">repository</a></td></tr>
+            <tr><td class="k">Software</td><td>Harvester, world graph, board, scoring, pipeline: run your own independent series</td><td class="mono" data-label="Format">Python</td><td data-label="Access"><span class="pill free">free · MIT</span> <a href="https://github.com/pstepien-labs/worldstate-forecast">repository</a></td></tr>
             <tr><td class="k">Harvested news</td><td>Headlines and snippets collected from about 200 publishers</td><td class="mono" data-label="Format">—</td><td data-label="Access"><span class="pill">not redistributed</span> copyright stays with the publishers; coverage statistics are published in each edition</td></tr>
             <tr><td class="k">For organisations</td><td>Custom questions on your topic, a structured data feed, briefings</td><td class="mono" data-label="Format">on request</td><td data-label="Access"><span class="pill">planned</span> register interest via the contact below</td></tr>
           </tbody>
@@ -337,8 +338,9 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
           <ul>
             <li><b>Sources in your language.</b> Official, state, independent or exile outlets the harvester is missing, especially from the actors' own side.</li>
             <li><b>Challenge a forecast.</b> Open an issue with the evidence. It is weighed in the next edition; frozen forecasts are never changed.</li>
-            <li><b>Review the method.</b> Lenses, aggregation and scoring are open for the quarterly review.</li>
-            <li><b>Code.</b> The harvester and scoring tools are small, standard-library Python.</li>
+            <li><b>Correct the board.</b> A tie or move that is missing or wrong, with a source. Open an issue; fixes go into the graph, never into the computed camps.</li>
+            <li><b>Review the method.</b> The board rules, weights and scoring are open for the quarterly review.</li>
+            <li><b>Code.</b> The harvester, the world graph, the board and the scoring tools are small, standard-library Python.</li>
           </ul>
           <div class="support-links"><a class="btn primary" href="https://github.com/pstepien-labs/worldstate-forecast">Open the repository</a><a class="btn" href="https://github.com/pstepien-labs/worldstate-forecast/blob/main/CONTRIBUTING.md">Contribution guide</a></div>
         </div>
@@ -359,7 +361,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
   </main>
 
   <footer>
-    <span>Framework 3.0.1 · methodology v2.0 · latest edition 05 (state 03.12.2026) · page built 04.12.2026</span>
+    <span>Framework 3.2.1 · methodology v2.0 · latest edition 05 (state 03.12.2026) · page built 04.12.2026</span>
     <span><a href="legal.html">Legal notice</a> · Code MIT · content CC BY 4.0 · <a href="https://github.com/pstepien-labs/worldstate-forecast">source</a></span>
   </footer>
 </div>

@@ -261,6 +261,10 @@ tick() {
   esac
   status_json
   metrics
+  # 3.2.0: keep the public page current between editions (framework, method, board text); never an unpublished edition
+  if [ "$(python3 tools/site.py --refresh 2>>"$LOG" | tail -1)" = refreshed ]; then
+    git add docs && git commit -q -m "site refresh: page rebuilt from current inputs" -- docs >/dev/null 2>&1 && log "site refreshed"
+  fi
   if $AP heartbeat; then
     git add docs/data/autopilot.json && git commit -q -m "autopilot: heartbeat" -- docs/data/autopilot.json >/dev/null 2>&1 && log "heartbeat committed"
   fi

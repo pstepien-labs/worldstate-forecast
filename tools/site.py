@@ -2,10 +2,13 @@
 """Build the public landing page and the open data pack from the registry.
 
   python3 tools/site.py            writes docs/ (GitHub Pages) and site/preview.html
+  python3 tools/site.py --refresh  rebuild only if the page is older than its inputs (VERSION, site/, this file,
+                                   methodology/, the board) and the latest edition is already published; prints
+                                   "refreshed" or "fresh" (called by scripts/autopilot.sh every tick)
 
 Outputs
   docs/index.html          landing page (served by GitHub Pages from /docs on main)
-  docs/llms.txt            guide for AI assistants: what the project is, where the data is
+  docs/llms.txt            guide for AI assistants: what the project is, where the data is (incl. the World Board and world graph)
   docs/data/forecasts.json latest official forecasts with question metadata
   docs/data/*.csv          copies of the public registry files
   site/preview.html        the same page as a fragment (for previews)
@@ -260,6 +263,10 @@ def build():
     report_dir = ed_row.get('directory') or cur.get('DIRECTORY', '')
     latest_report_url = f'{repo}/blob/main/{report_dir}/07_report.md'
     sc = scores(forecasts, questions, outcomes)
+    v2 = ed_row.get('methodology_version') or cur.get('METHODOLOGY', 'v1.0')
+    board_era = v2 >= 'v2'  # methodology v2.0 (the World Board): one forecasting session, no lenses, no red team
+    official_how = ('one forecasting session on changes to the World Board (methodology v2.0; recorded as run AGG_RT)' if board_era
+                    else 'aggregate of three blind lenses after red team')
     # executive brief of the latest edition (stage E, tools/brief.py), linked when published
     brief_rel = f'briefs/edition-{latest_ed}.pdf'
     has_brief = os.path.exists(os.path.join(ROOT, 'docs', brief_rel))
@@ -281,6 +288,8 @@ def build():
         q, f = questions[fq], official[fq]
         p = float(f['p'])
         lo, hi = (min(spread[fq]), max(spread[fq])) if spread.get(fq) else (p, p)
+        how = (f'<dt>lens spread</dt><dd>{pct(lo)}–{pct(hi)} (three blind lenses)</dd>' if spread.get(fq) else
+               f'<dt>made by</dt><dd>one forecasting session on the World Board (methodology {e(v2)})</dd>')
         freeze = ed_row.get('freeze_commit', '')
         featured = f'''<aside class="ticket" aria-label="Example of a frozen forecast">
         <span class="stamp">FROZEN</span>
@@ -294,7 +303,7 @@ def build():
         <dl>
           <dt>edition</dt><dd>{e(latest_ed)} · state {e(ddmmyyyy(ed_row.get('state_date')))}</dd>
           <dt>frozen in</dt><dd><a href="{e(repo)}/commit/{e(freeze)}">commit {e(freeze)}</a></dd>
-          <dt>lens spread</dt><dd>{pct(lo)}–{pct(hi)} (three blind lenses)</dd>
+          {how}
           <dt>resolves</dt><dd>{e(ddmmyyyy(q['deadline']))} · source: {e(q.get('resolution_source', '')[:60])}</dd>
         </dl>
       </aside>'''
@@ -327,7 +336,7 @@ def build():
                     f'<span class="date" role="cell">{e(ddmmyyyy(q["deadline"]))}</span>'
                     f'<span class="prob" role="cell"><span class="bar"><i style="width:{p * 100:.1f}%"></i></span><b>{pct(p)}</b></span>'
                     f'<span class="vec" role="cell">{e(q["vector"])}</span></div>')
-    ledger_note = (f'Official forecasts (aggregate of three blind lenses after red team) from edition {e(latest_ed)}, '
+    ledger_note = (f'Official forecasts ({official_how}) from edition {e(latest_ed)}, '
                    f'frozen in commit {e(ed_row.get("freeze_commit", ""))}. All {len(official)} forecasts: '
                    f'<a href="{e(repo)}/blob/main/registry/forecasts.csv">registry/forecasts.csv</a> · '
                    f'<a href="data/forecasts.json">forecasts.json</a>.')
@@ -357,15 +366,17 @@ def build():
     data_rows = ([('Executive brief', f'Edition {latest_ed} in about 11 pages, by region: key facts, key forecasts, scenarios, dates to watch', 'PDF, HTML',
                    f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(brief_rel)}">PDF</a> · <a href="{e(brief_rel[:-4])}.html">web</a>')]
                  if has_brief else []) + [
-        ('Reports', 'Every edition: facts with sources, analysis, scenarios, forecasts, quality control', 'Markdown',
+        ('Reports', 'Every edition: the board and its maps, the shifts with the moves behind them, the swing board, forecasts, quality control (editions 01–04: facts, analysis, scenarios)', 'Markdown',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(latest_report_url)}">latest</a> · <a href="{e(repo)}/tree/main/editions">all</a>'),
-        ('Forecast registry', 'Questions with resolution criteria, every forecast by lens and official, resolutions, edition versions', 'CSV, JSON',
+        ('World Board data', 'Board snapshots per edition, the latest board, maps, and the world graph: every tie and move with its dates and sources (append-only)', 'CSV, JSON, JSONL, SVG',
+         f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(repo)}/tree/main/world_graph">world graph</a> · <a href="{e(repo)}/blob/main/world_board/board.csv">board.csv</a> · <a href="{e(repo)}/blob/main/world_board/board_latest.json">latest board</a> · <a href="{e(repo)}/tree/main/docs/board">maps</a>'),
+        ('Forecast registry', 'Questions with resolution criteria, every forecast (official, and by lens for editions 01–04), resolutions, edition versions', 'CSV, JSON',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="data/forecasts.json">JSON</a> · <a href="{e(repo)}/tree/main/registry">CSV</a>'),
         ('Methodology and prompts', 'The method, every stage instruction, the source map and harvester configuration', 'Markdown, CSV',
-         f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(repo)}/blob/main/{e(newest_methodology()[0])}">method</a> · <a href="{e(repo)}/tree/main/prompts">prompts</a> · <a href="{e(repo)}/tree/main/world_model">world model</a>'),
+         f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(repo)}/blob/main/{e(newest_methodology()[0])}">method</a> · <a href="{e(repo)}/tree/main/prompts">prompts</a> · <a href="{e(repo)}/blob/main/world_board/weights.csv">board weights</a>'),
         ('For AI assistants', 'A guide that lets any AI assistant read and query the forecasts and reports', 'llms.txt, JSON',
          '<span class="pill free">free</span> <a href="llms.txt">llms.txt</a>'),
-        ('Software', 'Harvester, scoring, pipeline: run your own independent forecast series', 'Python',
+        ('Software', 'Harvester, world graph, board, scoring, pipeline: run your own independent series', 'Python',
          f'<span class="pill free">free · MIT</span> <a href="{e(repo)}">repository</a>'),
         ('Harvested news', 'Headlines and snippets collected from about 200 publishers', '—',
          '<span class="pill">not redistributed</span> copyright stays with the publishers; coverage statistics are published in each edition'),
@@ -460,7 +471,7 @@ def build():
         'project': cfg['name'], 'generated': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'framework_version': framework, 'methodology_version': cur.get('METHODOLOGY', 'v1.0'),
         'edition': latest_ed, 'state_date': ed_row.get('state_date'), 'freeze_commit': ed_row.get('freeze_commit'),
-        'licence': 'CC BY 4.0', 'note': 'p = official forecast (AGG_RT): mean of three blind lenses after red-team adjustment. Probabilities 0.01-0.99.',
+        'licence': 'CC BY 4.0', 'note': f'p = official forecast (run AGG_RT): {official_how}. lens_min/lens_max only for editions 01-04. Probabilities 0.01-0.99.',
         'forecasts': [{'id': qid, 'question': questions[qid]['question'], 'resolution_criterion': questions[qid].get('resolution_criterion'),
                        'resolution_source': questions[qid].get('resolution_source'), 'deadline': questions[qid].get('deadline'),
                        'vector': questions[qid].get('vector'), 'region': questions[qid].get('region'), 'cluster': questions[qid].get('cluster'),
@@ -476,13 +487,15 @@ def build():
 
 > {cfg.get('tagline', '')}
 
-An open research experiment: an AI-assisted process forecasts great-power moves every two weeks, freezes every forecast in an append-only registry before the outcome, and scores itself with Brier scores against a status-quo baseline and forecasting crowds. Facts are sourced from three perspectives (Western, the actor's side, a third party). Not investment or political advice.
+An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and leverage (who could hurt a country most, one map per power). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every tie and move is a dated, sourced record in an open, append-only graph. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
 
 Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, latest edition {latest_ed} (state date {ed_row.get('state_date')}), {active} open questions, {len(outcomes)} resolved.
 
 ## Data (CC BY 4.0)
-- [Latest official forecasts, JSON]({site}/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range, outcome if resolved
-- [Questions CSV]({site}/data/questions.csv), [all forecasts by lens CSV]({site}/data/forecasts.csv), [resolutions CSV]({site}/data/resolutions.csv), [editions and versions CSV]({site}/data/editions.csv) — separator ';', UTF-8 with BOM
+- [Latest official forecasts, JSON]({site}/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range (editions 01-04 only), outcome if resolved
+- [Questions CSV]({site}/data/questions.csv), [all forecasts CSV]({site}/data/forecasts.csv), [resolutions CSV]({site}/data/resolutions.csv), [editions and versions CSV]({site}/data/editions.csv) — separator ';', UTF-8 with BOM
+- [World graph]({repo}/tree/main/world_graph): nodes, edges (ties: type, player, tile, valid_from/valid_to, recorded_at, sources) and events (moves), append-only JSONL; schema in methodology v2.0 section 15
+- [Board snapshots CSV]({repo}/blob/main/world_board/board.csv) and [latest board JSON]({repo}/blob/main/world_board/board_latest.json): per tile and dimension the direct patron, camp (bloc), firmness 0-3, margin and change; [maps SVG]({repo}/tree/main/docs/board)
 
 ## Reports
 - [Latest report]({latest_report_url})
@@ -490,7 +503,7 @@ Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, la
 
 ## Method
 - [Methodology {newest_methodology()[1]}]({repo}/blob/main/{newest_methodology()[0]}) (earlier versions stay in the same folder)
-- [World model: drivers, power ledger, chains]({repo}/tree/main/world_model)
+- [Board rules and weights]({repo}/blob/main/world_board/weights.csv)
 - [Stage prompts]({repo}/tree/main/prompts)
 - [Rules]({repo}/blob/main/CLAUDE.md)
 
@@ -498,6 +511,7 @@ Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, la
 - Quote forecasts with their question ID, edition and deadline; they are frozen and never edited.
 - A forecast is a probability, not a prediction that the event will or will not happen.
 - Say when a question has resolved and give the outcome from resolutions.csv.
+- Camps on the board are computed from sourced ties by published rules; quote a country's camp with its edition, dimension and firmness.
 """
     with open(os.path.join(docs, 'llms.txt'), 'w', encoding='utf-8') as f:
         f.write(llms)
@@ -505,5 +519,32 @@ Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, la
           f'{len(outcomes)} resolved, featured {fq}; preview: site/preview.html')
 
 
-if __name__ == '__main__':
+REFRESH_INPUTS = ['VERSION', 'site', 'tools/site.py', 'methodology', 'world_board/board_latest.json', 'docs/board', 'README.md']
+
+
+def _git(*args):
+    return subprocess.run(['git', *args], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+
+
+def refresh():
+    """Rebuild between editions when the page is stale. Never publishes an edition early: the latest edition with
+    official forecasts must already have its `edition-NN site` commit (CLAUDE.md rule 3.1)."""
+    latest = max((f['edition'] for f in read_csv('forecasts.csv') if f['run'] == 'AGG_RT'), default=None)
+    if latest and not _git('log', '-1', '--format=%H', '--extended-regexp', f'--grep=^edition-{latest} site'):
+        return 'fresh (edition not yet published)'
+    page = int(_git('log', '-1', '--format=%ct', '--', 'docs/index.html') or 0)
+    inputs = int(_git('log', '-1', '--format=%ct', '--', *REFRESH_INPUTS) or 0)
+    llms = os.path.join(ROOT, 'docs', 'llms.txt')
+    version_ok = os.path.exists(llms) and f"framework {read_text('VERSION').strip()}," in read_text('docs/llms.txt')
+    if inputs <= page and version_ok:
+        return 'fresh'
     build()
+    return 'refreshed'
+
+
+if __name__ == '__main__':
+    import sys
+    if '--refresh' in sys.argv[1:]:
+        print(refresh())
+    else:
+        build()

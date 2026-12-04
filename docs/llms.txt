@@ -2,13 +2,15 @@
 
 > Calibrated balance-of-power forecasts. Frozen before the outcome. Scored after.
 
-An open research experiment: an AI-assisted process forecasts great-power moves every two weeks, freezes every forecast in an append-only registry before the outcome, and scores itself with Brier scores against a status-quo baseline and forecasting crowds. Facts are sourced from three perspectives (Western, the actor's side, a third party). Not investment or political advice.
+An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and leverage (who could hurt a country most, one map per power). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every tie and move is a dated, sourced record in an open, append-only graph. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
 
-Current: framework 3.0.1, methodology v2.0, latest edition 05 (state date 2026-12-03), 106 open questions, 88 resolved.
+Current: framework 3.2.1, methodology v2.0, latest edition 05 (state date 2026-12-03), 106 open questions, 88 resolved.
 
 ## Data (CC BY 4.0)
-- [Latest official forecasts, JSON](https://pstepien-labs.github.io/worldstate-forecast/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range, outcome if resolved
-- [Questions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/questions.csv), [all forecasts by lens CSV](https://pstepien-labs.github.io/worldstate-forecast/data/forecasts.csv), [resolutions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/resolutions.csv), [editions and versions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/editions.csv) — separator ';', UTF-8 with BOM
+- [Latest official forecasts, JSON](https://pstepien-labs.github.io/worldstate-forecast/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range (editions 01-04 only), outcome if resolved
+- [Questions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/questions.csv), [all forecasts CSV](https://pstepien-labs.github.io/worldstate-forecast/data/forecasts.csv), [resolutions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/resolutions.csv), [editions and versions CSV](https://pstepien-labs.github.io/worldstate-forecast/data/editions.csv) — separator ';', UTF-8 with BOM
+- [World graph](https://github.com/pstepien-labs/worldstate-forecast/tree/main/world_graph): nodes, edges (ties: type, player, tile, valid_from/valid_to, recorded_at, sources) and events (moves), append-only JSONL; schema in methodology v2.0 section 15
+- [Board snapshots CSV](https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/board.csv) and [latest board JSON](https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/board_latest.json): per tile and dimension the direct patron, camp (bloc), firmness 0-3, margin and change; [maps SVG](https://github.com/pstepien-labs/worldstate-forecast/tree/main/docs/board)
 
 ## Reports
 - [Latest report](https://github.com/pstepien-labs/worldstate-forecast/blob/main/editions/2026-12-03_edition-05/07_report.md)
@@ -16,7 +18,7 @@ Current: framework 3.0.1, methodology v2.0, latest edition 05 (state date 2026-1
 
 ## Method
 - [Methodology v2.0](https://github.com/pstepien-labs/worldstate-forecast/blob/main/methodology/methodology_v2.0.md) (earlier versions stay in the same folder)
-- [World model: drivers, power ledger, chains](https://github.com/pstepien-labs/worldstate-forecast/tree/main/world_model)
+- [Board rules and weights](https://github.com/pstepien-labs/worldstate-forecast/blob/main/world_board/weights.csv)
 - [Stage prompts](https://github.com/pstepien-labs/worldstate-forecast/tree/main/prompts)
 - [Rules](https://github.com/pstepien-labs/worldstate-forecast/blob/main/CLAUDE.md)
 
@@ -24,3 +26,4 @@ Current: framework 3.0.1, methodology v2.0, latest edition 05 (state date 2026-1
 - Quote forecasts with their question ID, edition and deadline; they are frozen and never edited.
 - A forecast is a probability, not a prediction that the event will or will not happen.
 - Say when a question has resolved and give the outcome from resolutions.csv.
+- Camps on the board are computed from sourced ties by published rules; quote a country's camp with its edition, dimension and firmness.

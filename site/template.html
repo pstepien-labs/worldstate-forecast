@@ -203,17 +203,17 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
     <section id="method">
       <div class="sec-head">
         <h2>How an edition is made</h2>
-        <p>The same pipeline runs every two weeks. Each stage is written down as an instruction file in the repository, so anyone can rerun it, criticise it or improve it.</p>
+        <p>The same pipeline runs every two weeks (methodology v2.0, the World Board, from edition 05). Each stage is written down as an instruction file in the repository, so anyone can rerun it, criticise it or improve it.</p>
       </div>
       <ol class="steps">
-        <li><h3>Harvest</h3><p>About {{SOURCES}} sources in {{LANGUAGES}} languages are collected continuously: news agencies, ministries, state and exile media, GDELT and primary data such as IMF PortWatch transits.</p></li>
-        <li><h3>Facts from three sides</h3><p>Every key event is sourced from a Western outlet, the actor's own side and a third party. Missing perspectives are recorded as gaps, not filled in.</p></li>
-        <li><h3>World Board</h3><p>From edition 05: the moves of the fortnight update the board of camps; the report shows what shifted and why.</p></li>
-        <li><h3>Analysis</h3><p>Key assumptions, competing hypotheses and warning indicators. Facts, assessments and forecasts are kept apart.</p></li>
-        <li><h3>Three blind lenses</h3><p>Great-power strategy, base rates and domestic constraints each forecast every question in a separate session, without seeing each other.</p></li>
-        <li><h3>Red team</h3><p>A fourth session attacks the analysis and may adjust a forecast by at most 15 points, only with evidence.</p></li>
-        <li><h3>Freeze</h3><p>The official forecast is committed to an append-only registry. Git history is the proof that nothing was edited later. Only then are prediction markets consulted for comparison.</p></li>
-        <li><h3>Score</h3><p>When questions resolve, Brier scores are computed against a status-quo baseline and the crowd, including the misses.</p></li>
+        <li><h3>Harvest</h3><p>About {{SOURCES}} sources in {{LANGUAGES}} languages are collected continuously: news agencies, ministries, state and exile media, GDELT and primary data. A headline is only a lead, never evidence.</p></li>
+        <li><h3>The world graph</h3><p>Every tie between a power and a country &mdash; a treaty, bases, trainers, an arms share, a customs union, a currency peg, sanctions, a trade pact &mdash; is a dated, sourced record in an open, append-only graph. A tie that ends is closed, never erased.</p></li>
+        <li><h3>Moves sweep</h3><p>Five regional sweeps look for moves only: acts that are in force, executed, delivered or deployed. Each needs a primary source or two independent sources from different sides. Statements and threats are signals and count for nothing.</p></li>
+        <li><h3>Board build</h3><p>Camps are computed from the graph by fixed, public rules, never set by hand: security camps, economic camps and leverage, with firmness from contested to locked.</p></li>
+        <li><h3>Shifts and swing board</h3><p>What changed since the last edition and the move that caused it, and the countries most likely to move next.</p></li>
+        <li><h3>Forecasts</h3><p>A few calibrated forecasts per edition, only on changes to the board, written in one session and frozen in an append-only registry before the outcome. Git history is the proof that nothing was edited later.</p></li>
+        <li><h3>Report and quality control</h3><p>A one-page report with the maps, then an independent check of every source and number. A critical issue blocks publication.</p></li>
+        <li><h3>Score</h3><p>When questions resolve, Brier scores are computed against the board simply staying as it is, misses included.</p></li>
       </ol>
     </section>
 
@@ -225,7 +225,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
       <div class="principles">
         <div><h3>Three views</h3><p>Security camps: who protects or arms a country. Economic camps: who it acts with economically (single markets, currency, sanctions, trade pacts). Leverage: who could hurt it most &mdash; one map per power, because exposure is not alignment.</p></div>
         <div><h3>Camps and patrons</h3><p>Each country has a direct patron, which can be a regional power such as T&uuml;rkiye, Iran or India, inside a bigger camp. Firmness runs from contested to locked.</p></div>
-        <div><h3>Shifts, not news</h3><p>Every edition shows which countries moved, and the move that caused it, with sources. The swing board shows who is likely to move next.</p></div>
+        <div><h3>Shifts, not news</h3><p>Every edition shows which countries moved, and the move that caused it, with sources. The swing board shows who is likely to move next. Every tie and move behind the maps is open data.</p></div>
         <div><h3>Forecasts on the board</h3><p>A few calibrated forecasts per edition, only on board changes, scored against the board simply staying as it is.</p></div>
       </div>
       {{BOARD}}
@@ -239,7 +239,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
       <div class="principles">
         <div><h3>Pre-registered</h3><p>Probabilities from 1% to 99%, written to a registry that is never edited, with dated resolution criteria and sources fixed in advance.</p></div>
         <div><h3>Three perspectives per event</h3><p>A statement from Moscow, Washington, Beijing or Tehran is recorded as a fact about a statement, never as proof that the event happened.</p></div>
-        <div><h3>Measured against baselines</h3><p>Accuracy is compared with "nothing changes" and with forecasting crowds. No conclusions are drawn before 30 resolved questions.</p></div>
+        <div><h3>Measured against baselines</h3><p>Accuracy is compared with "nothing changes": the board staying as it is. Editions 01&ndash;04 were also compared with forecasting crowds. No conclusions are drawn before 30 resolved questions.</p></div>
         <div><h3>Open by default</h3><p>Methodology, prompts, code, forecasts and reports are public. Code under MIT, content under CC BY 4.0.</p></div>
         <div><h3>Versioned</h3><p>Every report states the framework version, methodology version and AI models that produced it, so improvements can be told apart from luck.</p></div>
         <div><h3>Honest about its limits</h3><p>This is an experiment run by one person with AI assistance. It is not a newsroom, a think tank or a trading signal.</p></div>
@@ -249,7 +249,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
     <section id="forecasts">
       <div class="sec-head">
         <h2>Open forecasts</h2>
-        <p>A selection from the latest edition, across all eight vectors. The full list with resolution criteria is in the registry.</p>
+        <p>The forecasts of the latest edition, all on changes to the board. Questions from earlier editions stay open in the registry until they resolve and are scored.</p>
       </div>
       <div class="ledger" role="table" aria-label="Open forecasts">
         <div class="row head" role="row"><span role="columnheader">ID</span><span role="columnheader">Question</span><span role="columnheader">Resolves</span><span role="columnheader">Official forecast</span><span role="columnheader">Vector</span></div>
@@ -289,8 +289,9 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
           <ul>
             <li><b>Sources in your language.</b> Official, state, independent or exile outlets the harvester is missing, especially from the actors' own side.</li>
             <li><b>Challenge a forecast.</b> Open an issue with the evidence. It is weighed in the next edition; frozen forecasts are never changed.</li>
-            <li><b>Review the method.</b> Lenses, aggregation and scoring are open for the quarterly review.</li>
-            <li><b>Code.</b> The harvester and scoring tools are small, standard-library Python.</li>
+            <li><b>Correct the board.</b> A tie or move that is missing or wrong, with a source. Open an issue; fixes go into the graph, never into the computed camps.</li>
+            <li><b>Review the method.</b> The board rules, weights and scoring are open for the quarterly review.</li>
+            <li><b>Code.</b> The harvester, the world graph, the board and the scoring tools are small, standard-library Python.</li>
           </ul>
           <div class="support-links"><a class="btn primary" href="{{REPO}}">Open the repository</a><a class="btn" href="{{REPO}}/blob/main/CONTRIBUTING.md">Contribution guide</a></div>
         </div>
