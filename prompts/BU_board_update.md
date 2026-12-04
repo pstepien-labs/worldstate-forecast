@@ -11,7 +11,7 @@ Computes this edition's board from the world graph (the facts) and the board's r
 5. **Scoreboard.** Three views, compared with the previous edition when there is one:
    - security camps: military weight and number of tiles;
    - economic camps (alignment): GDP reach and number of tiles;
-   - leverage: for each holder, the number of tiles where it holds the biggest leverage, and its GDP reach. One map per holder (CHN, USA, EU, RUS).
+   - leverage (goods trade only: finance, services and technology control are not measured yet): for each holder, the number of tiles where it holds the biggest leverage and where it is second or third, and its GDP reach. One map per holder (CHN, USA, EU, RUS), for the report, not the main page.
    
    Keep alignment and leverage apart in the text: a tile can be in one economic camp while another player could hurt it most (e.g. Australia).
 6. **Plausibility check.** List every tile whose computed camp looks wrong against well-established fact, with the reason (e.g. "a treaty membership missing from the graph", or "the lead rule of an instrument"; `python3 -m tools.graph tile <ISO3>` shows the facts). This is the input for the next stage BB or the quarterly review. **Never change the result by hand.**

@@ -13,7 +13,7 @@ Stage 07 of editions on methodology v2.0 follows this file. `prompts/07_report.m
 Under the title, the provenance line: `Framework <VERSION> · methodology v2.0 · commit <hash> · models: … · moves: <N> · tiles: <N>` (`python3 tools/pipeline.py provenance` first).
 
 1. **The board in one paragraph.** The single most important shift or pressure of the fortnight and what it changes in the balance between camps. One claim, marked ASSESSMENT, with the moves behind it.
-2. **Maps.** Embed the security and economic-camp SVGs and the four leverage maps (`leverage_<holder>_<NR>.svg`, relative links). Then the scoreboard table: per camp and dimension, share and tiles, and per holder the tiles where it holds the biggest leverage, with the change since the previous edition. Alignment (camps) and exposure (leverage) are reported separately.
+2. **Maps.** Embed the security and economic-camp SVGs and the four leverage maps (`leverage_<holder>_<NR>.svg`, relative links). The leverage maps are not on the public main page (owner decision 04.12.2026): in the report, title and caption them as **goods-trade leverage** and state in one line what they do not measure (finance and the dollar system, services, control over technology through export rules, security ties), so no reader takes them for overall leverage. Then the scoreboard table: per camp and dimension, share and tiles, and per holder the tiles where it holds the biggest leverage, with the change since the previous edition. Alignment (camps) and exposure (leverage) are reported separately.
 3. **Shifts.** One short block per tile that changed patron or firmness:
    - the move or moves, with date, actor and source links;
    - the old and new state;

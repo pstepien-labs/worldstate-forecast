@@ -154,44 +154,24 @@ def board_section():
     os.makedirs(out_dir, exist_ok=True)
     imgs = []
     provisional = 'leverage_view' in b  # edition 05: economic rows were leverage-based; alignment camps from edition 06
-    lev_rows = b.get('leverage_view') or [t for t in tiles if t['dimension'] == 'leverage']
     for dim, label in (('security', 'Security camps'), ('economic', 'Economic camps')):
         if dim == 'economic' and provisional:
-            imgs.append(f'<p class="ledger-note">{e(b.get("economic_note", ""))}</p>')
+            imgs.append('<p class="ledger-note">Economic camps: edition 05 computed them from trade leverage; from edition 06 '
+                        'they show economic alignment (customs unions, currency pegs, trade pacts, sanctions regimes joined).</p>')
             continue
         src = os.path.join(ROOT, 'world_board', 'maps', f'{dim}_{ed}.svg')
         if os.path.exists(src):
             shutil.copy(src, os.path.join(out_dir, f'{dim}.svg'))
             imgs.append(f'<figure style="margin:18px 0"><img src="board/{dim}.svg" alt="{label}, edition {e(ed)}" style="width:100%;height:auto"></figure>')
-    small = []
-    for holder, label in (('CHN', 'China'), ('USA', 'the US'), ('EU', 'the EU'), ('RUS', 'Russia')):
-        src = os.path.join(ROOT, 'world_board', 'maps', f'leverage_{holder}_{ed}.svg')
-        if os.path.exists(src):
-            shutil.copy(src, os.path.join(out_dir, f'leverage_{holder}.svg'))
-            n = sum(1 for t in lev_rows if t.get('patron') == holder)
-            small.append(f'<figure style="margin:0"><img src="board/leverage_{holder}.svg" alt="Countries where {label} holds the biggest economic leverage" style="width:100%;height:auto">'
-                         f'<figcaption style="font-size:0.9rem;margin-top:4px"><b>{e(label[0].upper() + label[1:])}</b> could hurt {n} countries most</figcaption></figure>')
-    if small:
-        imgs.append('<h3 style="margin-top:24px">Who could hurt whom: biggest economic leverage, by holder</h3>'
-                    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">' + ''.join(small) + '</div>')
+    # Leverage maps are not shown on the main page (owner decision 04.12.2026): they measure goods trade only and
+    # are used in the edition reports and other insights, with that caveat (prompts/07_report_v2.md).
     camp = lambda c: {'USA': 'US camp', 'CHN': 'China camp', 'RUS': 'Russia camp', 'EU': 'EU camp', 'NONE': 'non-aligned'}.get(c, names.get(c, c) + ' bloc')
     sb = b.get('scoreboard', {})
     rows = []
-    if provisional:  # leverage counts from the derived view; economic alignment camps from edition 06
-        lev_sb = {}
-        st_gdp = {}
-        for t in lev_rows:
-            lev_sb.setdefault(t['patron'], {'tiles': 0})['tiles'] += 1
-        sb = dict(sb, economic={}, leverage={k: {'tiles': v['tiles'], 'gdp_reach': 0.0} for k, v in lev_sb.items() if k != 'NONE'})
-    for dim, key, lab in (('security', 'military_weight', 'military weight'), ('economic', 'gdp_reach', 'GDP reach'),
-                          ('leverage', 'tiles', 'countries')):
+    if provisional:  # edition 05: its economic rows were leverage-based, so they are not shown as camps
+        sb = dict(sb, economic={})
+    for dim, key, lab in (('security', 'military_weight', 'military weight'), ('economic', 'gdp_reach', 'GDP reach')):
         for c, v in sorted(sb.get(dim, {}).items(), key=lambda kv: -kv[1].get(key, 0)):
-            if dim == 'leverage':
-                if c in ('NONE',) or v.get('tiles', 0) < 5:
-                    continue
-                rows.append(f'<tr><td class="k">leverage</td><td>{e(names.get(c, c) if c not in ("USA", "CHN", "RUS", "EU") else {"USA": "US", "CHN": "China", "RUS": "Russia", "EU": "EU"}[c])}</td>'
-                            f'<td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">{v.get("tiles", 0)}</td></tr>')
-                continue
             if v.get(key, 0) < 0.005 and c != 'NONE':
                 continue
             rows.append(f'<tr><td class="k">{e(dim)}</td><td>{e(camp(c))}</td><td class="mono" data-label="Share">{v.get(key, 0) * 100:.1f}% {lab}</td>'
@@ -487,7 +467,7 @@ def build():
 
 > {cfg.get('tagline', '')}
 
-An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and leverage (who could hurt a country most, one map per power). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every relation (memberships of alliances, unions and sanctions regimes; forces and bases; who governs and who controls territory; armed conflict, occupation, sanctions), move (each linked to the move it answers) and measure (each player's strength and each pair's trade, year by year) is a dated, sourced fact in an open, append-only graph, refreshed daily; the board's rules read it and are kept apart from it. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
+An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and goods-trade leverage (who could hurt a country most through trade in goods, one map per power, shown in the edition reports; finance, services and technology control are not yet measured). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every relation (memberships of alliances, unions and sanctions regimes; forces and bases; who governs and who controls territory; armed conflict, occupation, sanctions), move (each linked to the move it answers) and measure (each player's strength and each pair's trade, year by year) is a dated, sourced fact in an open, append-only graph, refreshed daily; the board's rules read it and are kept apart from it. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
 
 Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, latest edition {latest_ed} (state date {ed_row.get('state_date')}), {active} open questions, {len(outcomes)} resolved.
 

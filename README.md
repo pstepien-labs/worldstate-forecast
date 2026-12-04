@@ -22,7 +22,7 @@ Nothing is written over: a relation that ends is closed, a wrong record is retra
 2. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`, `world_board/instrument_leads.csv`). There are three views:
    - **security camps**: who protects or arms a country;
    - **economic camps**: who it acts with economically; the EU is one camp;
-   - **leverage**: who could hurt it most, with one map per power, because exposure is not alignment.
+   - **leverage**: who could hurt it most through trade in goods, with one map per power in the edition reports (not on the main page: finance, services and technology control are not measured yet), because exposure is not alignment.
 
    Each country gets a direct patron, a camp and a firmness from 0 (contested) to 3 (locked). Camps are never set by hand.
 3. **Reports the shifts** with the moves that caused them, and the swing board: the countries most likely to move next.

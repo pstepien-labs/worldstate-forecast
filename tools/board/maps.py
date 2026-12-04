@@ -156,6 +156,6 @@ def write_maps(edition, out_dir=None):
             continue
         p = os.path.join(out_dir, f'leverage_{holder}_{edition}.svg')
         with open(p, 'w', encoding='utf-8') as fh:
-            fh.write(render_leverage(holder, lev_rows, names, f'Biggest economic leverage held by {HOLDER_LABEL[holder]} · edition {edition}'))
+            fh.write(render_leverage(holder, lev_rows, names, f'Biggest goods-trade leverage held by {HOLDER_LABEL[holder]} · edition {edition} (finance, services, technology control not measured)'))
         paths.append(p)
     return paths
