@@ -77,6 +77,24 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(s['RUS']['bloc'], 'RUS')
         self.assertEqual(s['PAK']['patron'], 'RUS')            # treaty 40 beats China's arms 20
 
+    def test_split_tile_is_contested_and_equal_ties_go_to_the_stronger(self):
+        rows = [dict(r) for r in common.read_csv(os.path.join(self.d, 'countries.csv'))]
+        for r in rows:
+            r['split'] = 'Y' if r['iso3'] == 'POL' else ''
+        write_csv(os.path.join(self.d, 'countries.csv'), ['iso3', 'name', 'tile', 'split'], rows)
+        self.ties += [{'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1},
+                      {'tile': 'KEN', 'player': 'CHN', 'indicator': 'bases', 'value': 1}]
+        self._write_ties()
+        s = self.sec(build.compute('05'))
+        self.assertEqual(s['POL']['firmness'], 0)
+        self.assertEqual(s['KEN']['patron'], 'CHN')            # 25 = 25: China has more military weight than France
+
+    def test_projection_table_needs_enough_rows(self):
+        ids = {'USA', 'CHN', 'RUS', 'PAK', 'DEU', 'ISR', 'MLI', 'FRA', 'POL', 'KEN'}
+        without = build.military_weight(ids)
+        write_csv(os.path.join(self.d, 'curated', 'power_projection.csv'), ['iso3', 'score'], [{'iso3': 'USA', 'score': 1}])
+        self.assertAlmostEqual(build.military_weight(ids)['USA'], without['USA'])  # one row is ignored
+
     def test_nested_bloc_follows_the_patron_chain(self):
         self.ties.append({'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1})
         self._write_ties()

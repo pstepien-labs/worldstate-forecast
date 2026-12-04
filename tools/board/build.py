@@ -48,6 +48,10 @@ def military_weight(tile_ids, p=None):
     nuc = {r['iso3'] for r in read_csv(wb_path('curated', 'nuclear.csv'))}
     spend = {t: fnum(st.get(t, {}).get('milex_usd')) for t in tile_ids}
     forces = {t: fnum(st.get(t, {}).get('forces')) for t in tile_ids}
+    # the projection table counts only once it covers the expeditionary powers (weights.csv min_projection_rows):
+    # with one row (USA, edition 05) the whole 0.3 weight went to the US and gave it 74% of world military weight
+    if len([v for v in proj.values() if v > 0]) < p.get('min_projection_rows', 5):
+        proj = {}
     ts, tf, tp = sum(spend.values()) or 1, sum(forces.values()) or 1, sum(proj.values())
     w_s, w_f, w_p = p.get('mw_spending', .5), p.get('mw_forces', .2), p.get('mw_projection', .3)
     if not tp:  # no projection table yet: its weight goes to spending and forces in proportion
@@ -99,8 +103,10 @@ def leverage(tile_ids, p=None):
     return lev
 
 
-def _rank(d):
-    items = sorted(d.items(), key=lambda kv: -kv[1])
+def _rank(d, strength=None):
+    # equal ties are broken by the stronger player, never by input order (edition 05: PRK, DJI)
+    strength = strength or {}
+    items = sorted(d.items(), key=lambda kv: (-round(kv[1], 9), -strength.get(kv[0], 0), kv[0]))
     top = items[0] if items else ('NONE', 0.0)
     second = items[1] if len(items) > 1 else ('', 0.0)
     return top, second
@@ -155,6 +161,7 @@ def compute(edition, prev=None, decisive=None, p=None):
             return mw.get(player, 0) >= ratio * mw.get(tile, 0)
         return gdp.get(player, 0) >= ratio * gdp.get(tile, 0)
     prev, decisive = prev or {}, decisive or {}
+    split = {r['iso3'] for r in tl if (r.get('split') or '').upper() == 'Y'}
     rows = []
     for dim, ties in (('security', sec), ('economic', lev)):
         minimum = p.get('min_tie_security', 10) if dim == 'security' else p.get('min_leverage', 0.002)
@@ -164,7 +171,7 @@ def compute(edition, prev=None, decisive=None, p=None):
             if dim == 'economic' and t in eu:
                 top, second, locked = (EU, 1.0), ('', 0.0), True  # owner rule: EU members are the EU camp
             else:
-                top, second = _rank(d)
+                top, second = _rank(d, mw if dim == 'security' else gdp)
                 if top[1] < minimum:
                     top = ('NONE', top[1])
                 locked = dim == 'security' and {'treaty', 'bases'} <= flags.get((t, top[0]), set())
@@ -189,6 +196,8 @@ def compute(edition, prev=None, decisive=None, p=None):
         for t, x in tmp.items():
             top, second = x['top'], x['second']
             firm = _firmness(top, second, p, x['locked'], econ=dim == 'economic')
+            if t in split:  # spec §2/§3.4: a split tile is contested (edition 05: MMR, SOM, YEM showed 1-2)
+                firm = 0
             if patrons[t] == 'NONE' and t in leaders:  # a camp leader with no patron of its own: its own camp
                 patrons[t], top, firm = t, (t, 0.0), 3
             pr = prev.get((t, dim))

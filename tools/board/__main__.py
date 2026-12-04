@@ -37,7 +37,7 @@ def cmd_status(_):
 
 def cmd_check(_):
     ids = {r['iso3'] for r in read_csv(wb_path('countries.csv'))} | {'EU'}
-    bad = []
+    bad, warn = [], []
     for name in ('security_ties.csv', 'eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
         for i, r in enumerate(read_csv(wb_path('curated', name)), 2):
             if not (r.get('source_url') or '').startswith('http'):
@@ -48,6 +48,14 @@ def cmd_check(_):
     for i, m in enumerate(read_csv(wb_path('moves.csv')), 2):
         if not (m.get('sources') or '').startswith('http'):
             bad.append(f'moves.csv:{i} no source')
+        # tile rules enforced from edition 06 (04.12.2026); earlier rows stay as written (append-only) and only warn
+        target = bad if (m.get('edition') or '') >= '06' else warn
+        if m.get('tile') not in ids:
+            target.append(f"moves.csv:{i} tile must be one ISO3 code of world_board/countries.csv, got {m.get('tile')!r} (one row per tile)")
+        elif m.get('actor') == m.get('tile'):
+            target.append(f'moves.csv:{i} actor equals tile: a move is one actor acting towards another tile')
+    for w in warn:
+        print('warning (before edition 06, kept as written): ' + w)
     print('\n'.join(bad) or 'curated tables OK')
     return 1 if bad else 0
 

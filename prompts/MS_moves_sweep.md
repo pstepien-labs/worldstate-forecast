@@ -23,6 +23,7 @@ Collects the **moves** of the window `PERIOD_FROM`–`STATE_DATE` (`editions/CUR
 3. **For every move found, append a row to `world_board/moves.csv`** (append-only), with this header:
    `id;edition;date;actor;tile;type;dimension;channel;size;status;decisive;effect;sources;notes`
    - `id`: `MV-<edition>-<group>-NN`;
+   - `tile`: exactly one ISO3 code from `world_board/countries.csv`. A move covering several tiles (e.g. a bloc agreement) gets one row per tile; a move of an actor towards itself is not a move. `python3 -m tools.board check` enforces this;
    - `type`: one of the §5.1 types;
    - `dimension`: security, economic or both;
    - `channel`: for economic moves, energy, materials, technology, food, market or finance;
