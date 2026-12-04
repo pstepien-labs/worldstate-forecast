@@ -222,17 +222,18 @@ The autopilot and its stages are restated for this cadence as the last step of t
 - **Dropped:** about 100 questions per edition; three blind lenses plus a shadow run plus a red team; 186 sourced fact records; the long regional report; question selection by news gate.
 - **Existing v1.x questions** run to their deadlines and are resolved and scored as before.
 
-## 11. Data files (draft)
+## 11. Data files
 
 | File | Content |
 |---|---|
-| `world_board/countries.csv` | iso3, name, region, split flag, religion/civilisation attribute, tier (swing / locked), GDP (market), military-weight inputs |
-| `world_board/security_ties.csv` | tile, player, indicator, value, source, date — replaced by the world graph on 04.12.2026 (§15), frozen |
-| `world_board/leverage_inputs/` | channel tables from the yearly rebuild (pair, channel, s, d, k, r, source) |
-| `world_board/board.csv` | append-only snapshot per edition: edition, tile, dimension, direct patron, bloc, firmness, top tie, second tie, margin, change flag, causing move IDs |
-| `world_board/moves.csv` | append-only moves register (section 5.3) — replaced by `world_graph/events.jsonl` on 04.12.2026 (§15), frozen |
+| `world_graph/` | the world graph (§15): nodes, edges (relations), events (moves), measures; append-only JSONL, schema 4; the schema-3 files frozen in `legacy/v3/` |
+| `staging/claims.jsonl` | claims filed by refinement and their decisions (promoted or rejected, with the reason); append-only |
+| `world_board/countries.csv` | tiles: iso3, name, region, split flag, religion/civilisation attribute, sweep group, tier |
 | `world_board/weights.csv` | the parameters of this specification (points, k_c, thresholds, margin), so every change is versioned |
-| `world_board/country_sources.csv` | sources per tile and side |
+| `world_board/instrument_leads.csv` | board rule: the member a membership of an instrument ties the others to (NATO → USA) |
+| `world_board/board.csv` | append-only snapshot per edition: edition, tile, dimension, direct patron, bloc, firmness, top tie, second tie, margin, change flag, causing move IDs |
+| `world_board/legacy/` | the tables the graph replaced (ties, moves, structural data, leverage, EU members), frozen |
+| `registry/question_subjects.csv` | the graph nodes and relation each question turns on (append-only) |
 
 ## 12. Build plan
 
@@ -263,7 +264,7 @@ The autopilot and its stages are restated for this cadence as the last step of t
   - Finance channel: no source yet. The World Bank debt-by-creditor API refused scripted access on 03.12.2026.
   - Trade channels: the UN Comtrade data API with the owner's free key. The keyless preview is rate-limited to a few calls.
 - **Forecasts.** One forecasting session per edition gives the official forecast, recorded as run `AGG_RT` so that the scoring tools and the site need no change. The v1.x lenses (A, B, C, B2) and the red team are retired for v2.0 editions. Forecasts of v1.x questions are not renewed; they keep their last official forecast until resolved.
-- **Tools.** `python3 -m tools.board` (base, trade, leverage, build, maps, status, check); parameters in `world_board/weights.csv`; every sourced input in the world graph (§15) from 04.12.2026.
+- **Tools.** `python3 -m tools.board` (build, maps, status, check; reads the graph only); parameters in `world_board/weights.csv` and `world_board/instrument_leads.csv`; every sourced input in the world graph (§15), written through claims (`python3 -m tools.graph claim / promote`) and dataset ingest (`python3 -m tools.ingest`).
 - **Substitutability (03.12.2026).** The world-supply concentration term (1 − r) is computed and stored, but it is not applied by default (`use_concentration = 0`). As one constant per channel, it worked as a hidden channel weight, about 3 times higher for technology and materials than for energy and markets. In the dry run that locked Japan, South Korea, Australia and the UK into the China camp and left Mexico with no camp. Channels are weighted only by k_c until a supplier-specific measure of how hard a supplier is to replace is built. Gap: India, Belarus and Cuba have no reported Comtrade data for 2023; filling from the exporters' side is planned.
 - **Economic camps and leverage are two views (owner decision 04.12.2026; from edition 06).**
   - **Economic camp = alignment:** countries that act together economically against the rest, as the EU does. Computed like the security camps, from sourced and binding ties (economic edges of the world graph, §15; until 04.12.2026 `world_board/curated/economic_ties.csv`):
@@ -278,46 +279,60 @@ The autopilot and its stages are restated for this cadence as the last step of t
   - **Leverage = exposure:** who could hurt a country most, from the pairwise leverage of §3.2. It is a third dimension (`leverage`) with no strength rule and no chaining, shown as one map per holder (China, the US, the EU, Russia) and counted per holder in the scoreboard.
   - **Edition 05** computed its economic map from leverage. Its snapshot is unchanged, and the site shows its leverage maps with a note.
 
-## 15. The world graph: one data model for ties and moves (owner decision 04.12.2026; framework 3.2.0; from edition 06)
+## 15. The world graph: the data model (schema 4; owner decisions 04.12.2026; framework 4.0.0)
 
-**Why.** Ties and moves were rows in separate tables, written by hand in each stage. The same fact could be written twice, a tie that ended could only be "overwritten" by a later row, and nothing checked a row when it was written. The board is a graph: players tied to tiles by typed, sourced, dated relations, changed by moves. The data now has that shape, and every later refinement of the harvest has one job: keep the graph current.
+**Why.** The graph is the foundation of the project and its product: a current, queryable record of who holds what over whom, built from binding acts. Everything else reads it: the World Board is one set of rules over it, and later views (trends, action–reaction patterns) are others. Refinement of the news has one job: keep the graph complete and current. The shape of the graph frames that job: for each node, what is known, what is missing, what changed.
 
-**Model** (a time-aware property graph; `tools/graph/schema.py` is the authority):
+**Principles.**
+- **Facts, not interpretation.** The graph says that Poland is a member of NATO, not that Poland is in the US camp. A rule of a view ("a NATO member is in the US security camp", the patron-strength rule, the leverage formula) lives in the view (`tools/board/`, `world_board/weights.csv`, `world_board/instrument_leads.csv`). A view can change without touching a record.
+- **Raw figures.** Measures hold figures as published (GDP, trade flows by partner and channel, arms-import shares). Shares of totals, dependence and exposure are computed by the views.
+- **Only acts.** A move is a binding or physical act (§5). Words — statements, threats, plans, MoUs — are not stored (owner decision 04.12.2026: no capacity is spent on them).
+- **Present forward.** The graph records what holds now and builds its history from now on. A start date (`valid_from`) is written only when a source gives it; otherwise a relation counts from the date it was first attested (`observed`). The past is not reconstructed.
+- **Every tile equal.** Coverage is measured per tile, with no weight for size or for the owner's location.
+- **Append-only, bitemporal.** Nothing is rewritten: a relation that ended gets an `end` record, a wrong record a `retract` record. `recorded_at` says when the project learned it, so any earlier state can be rebuilt as it was known.
 
-- **Nodes.** `actor` (state ACT:ISO3, the EU as ACT:EU, armed groups, companies), `instrument` (a treaty, partnership, customs union, FTA, currency union, bloc, sanctions regime or payment system, with its lead player) and `facility` (a base, with its host tile).
-- **Edges, player → tile.** Each edge type maps to one dimension and one tie indicator of §3:
+**Nodes** (`tools/graph/schema.py` is the authority):
 
-  | Edge type | Dimension | Indicator | Binding |
-  |---|---|---|---|
-  | DEFENCE_TREATY | security | treaty | yes |
-  | FORCES_PRESENCE | security | bases | yes |
-  | ARMS_SUPPLY (share 0–1) | security | arms | no |
-  | TRAINING_MISSION | security | trainers | no |
-  | JOINT_EXERCISE | security | exercises | no |
-  | DESIGNATED_PARTNER | security | mnna | no |
-  | CUSTOMS_UNION | economic | customs_union | yes |
-  | CURRENCY_ANCHOR | economic | currency | yes |
-  | SANCTIONS_ALIGNMENT | economic | sanctions | no |
-  | FREE_TRADE | economic | fta | no |
-  | PAYMENT_SYSTEM | economic | payments | no |
-  | BLOC_MEMBERSHIP | economic | bloc | no |
+| Type | Kinds | Id |
+|---|---|---|
+| actor | state, eu, organisation, government (who holds power in a state), armed_group, company, economy (a trade partner that is not a tile) | `ACT:` ISO3 or a code |
+| territory | region, occupied, contested, self_governing (inside or across states; `state` = de jure state) | `TER:` |
+| instrument | defence_treaty, partnership, customs_union, fta, sanctions_regime, currency_arrangement, bloc, payment_system, base_agreement, supply_contract, arms_contract, loan, concession, peace_agreement | `INS:` |
+| facility | base, port, pipeline, cable, mine, plant, chokepoint, other (`host` = where it is) | `FAC:` |
+| dataset | statistics, trade, reference (where measures come from) | `DS:` |
 
-  Every edge carries its sources (URL, publisher, perspective W/A/T, rating), the instrument it rests on when there is one, and the record that created it (`by`: a baseline group or a move ID).
-- **Two times.** `valid_from` / `valid_to` say when the relation held in the world; `recorded_at` says when the project learned it. The board of an edition is built from the relations valid at its state date, so a later edition can rebuild an earlier board exactly as the project knew it (`state_at(T, R)`).
-- **Events (moves).** A move (§5) is an event: actor, target tiles, type, dimension, channel, status, decisive flag, effect, sources. An edge written because of a move names that move in `by`; the tool refuses it if the move is not recorded first. A statement is never a move; a move with no target tile is recorded only as a `Signal`.
-- **No rewriting.** Records are append-only JSONL in `world_graph/` (nodes, edges, events), versioned in git and guarded by `tools/registry_guard.py`. A relation that ended gets an `end` record with its `valid_to`; a record that was wrong gets a `retract` record with the reason. Nothing is deleted.
+Governments, armed groups, companies, territories and facilities carry a source. Nodes may carry `aliases` (names in any language) for matching the harvest.
 
-**Writing.** Stages BB and MS write only through `python3 -m tools.graph` (add-node, assert-edge, end-edge, retract, record-move). The tool validates every record at write time: known nodes, allowed node types per edge, no tie of an actor to itself, dates in YYYY-MM-DD, arms share in (0, 1], at least one http source, unique move IDs, targets that are state tiles. `python3 -m tools.graph check` re-validates the whole graph and must print "graph OK" before the board is built.
+**Relations** (edges), in six families; direction follows the meaning:
 
-**Reading.** `tools/board/build.py` derives the ties of each dimension from the graph at the state date (`tools/graph/derive.py`); the rules of §3 and §14 are unchanged. A SQLite index (`data/graph/index.sqlite`, rebuilt by `python3 -m tools.graph index`, not committed) answers queries (`python3 -m tools.graph sql "SELECT …"`); it is a cache, never the source of truth.
+| Family | Types |
+|---|---|
+| membership | MEMBER_OF (actor → instrument or organisation; role member, aligned, designated, observer, suspended). A bilateral treaty is an instrument with two members. |
+| security | FORCES_PRESENCE (forces or bases of A in B; facility), TRAINING_MISSION, JOINT_EXERCISE (last 12 months), PROXY_SUPPORT (a state arms, funds or directs a non-state force) |
+| economic | CURRENCY_ANCHOR (B pegs to or uses A's currency) |
+| control | GOVERNS (government → state), CONTROLS (actor → territory or state; extent full or partial) |
+| ownership | OWNS (share), OPERATES |
+| hostile | ARMED_CONFLICT (intensity war, clashes, strikes), OCCUPIES, SANCTIONS (scope; the regime as instrument), DIPLOMATIC_BREAK |
 
-**Migration (04.12.2026).** The tables `curated/security_ties.csv`, `curated/economic_ties.csv` and `moves.csv` were migrated once (`python3 -m tools.graph migrate`): 228 nodes, 246 edge records, 14 moves. They stay in the repository, frozen. Two edition-05 move rows that broke the one-move-one-target rule were migrated faithfully: the ASEAN row as one move with ten targets, the Canadian self-move as a Signal. The migration used the tables' check dates as `valid_from` where no start date was recorded; the next baseline (edition 06) records real start dates. The edition-05 board rebuilt from the graph at 17.12.2026 is identical to the one built from the tables.
+Every relation carries its sources (URL; publisher and perspective W/A/T filled from the domain), `observed`, `valid_from` when known, the record that created it (`by`: a run or a move ID), and the harvest items it came from.
 
-**Measures (framework 3.3.0, 04.12.2026; owner decision).** The absolute strength of the players and their pairwise exposure are in the graph as well, so that one append-only, dated store holds every input of the board:
+**Moves** (events): actor, targets (states, territories or non-state actors), type (§5.1, plus Territory), dimension, channel, status (signed, in force, executed), decisive flag, the instruments and facilities involved, `responds_to` (the earlier moves it answers: action and reaction, often through another lever or in another place), effect, sources, harvest items. A relation written because of a move names it in `by`. Ids: `MV-<edition>-<group>-<nn>` (edition sweeps) or `MV-<yyyymmdd>-<nn>` (daily refresh).
 
-- A **measure** is a dated observation: metric, subject (and object and channel for pairs), period (a year for statistics, a date for checked facts), value, and its origin: a **dataset node** (the World Bank WDI, UN Comtrade) or sourced URLs.
-- Metrics: `gdp_usd`, `population`, `milex_usd`, `forces` (every year the World Bank returns), `nuclear_armed`, `power_projection` (with its components), and `trade_exposure` (supplier → tile per channel and year: the share of the tile's imports, or exports for the market channel, times the tile's dependence on the channel; share, dependence and world-supply concentration in props).
-- Measures hold facts and plain transformations of facts. The rule weights (criticality k_c, the concentration switch, tie points) stay in `weights.csv` and are applied by the build.
-- A refresh appends only figures that are new or changed; a revised figure is a new record and the earlier one stays readable as it was known (`measures_at(metric, T, R)`). A pair that drops out of a recomputed year is retracted with a reason. The build uses, per series, the latest period up to the state date; trade exposure always comes from one year, never mixed.
-- Migration: `structural.csv` (from the cached World Bank responses, so all six years rather than only the latest), `nuclear.csv`, `power_projection.csv` and `leverage.csv` became 38,887 measures; 21 trade partners that are not tiles (e.g. Anguilla, the Holy See) became actor nodes of kind `economy`. The frozen tables moved to `world_board/legacy/`. The board rebuilt from the measures at 03.12 and 17.12.2026 equals the one from the tables in all 588 rows.
-- Queries: `python3 -m tools.graph history --metric gdp_usd --subject CHN` (a series over time); the SQLite index has a `measures` table.
+**Measures:** `gdp_usd`, `population`, `milex_usd`, `forces` (World Bank, every year it returns), `nuclear_armed`, `power_projection` (with components), `arms_import_share` (supplier → recipient, period such as 2021-2025), `trade_value_usd` (partner → reporting tile, per channel and year; imports, or exports for the market channel), `debt_usd` (creditor → debtor). A refresh appends only new or changed figures.
+
+**The layers and their tools.**
+
+| Layer | What | Tool |
+|---|---|---|
+| Harvest | news items, continuously (local, never published) | `tools/harvester/` |
+| Ingest | datasets into measures, deterministic | `python3 -m tools.ingest worldbank / comtrade` |
+| Refinement | leads: harvested items matched to nodes by name and to act words (`sources/refine/`), tiles rotated by days since review | `python3 -m tools.refine plan / card` |
+| Claims | researched facts are filed as claims; `promote` applies the evidence standard (§5.2: a primary source, or two independent sources from different sides; `no_republish.txt` outlets refused) and writes what passes | `python3 -m tools.graph claim … / promote` |
+| Graph | the store, validated at every write | `world_graph/*.jsonl`, `tools/graph/store.py` |
+| Queries | the same question gives the same answer: a tile's card and gaps, the levers between two actors, the changes since a date, the response chain of a move, coverage | `python3 -m tools.graph tile / levers / changes / responses / coverage`; SQLite cache `python3 -m tools.graph index`, `sql` |
+| Views | the World Board's camps, firmness, leverage, scoreboard | `tools/board/` (reads only) |
+| Forecasts | registry questions, linked to graph nodes and relations in `registry/question_subjects.csv` | `registry/` |
+
+**Cadence.** A daily refresh (stage G, `prompts/G_graph_refresh.md`, on a lower-cost model) reviews about 8 tiles with fresh leads and about 4 tiles never or longest reviewed, files claims and promotes them. The edition's sweep (stage MS) closes the window; the baseline (stage BB) fills the structural facts once a year.
+
+**Migration (04.12.2026).** The schema-3 graph (ties as player → tile edges, arms shares as edges, trade exposure as a transformed figure, start and check dates mixed) was moved unchanged to `world_graph/legacy/v3/` and re-expressed in schema 4 (`tools/graph/migrate_v4.py`): treaty, union, FTA and MNNA ties became memberships of 19 instruments (11 bilateral treaties added as instruments), EU membership moved from a curated table into the graph, Iran's presence in Iraq, Yemen and Lebanon became three armed-group nodes with Iran's proxy support, 119 arms shares became measures, the trade exposure was replaced by 53,183 raw Comtrade flows, every old date became `observed`, every source got a publisher and a perspective, and the one recorded signal (MV-05-G5-01) was dropped. Rebuilt from the schema-4 graph at 03.12 and 17.12.2026, the board equals the one from schema 3 in all 588 rows (patrons, blocs, firmness, challengers, changes); leverage values differ by less than 0.01% (schema 3 stored exposure rounded).

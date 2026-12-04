@@ -22,13 +22,18 @@ APPEND_ONLY = ('forecasts.csv', 'benchmarks.csv', 'resolutions.csv', 'question_m
 MUTABLE_QUESTION_FIELDS = {'status', 'notes'}
 
 
+GRAPH_FILES = ('world_graph/nodes.jsonl', 'world_graph/edges.jsonl', 'world_graph/events.jsonl',
+               'world_graph/measures.jsonl')  # §15 graph
 BOARD_APPEND_ONLY = ('world_board/board.csv', 'world_board/moves.csv',  # methodology v2.0 (CLAUDE.md rule 3.19)
-                     'world_graph/nodes.jsonl', 'world_graph/edges.jsonl', 'world_graph/events.jsonl',
-                     'world_graph/measures.jsonl')  # §15 graph
+                     'staging/claims.jsonl', 'registry/question_subjects.csv') + GRAPH_FILES  # framework 4.0
+# Framework 4.0.0 (owner decision 04.12.2026): the graph moved to schema 4. The schema-3 files were moved, unchanged,
+# to world_graph/legacy/v3/ and are frozen; the new files started empty. A base on schema 3 is compared with the frozen
+# copies, never with the schema-4 files (world_graph/VERSION marks schema 4).
+LEGACY_V3 = {p: 'world_graph/legacy/v3/' + p.rsplit('/', 1)[1] for p in GRAPH_FILES}
 # Tables replaced by the world graph on 04.12.2026 (framework 3.2.0 and 3.3.0): kept as written, never changed again.
 FROZEN = ('world_board/curated/security_ties.csv', 'world_board/curated/economic_ties.csv', 'world_board/moves.csv',
           'world_board/structural.csv', 'world_board/leverage.csv', 'world_board/curated/nuclear.csv',
-          'world_board/curated/power_projection.csv')
+          'world_board/curated/power_projection.csv', 'world_board/curated/eu_members.csv')  # 4.0: EU members in the graph
 # Framework 3.3.0 moved the frozen tables to world_board/legacy/: a path is read at its new place when the old is gone.
 RENAMED = {p: 'world_board/legacy/' + p.rsplit('/', 1)[1] for p in FROZEN}
 
@@ -60,9 +65,15 @@ def lines(text):
 
 def check(base_ref, head_ref=None):
     problems = []
+    base_v3 = load(base_ref, 'world_graph/VERSION') is None and load(head_ref, 'world_graph/VERSION') is not None
     for name in APPEND_ONLY + BOARD_APPEND_ONLY:
         b, h = load(base_ref, name), load(head_ref, name)
         if b is None:
+            continue
+        if base_v3 and name in LEGACY_V3:  # schema-3 base: its lines must be in the frozen copy, unchanged
+            h = load(head_ref, LEGACY_V3[name])
+            if h is None or lines(h) != lines(b):
+                problems.append(f'{name}: schema-3 records must stay unchanged in {LEGACY_V3[name]}')
             continue
         if h is None:
             problems.append(f'{name}: file removed')
@@ -75,6 +86,10 @@ def check(base_ref, head_ref=None):
             if hl[i] != line:
                 problems.append(f'{name}: line {i + 1} changed\n    was: {line[:160]}\n    now: {hl[i][:160]}')
                 break
+    for name in LEGACY_V3.values():  # framework 4.0: the schema-3 graph is frozen once moved
+        b, h = load(base_ref, name), load(head_ref, name)
+        if b is not None and (h is None or lines(b) != lines(h)):
+            problems.append(f'{name}: frozen since 04.12.2026 (schema 3 of the world graph)')
     for name in FROZEN if load(base_ref, 'world_graph/edges.jsonl') is not None else ():  # only after the migration
         b, h = load(base_ref, name), load(head_ref, name)
         if b is not None and h is not None and lines(b) != lines(h):

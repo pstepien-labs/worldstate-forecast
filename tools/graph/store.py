@@ -1,30 +1,35 @@
-"""Append-only JSONL store of the world graph, with validation at write time and bitemporal reads.
+"""Append-only JSONL store of the world graph (schema version 4), with validation at write time and bitemporal reads.
 
-world_graph/nodes.jsonl   node records   {rid, op, id, type, kind, name, props, recorded_at, by}
-world_graph/edges.jsonl   edge records   {rid, op, key, type, from, to, props, valid_from, valid_to, recorded_at,
-                                           sources, confidence, by, notes}
-world_graph/events.jsonl  move records   {rid, id, edition, date, actor, targets, type, dimension, channel, status,
-                                           decisive, effect, sources, recorded_at, notes}
-world_graph/measures.jsonl measure records {rid, op, key, metric, subject, object, channel, period, value, props,
-                                           dataset, sources, recorded_at, by, notes}  (framework 3.3.0)
-Records are never changed. A relation that ended in reality gets an `end` record (valid_to); a record that was wrong
-gets a `retract` record. `state_at(T, R)` gives the relations valid at date T as known at recording time R;
-`measures_at(metric, T, R)` gives, per series, the latest observation for a period up to T as known at R.
-A refresh of a dataset writes only the observations that are new or changed.
+world_graph/nodes.jsonl    {rid, op, id, type, kind, name, props, recorded_at, by}
+world_graph/edges.jsonl    {rid, op, key, type, from, to, props, valid_from, observed, valid_to, recorded_at, sources,
+                            confidence, by, notes}
+world_graph/events.jsonl   {rid, op, id, edition, date, actor, targets, type, dimension, channel, status, decisive,
+                            responds_to, instruments, facilities, effect, sources, items, recorded_at, by, notes}
+world_graph/measures.jsonl {rid, op, key, metric, subject, object, channel, period, value, props, dataset, sources,
+                            recorded_at, by, notes}
+
+Two times. `valid_from` is the date a relation started in reality, when a source gives it (else empty); `observed`
+is the date the sources attest that it holds (always present). A relation counts from `valid_from`, or from
+`observed` when the start is unknown: history is built forward from what the project has seen, never guessed.
+`recorded_at` is when the project learned it, so `state_at(T, R)` rebuilds what was known at R about date T.
+Records are never changed: `end` closes a relation that ended in reality, `retract` withdraws a record that was wrong.
+Every source carries a URL and a publisher (filled from the domain when the writer leaves it out: tools/graph/sources.py).
 """
 import json
+import math
 import os
 import re
 from datetime import datetime, timezone
 
-import math
-
-from .schema import EDGE_TYPES, EVENT_TYPES, METRICS, NODE_TYPES, OPS, PERSPECTIVES, edge_key, measure_key, series_key
+from .schema import (CHANNELS, DIMENSIONS, EDGE_TYPES, EVENT_STATUS, EVENT_TYPES, ID_PREFIX, INTENSITIES, METRICS,
+                     NODE_TYPES, OPS, PERSPECTIVES, RATIO_METRICS, SCOPES, SOURCED_KINDS, edge_key, measure_key,
+                     series_key)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 GRAPH = os.path.join(ROOT, 'world_graph')
 DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-PERIOD = {'year': re.compile(r'^\d{4}$'), 'date': DATE}
+PERIOD = {'year': re.compile(r'^\d{4}$'), 'date': DATE, 'range': re.compile(r'^\d{4}-\d{4}$')}
+MOVE_ID = re.compile(r'^MV-(\d{2}-[A-Z0-9]+|\d{8})-\d{2,}$')
 
 
 class GraphError(ValueError):
@@ -77,6 +82,11 @@ def _next_rid(prefix, existing):
     return n
 
 
+def start(r):
+    """The date a relation counts from: its real start when known, else the date it was first attested."""
+    return r.get('valid_from') or r.get('observed') or ''
+
+
 class Graph:
     def __init__(self):
         self.nodes_log = load('nodes.jsonl')
@@ -90,6 +100,18 @@ class Graph:
             self._measures = load('measures.jsonl')
         return self._measures
 
+    # ---------- sources ----------
+    def _check_sources(self, srcs, what):
+        if not srcs:
+            raise GraphError(f'{what}: at least one source is required')
+        for s in srcs:
+            if not str(s.get('url', '')).startswith('http'):
+                raise GraphError(f"{what}: source url must start with http, got {s.get('url')!r}")
+            if not str(s.get('publisher', '')).strip():
+                raise GraphError(f"{what}: every source needs a publisher ({s.get('url')})")
+            if s.get('perspective', '') not in PERSPECTIVES:
+                raise GraphError(f'{what}: perspective must be W, A or T')
+
     # ---------- nodes ----------
     def nodes(self):
         out = {}
@@ -101,38 +123,55 @@ class Graph:
         return out
 
     def _check_node(self, r, nodes):
-        if r.get('type') not in NODE_TYPES:
-            raise GraphError(f"node {r.get('id')}: unknown type {r.get('type')!r}")
-        if r.get('kind') not in NODE_TYPES[r['type']]:
-            raise GraphError(f"node {r['id']}: kind {r.get('kind')!r} not allowed for {r['type']}")
-        if not re.match(r'^(ACT|INS|FAC|DS):[A-Za-z0-9_\-]+$', r.get('id', '')):
-            raise GraphError(f"node id {r.get('id')!r} must look like ACT:USA, INS:NATO or FAC:DJIBOUTI_CAMP_LEMONNIER")
+        what = f"node {r.get('id')}"
+        if r.get('op') == 'retract':
+            if r.get('id') not in nodes:
+                raise GraphError(f'{what}: nothing to retract')
+            if not r.get('notes'):
+                raise GraphError(f'{what}: retract needs a reason in notes')
+            return
+        if r.get('op') != 'assert':
+            raise GraphError(f'{what}: op must be assert or retract')
+        t = r.get('type')
+        if t not in NODE_TYPES:
+            raise GraphError(f'{what}: unknown type {t!r}')
+        if r.get('kind') not in NODE_TYPES[t]:
+            raise GraphError(f"{what}: kind {r.get('kind')!r} not allowed for {t}; allowed: {sorted(NODE_TYPES[t])}")
+        if not re.match(rf'^{ID_PREFIX[t]}:[A-Za-z0-9_\-]+$', r.get('id', '')):
+            raise GraphError(f"{what}: a {t} id looks like {ID_PREFIX[t]}:CODE (letters, digits, _ and -)")
+        if not str(r.get('name', '')).strip():
+            raise GraphError(f'{what}: name is required')
+        props = r.get('props') or {}
+        if (r['kind'] in SOURCED_KINDS or t == 'facility') and not str(props.get('source', '')).startswith('http'):
+            raise GraphError(f"{what}: a {r['kind']} node needs props.source (http URL)")
+        for k in ('state', 'host'):
+            v = props.get(k)
+            if v and (v not in nodes or nodes[v]['type'] not in ('actor', 'territory')):
+                raise GraphError(f'{what}: props.{k} {v!r} is not an actor or territory node')
+        if not isinstance(props.get('aliases', []), list):
+            raise GraphError(f'{what}: props.aliases must be a list of names')
 
     def add_nodes(self, recs, by):
         nodes = self.nodes()
         out = []
         n = _next_rid('N', self.nodes_log)
         for rec in recs:
-            r = {'op': 'assert', 'props': {}, **rec, 'recorded_at': now(), 'by': by}
+            r = {'op': 'assert', 'props': {}, **rec, 'recorded_at': now(), 'by': rec.get('by') or by}
+            if r['op'] == 'retract' and r.get('id') in nodes:
+                r = {**{k: nodes[r['id']][k] for k in ('type', 'kind', 'name')}, **r}
             self._check_node(r, nodes)
             n += 1
             r['rid'] = f'N-{n:06d}'
-            nodes[r['id']] = r
+            if r['op'] == 'retract':
+                nodes.pop(r['id'], None)
+            else:
+                nodes[r['id']] = r
             out.append(r)
         _append('nodes.jsonl', out)
         self.nodes_log += out
         return out
 
     # ---------- edges ----------
-    def _check_sources(self, srcs, what):
-        if not srcs:
-            raise GraphError(f'{what}: at least one source is required')
-        for s in srcs:
-            if not str(s.get('url', '')).startswith('http'):
-                raise GraphError(f"{what}: source url must start with http, got {s.get('url')!r}")
-            if s.get('perspective', '') not in PERSPECTIVES:
-                raise GraphError(f"{what}: perspective must be W, A or T")
-
     def current_records(self):
         """key -> last record of that key (any op)."""
         out = {}
@@ -140,7 +179,7 @@ class Graph:
             out[r['key']] = r
         return out
 
-    def _check_edge(self, r, nodes, events):
+    def _check_edge(self, r, nodes, moves, cur):
         what = f"edge {r.get('key')}"
         if r.get('op') not in OPS:
             raise GraphError(f'{what}: op must be one of {sorted(OPS)}')
@@ -148,97 +187,149 @@ class Graph:
             t = r.get('type')
             if t not in EDGE_TYPES:
                 raise GraphError(f'{what}: unknown edge type {t!r}; allowed: {sorted(EDGE_TYPES)}')
-            _dim, ind, _b, ftypes, ttypes = EDGE_TYPES[t]
+            _fam, ftypes, ttypes, _meaning = EDGE_TYPES[t]
             for end, allowed in (('from', ftypes), ('to', ttypes)):
                 nid = r.get(end)
                 if nid not in nodes:
                     raise GraphError(f'{what}: {end} node {nid!r} does not exist (add it first)')
                 if nodes[nid]['type'] not in allowed:
-                    raise GraphError(f'{what}: {end} must be a {sorted(allowed)} node')
+                    raise GraphError(f'{what}: {end} must be a {sorted(allowed)} node, not {nodes[nid]["type"]}')
             if r['from'] == r['to']:
-                raise GraphError(f'{what}: an actor has no tie to itself')
-            if not DATE.match(r.get('valid_from', '')):
-                raise GraphError(f'{what}: valid_from must be YYYY-MM-DD')
+                raise GraphError(f'{what}: a node has no relation to itself')
+            if not DATE.match(r.get('observed', '')):
+                raise GraphError(f'{what}: observed (the date the sources attest the relation) must be YYYY-MM-DD')
+            if r.get('valid_from') and not DATE.match(r['valid_from']):
+                raise GraphError(f'{what}: valid_from must be YYYY-MM-DD or empty (start unknown)')
+            if r.get('valid_from') and r['valid_from'] > r['observed']:
+                raise GraphError(f'{what}: valid_from is after observed (a relation is attested only once it holds)')
             props = r.get('props') or {}
-            if ind == 'arms':
+            for k, kind in (('instrument', 'instrument'), ('facility', 'facility')):
+                v = props.get(k)
+                if v and (v not in nodes or nodes[v]['type'] != kind):
+                    raise GraphError(f'{what}: props.{k} {v!r} is not a {kind} node')
+            if t == 'SANCTIONS' and props.get('scope') and props['scope'] not in SCOPES:
+                raise GraphError(f'{what}: scope must be one of {sorted(SCOPES)}')
+            if t == 'ARMED_CONFLICT' and props.get('intensity') not in INTENSITIES:
+                raise GraphError(f'{what}: ARMED_CONFLICT needs props.intensity, one of {sorted(INTENSITIES)}')
+            if t == 'OWNS':
                 try:
                     v = float(props.get('share'))
                 except (TypeError, ValueError):
-                    raise GraphError(f'{what}: ARMS_SUPPLY needs props.share (0-1)')
+                    raise GraphError(f'{what}: OWNS needs props.share (0-1)')
                 if not 0 < v <= 1:
                     raise GraphError(f'{what}: share must be in (0, 1]')
-            ins = props.get('instrument')
-            if ins and (ins not in nodes or nodes[ins]['type'] != 'instrument'):
-                raise GraphError(f'{what}: instrument {ins!r} is not an instrument node')
             self._check_sources(r.get('sources'), what)
         else:
-            cur = self.current_records().get(r['key'])
-            if not cur or cur['op'] == 'retract':
+            c = cur.get(r.get('key'))
+            if not c or c['op'] == 'retract':
                 raise GraphError(f"{what}: nothing to {r['op']} (no active record with this key)")
             if r['op'] == 'end':
                 if not DATE.match(r.get('valid_to', '')):
                     raise GraphError(f'{what}: end needs valid_to YYYY-MM-DD')
+                if r['valid_to'] < (c.get('valid_from') or ''):
+                    raise GraphError(f'{what}: valid_to is before the relation started')
                 self._check_sources(r.get('sources'), what)
             if r['op'] == 'retract' and not r.get('notes'):
                 raise GraphError(f'{what}: retract needs a reason in notes')
         by = r.get('by', '')
-        if by.startswith('MV-') and by not in events:
+        if by.startswith('MV-') and by not in moves:
             raise GraphError(f'{what}: by {by!r} names a move that is not recorded (record the move first)')
 
     def assert_edges(self, recs, by):
         nodes = self.nodes()
-        events = {e['id'] for e in self.events_log}
+        moves = set(self.moves())
+        cur = self.current_records()
         out = []
         n = _next_rid('A', self.edges_log)
         for rec in recs:
-            r = {'op': 'assert', 'props': {}, 'valid_to': '', 'confidence': '', 'notes': '', **rec,
+            r = {'op': 'assert', 'props': {}, 'valid_from': '', 'valid_to': '', 'confidence': '', 'notes': '', **rec,
                  'recorded_at': now(), 'by': rec.get('by') or by}
             if r['op'] == 'assert':
-                r['key'] = r.get('key') or edge_key(r['type'], r['from'], r['to'], (r.get('props') or {}).get('qualifier', ''))
+                r['key'] = r.get('key') or edge_key(r.get('type', ''), r.get('from', ''), r.get('to', ''),
+                                                    (r.get('props') or {}).get('qualifier', ''))
             else:
-                cur = self.current_records().get(r.get('key'))
-                if cur:
-                    r = {**{k: cur[k] for k in ('type', 'from', 'to')}, **r}
-            self._check_edge(r, nodes, events)
+                c = cur.get(r.get('key'))
+                if c:
+                    r = {**{k: c[k] for k in ('type', 'from', 'to')}, **r}
+            self._check_edge(r, nodes, moves, cur)
             n += 1
             r['rid'] = f'A-{n:06d}'
+            cur[r['key']] = r
             out.append(r)
-            self.edges_log.append(r)
         _append('edges.jsonl', out)
+        self.edges_log += out
         return out
 
     # ---------- events (moves) ----------
-    def record_moves(self, recs):
+    def moves(self, recorded_by=None):
+        """move id -> its record (retracted moves left out)."""
+        out = {}
+        for r in self.events_log:
+            if recorded_by and r['recorded_at'] > recorded_by:
+                continue
+            if r.get('op', 'assert') == 'retract':
+                out.pop(r['id'], None)
+            else:
+                out[r['id']] = r
+        return out
+
+    def _check_move(self, r, nodes, moves):
+        what = f"move {r.get('id')}"
+        if r.get('op') == 'retract':
+            if r.get('id') not in moves:
+                raise GraphError(f'{what}: nothing to retract')
+            if not r.get('notes'):
+                raise GraphError(f'{what}: retract needs a reason in notes')
+            return
+        if not MOVE_ID.match(r.get('id', '')):
+            raise GraphError(f'{what}: id must look like MV-06-G1-01 (edition sweep) or MV-20261210-01 (daily refresh)')
+        if r['id'] in moves:
+            raise GraphError(f'{what}: id already recorded')
+        if r.get('type') not in EVENT_TYPES:
+            raise GraphError(f'{what}: type must be one of {sorted(EVENT_TYPES)} (words are not moves)')
+        if r.get('status') not in EVENT_STATUS:
+            raise GraphError(f'{what}: status must be one of {sorted(EVENT_STATUS)}')
+        if r.get('dimension') not in DIMENSIONS:
+            raise GraphError(f'{what}: dimension must be one of {sorted(DIMENSIONS)}')
+        if r.get('channel') and r['channel'] not in CHANNELS:
+            raise GraphError(f'{what}: channel must be one of {sorted(CHANNELS)}')
+        if not DATE.match(r.get('date', '')):
+            raise GraphError(f'{what}: date must be YYYY-MM-DD')
+        if r.get('actor') not in nodes or nodes[r['actor']]['type'] != 'actor':
+            raise GraphError(f"{what}: actor {r.get('actor')!r} is not an actor node")
+        if not r.get('targets'):
+            raise GraphError(f'{what}: a move acts on at least one target (actor or territory); words with no target are not moves')
+        for t in r['targets']:
+            if t not in nodes or nodes[t]['type'] not in ('actor', 'territory'):
+                raise GraphError(f'{what}: target {t!r} must be an actor or territory node')
+            if t == r['actor']:
+                raise GraphError(f'{what}: an actor does not move towards itself')
+        for k, kind in (('instruments', 'instrument'), ('facilities', 'facility')):
+            for v in r.get(k) or []:
+                if v not in nodes or nodes[v]['type'] != kind:
+                    raise GraphError(f'{what}: {k}: {v!r} is not a {kind} node')
+        for v in r.get('responds_to') or []:
+            if v not in moves:
+                raise GraphError(f'{what}: responds_to {v!r} is not a recorded move')
+        self._check_sources(r.get('sources'), what)
+
+    def record_moves(self, recs, by=''):
         nodes = self.nodes()
-        ids = {e['id'] for e in self.events_log}
+        moves = self.moves()
         out = []
         n = _next_rid('V', self.events_log)
         for rec in recs:
-            r = {'targets': [], 'channel': '', 'decisive': False, 'effect': '', 'notes': '', **rec, 'recorded_at': now()}
-            what = f"move {r.get('id')}"
-            if not re.match(r'^MV-\d{2}-[A-Z0-9]+-\d{2,}$', r.get('id', '')):
-                raise GraphError(f'{what}: id must look like MV-06-G1-01')
-            if r['id'] in ids:
-                raise GraphError(f'{what}: id already recorded')
-            if r.get('type') not in EVENT_TYPES:
-                raise GraphError(f'{what}: type must be one of {sorted(EVENT_TYPES)}')
-            if not DATE.match(r.get('date', '')):
-                raise GraphError(f'{what}: date must be YYYY-MM-DD')
-            if r.get('actor') not in nodes:
-                raise GraphError(f"{what}: actor {r.get('actor')!r} is not a node")
-            if r['type'] != 'Signal':
-                if not r['targets']:
-                    raise GraphError(f'{what}: a move needs at least one target tile (one ACT:ISO3 each)')
-                for t in r['targets']:
-                    if t not in nodes or nodes[t]['kind'] != 'state':
-                        raise GraphError(f'{what}: target {t!r} must be a state node (ACT:ISO3)')
-                    if t == r['actor']:
-                        raise GraphError(f'{what}: an actor does not move towards itself')
-            self._check_sources(r.get('sources'), what)
+            r = {'op': 'assert', 'targets': [], 'channel': '', 'decisive': False, 'responds_to': [], 'instruments': [],
+                 'facilities': [], 'items': [], 'effect': '', 'notes': '', 'edition': '', **rec, 'recorded_at': now(),
+                 'by': rec.get('by') or by}
+            self._check_move(r, nodes, moves)
             n += 1
             r['rid'] = f'V-{n:06d}'
+            if r['op'] == 'retract':
+                moves.pop(r['id'], None)
+            else:
+                moves[r['id']] = r
             out.append(r)
-            ids.add(r['id'])
         _append('events.jsonl', out)
         self.events_log += out
         return out
@@ -266,7 +357,7 @@ class Graph:
         m = r.get('metric')
         if m not in METRICS:
             raise GraphError(f'{what}: unknown metric {m!r}; allowed: {sorted(METRICS)}')
-        _dim, needs_obj, _unit, pfmt = METRICS[m]
+        needs_obj, _unit, pfmt = METRICS[m]
         if r.get('subject') not in nodes or nodes[r['subject']]['type'] != 'actor':
             raise GraphError(f"{what}: subject {r.get('subject')!r} is not an actor node")
         if needs_obj:
@@ -277,19 +368,22 @@ class Graph:
         elif r.get('object'):
             raise GraphError(f'{what}: {m} takes no object')
         if not PERIOD[pfmt].match(str(r.get('period', ''))):
-            raise GraphError(f"{what}: period must be {'YYYY' if pfmt == 'year' else 'YYYY-MM-DD'}")
+            raise GraphError(f"{what}: period must be {dict(year='YYYY', date='YYYY-MM-DD', range='YYYY-YYYY')[pfmt]}")
         try:
             v = float(r.get('value'))
         except (TypeError, ValueError):
             raise GraphError(f'{what}: value must be a number')
         if math.isnan(v) or math.isinf(v) or v < 0:
             raise GraphError(f'{what}: value must be a finite number >= 0')
-        if m in ('trade_exposure', 'power_projection') and v > 1:
+        if m in RATIO_METRICS and v > 1:
             raise GraphError(f'{what}: {m} must be in [0, 1]')
         if m == 'nuclear_armed' and v not in (0, 1):
             raise GraphError(f'{what}: nuclear_armed is 0 or 1')
-        if m == 'trade_exposure' and not r.get('channel'):
-            raise GraphError(f'{what}: trade_exposure needs a channel')
+        if m == 'trade_value_usd':
+            if r.get('channel') not in CHANNELS:
+                raise GraphError(f'{what}: trade_value_usd needs a channel, one of {sorted(CHANNELS)}')
+            if (r.get('props') or {}).get('flow') not in ('M', 'X'):
+                raise GraphError(f'{what}: trade_value_usd needs props.flow M or X')
         ds = r.get('dataset')
         if ds:
             if ds not in nodes or nodes[ds]['type'] != 'dataset':
@@ -333,9 +427,9 @@ class Graph:
 
     def measures_at(self, metric, at, recorded_by=None):
         """series key -> the observation with the latest period not after `at` (YYYY-MM-DD), as known at
-        `recorded_by`. Year periods count from their year (a 2025 figure is usable in 2025 and later)."""
-        pfmt = METRICS[metric][3]
-        limit = at[:4] if pfmt == 'year' else at
+        `recorded_by`. A year counts from that year; a range (2021-2025) from its last year."""
+        pfmt = METRICS[metric][2]
+        limit = at[:4] if pfmt in ('year', 'range') else at
         cur = {}
         for r in self.measures_log:
             if r.get('metric') != metric or (recorded_by and r['recorded_at'] > recorded_by):
@@ -346,7 +440,8 @@ class Graph:
                 cur[r['key']] = r
         best = {}
         for r in cur.values():
-            if r['period'] > limit:
+            p = r['period'][-4:] if pfmt == 'range' else r['period']
+            if p > limit:
                 continue
             sk = series_key(r['metric'], r['subject'], r.get('object', ''), r.get('channel', ''))
             if sk not in best or r['period'] > best[sk]['period']:
@@ -355,7 +450,7 @@ class Graph:
 
     # ---------- reads ----------
     def state_at(self, valid_at, recorded_by=None):
-        """Active assert records at date `valid_at` (YYYY-MM-DD), as known at `recorded_by` (ISO time; default: all)."""
+        """Active relations at date `valid_at` (YYYY-MM-DD), as known at `recorded_by` (ISO time; default: all)."""
         last = {}
         for r in self.edges_log:
             if recorded_by and r['recorded_at'] > recorded_by:
@@ -368,7 +463,7 @@ class Graph:
             elif r['op'] == 'retract':
                 last.pop(k, None)
         return [r for r in last.values()
-                if r['valid_from'] <= valid_at and (not r.get('valid_to') or r['valid_to'] > valid_at)]
+                if start(r) <= valid_at and (not r.get('valid_to') or r['valid_to'] > valid_at)]
 
     def check(self):
         """Re-validate every record in order (as if written again). Returns a list of problems."""
@@ -381,16 +476,22 @@ class Graph:
             except GraphError as e:
                 problems.append(f"{r.get('rid')}: {e}")
             replay.nodes_log.append(r)
-        replay.events_log = list(self.events_log)
-        events = {e['id'] for e in self.events_log}
-        for r in self.edges_log:
+        nodes_now = replay.nodes()
+        for r in self.events_log:
             try:
-                replay._check_edge(r, replay.nodes(), events)
+                replay._check_move(r, nodes_now, replay.moves())
             except GraphError as e:
                 problems.append(f"{r.get('rid')}: {e}")
-            replay.edges_log.append(r)
+            replay.events_log.append(r)
+        moves = set(replay.moves())
+        cur = {}
+        for r in self.edges_log:
+            try:
+                replay._check_edge(r, nodes_now, moves, cur)
+            except GraphError as e:
+                problems.append(f"{r.get('rid')}: {e}")
+            cur[r['key']] = r
         mcur = {}
-        nodes_now = replay.nodes()
         for r in self.measures_log:
             try:
                 replay._check_measure(r, nodes_now, mcur)
@@ -400,9 +501,4 @@ class Graph:
                 mcur.pop(r.get('key'), None)
             else:
                 mcur[r.get('key')] = r
-        seen = set()
-        for r in self.events_log:
-            if r['id'] in seen:
-                problems.append(f"{r['rid']}: duplicate move id {r['id']}")
-            seen.add(r['id'])
         return problems

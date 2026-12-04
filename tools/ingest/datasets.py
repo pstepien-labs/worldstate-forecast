@@ -1,4 +1,4 @@
-"""Dataset nodes: where measures come from (methodology v2.0 §15, framework 3.3.0)."""
+"""Dataset nodes: where measures come from (methodology v2.0 §15)."""
 DATASETS = {
     'DS:WORLD_BANK_WDI': ('statistics', 'World Bank World Development Indicators',
                           {'url': 'https://api.worldbank.org/v2/', 'publisher': 'World Bank', 'licence': 'CC BY 4.0',
@@ -6,8 +6,9 @@ DATASETS = {
                                           'forces': 'MS.MIL.TOTL.P1', 'population': 'SP.POP.TOTL'}}),
     'DS:UN_COMTRADE': ('trade', 'UN Comtrade data API, HS (importer-reported; market channel exporter-reported)',
                        {'url': 'https://comtradeapi.un.org/data/v1/get/C/A/HS', 'publisher': 'United Nations Statistics Division',
-                        'method': 'trade_exposure = share of the tile\'s imports (market: exports) in the channel x the tile\'s '
-                                  'channel dependence (flow / GDP, divided by the 90th percentile across tiles, capped at 1)'}),
+                        'method': 'trade_value_usd: the reporting tile\'s imports from the partner in the channel\'s HS codes '
+                                  '(flow M), or for the market channel its total exports to the partner (flow X); '
+                                  'partner "areas not specified" left out'}),
 }
 
 

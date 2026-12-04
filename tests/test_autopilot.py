@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from tools import autopilot as ap
 
-CONF = dict(ap.DEFAULTS)
+CONF = dict(ap.DEFAULTS, AUTOPILOT_REFRESH='off')  # the daily refresh has its own tests below
 CLOSED = {'edition': '03', 'edition_closed': True, 'brief_done': True, 'site_done': True, 'state_date': '2026-11-16',
           'earliest_state_date': '2026-11-30', 'can_start_next_edition': False, 'next_edition': '04',
           'harvester': 'Harvester: RUNNING · failing 1 · items 1'}
@@ -20,6 +20,18 @@ def st(**kw):
 class DecideTest(unittest.TestCase):
     def d(self, status, now, state=None, root='/nonexistent'):
         return ap.decide(status, dict(DONE, **(state or {})), CONF, now, root=root)[0]
+
+    def test_daily_graph_refresh(self):  # framework 4.0
+        conf = dict(ap.DEFAULTS)
+        d = lambda status, now, state=None: ap.decide(status, dict(DONE, **(state or {})), conf, now, root='/nonexistent')[0]
+        self.assertEqual(d(st(), datetime(2026, 12, 5, 5, 0)), 'none')                       # before its hour
+        self.assertEqual(d(st(), datetime(2026, 12, 5, 6, 0)), 'refresh')
+        self.assertEqual(d(st(), datetime(2026, 12, 5, 9, 0), {'refresh_done_for': '2026-12-05'}), 'none')  # once a day
+        self.assertEqual(d(st(), datetime(2026, 12, 6, 9, 0), {'refresh_done_for': '2026-12-05'}), 'refresh')
+        self.assertEqual(d(st(can_start_next_edition=True), datetime(2026, 12, 5, 20, 0)), 'edition')  # edition first
+        self.assertEqual(d(st(edition_closed=False, next={'stage': 'MS'}), datetime(2026, 12, 5, 9, 0)), 'edition')
+        conf['AUTOPILOT_REFRESH'] = 'off'
+        self.assertEqual(d(st(), datetime(2026, 12, 5, 9, 0)), 'none')
 
     def test_start_on_due_date_from_start_hour(self):
         due = st(can_start_next_edition=True)

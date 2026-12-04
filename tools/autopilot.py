@@ -13,7 +13,7 @@
 
 Actions, in priority order:
   none (backing off / blocked / model mismatch), edition (resume, finish brief/site, or start when due),
-  learn (L1-L5 reports after an edition), interim (resolutions in the off-week), repair (weekly source repair),
+  refresh (daily world graph refresh, stage G, framework 4.0), learn (L1-L5 reports after an edition), interim (resolutions in the off-week), repair (weekly source repair),
   qprep (evidence file for the quarterly review), none.
 The logic is a pure function of (status, state, conf, now, provenance), so tests/test_autopilot.py can drive it.
 Python standard library only.
@@ -46,12 +46,19 @@ DEFAULTS = {
     # and the v1.x learning loop (L1-L5 reports and the gated improvement step) switched off
     'AUTOPILOT_NEXT_STATE_DATE': '',
     'AUTOPILOT_LEARN': 'on',
+    # framework 4.0 (owner decision 04.12.2026): a daily world graph refresh (stage G) between editions, on a
+    # lower-cost model, from this local hour
+    'AUTOPILOT_REFRESH': 'on',
+    'AUTOPILOT_REFRESH_HOUR': '6',
+    'AUTOPILOT_REFRESH_MODEL': 'sonnet',
 }
 
 # Files an automatic improvement may never change (framework 1.10, user decision 20.11.2026;
 # framework 2.0: every methodology version file and the driver list of methodology v1.1).
 PROTECTED = ('CLAUDE.md', 'methodology/methodology_v', 'registry/', 'world_model/drivers.csv', 'world_board/weights.csv',
-             'world_board/board.csv', 'world_board/moves.csv', 'world_graph/', 'tools/graph/', 'world_board/legacy/', 'tools/blindness_guard.py',
+             'world_board/board.csv', 'world_board/moves.csv', 'world_graph/', 'tools/graph/', 'world_board/legacy/',
+             'world_board/instrument_leads.csv', 'staging/', 'tools/ingest/', 'tools/refine/', 'sources/refine/',
+             'prompts/G_graph_refresh.md', 'tools/blindness_guard.py',
              'tools/registry_guard.py', 'tools/autopilot.py', 'scripts/autopilot.sh', '.claude/', '.github/',
              'editions/', 'docs/', 'autopilot.conf', 'AUTOPILOT_INBOX.md')
 # Changes to these need the replay gate (they change how forecasts are made and can be replayed).
@@ -167,6 +174,10 @@ def decide(st, state, conf, now, root=ROOT):
                 return 'edition', f"start edition {st.get('next_edition')} early, owner-approved --state-date {early}"
         except ValueError:
             pass
+    # 4c. the daily world graph refresh (framework 4.0): once a day between editions, from its hour
+    if (conf.get('AUTOPILOT_REFRESH') or 'on').lower() != 'off' and state.get('refresh_done_for') != now.date().isoformat() \
+            and now.hour >= int(conf.get('AUTOPILOT_REFRESH_HOUR') or 6):
+        return 'refresh', f'daily world graph refresh {now.date().isoformat()}'
     ed = st.get('edition')
     learn_on = (conf.get('AUTOPILOT_LEARN') or 'on').lower() != 'off'
     # 5. learning reports once per closed edition

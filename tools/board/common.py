@@ -5,17 +5,10 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 WB = os.path.join(ROOT, 'world_board')
-RAW = os.path.join(ROOT, 'data', 'board_raw')
 
 
 def wb_path(*p):
     return os.path.join(WB, *p)
-
-
-def raw_path(*p):
-    path = os.path.join(RAW, *p)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    return path
 
 
 def read_csv(path):
@@ -72,13 +65,3 @@ def params():
         except (KeyError, ValueError):
             pass
     return out
-
-
-# Economic channels (spec §3.2): HS codes of the dependence, and the default criticality.
-CHANNELS = {
-    'energy': {'hs': ['2709', '2710', '2711', '2716'], 'k': 1.0},
-    'materials': {'hs': ['2805', '2846', '2844', '8105', '282520', '283691', '2504', '8112'], 'k': 0.9},
-    'technology': {'hs': ['8541', '8542', '8517', '8486'], 'k': 0.9},
-    'food': {'hs': ['1001', '1005', '1006', '3102', '3103', '3104', '3105'], 'k': 0.8},
-    'market': {'hs': ['TOTAL'], 'k': 0.6},
-}

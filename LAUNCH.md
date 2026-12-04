@@ -8,7 +8,7 @@ It is niche on purpose. It is not a news site, a think tank or a trading signal.
 
 1. **Pre-registration.** Every forecast is a probability with a dated resolution criterion, in an append-only registry whose git history proves nothing was edited.
 2. **Measurement.** Brier scores against a "nothing changes" baseline (from edition 05: the board staying as it is; editions 01–04 also against forecasting crowds), with misses published as prominently as hits.
-3. **Moves, not words, from all sides.** From edition 05 (the World Board) only binding or physical acts change the board, each with a primary source or two independent sources from different sides; every tie and move is an open, dated, sourced record in the world graph. About 200 sources in 18 languages.
+3. **Moves, not words, from all sides.** From edition 05 (the World Board) only binding or physical acts change the board, each with a primary source or two independent sources from different sides; every relation and move is an open, dated, sourced record in the world graph, which holds facts only (memberships, forces, control, hostile acts), refreshed daily; the board's rules read it. About 200 sources in 18 languages.
 4. **Openness and versioning.** Method, prompts, code and data are public, and every report names the framework version and AI models behind it.
 
 Tone everywhere: calm, precise, non-partisan, honest about limits ("one person with AI assistance").

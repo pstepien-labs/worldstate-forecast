@@ -1,0 +1,61 @@
+node;aliases
+# Extra names for matching harvested items to graph nodes (refinement only; not facts). Latin names match as whole
+# words, with common English endings (Mali -> Malian); names in other scripts match at the start of a word, so a stem
+# covers its inflections (Росси -> России, Российская); a trailing $ asks for the whole word. A name with a capital
+# letter matches case-sensitively, an all-lowercase stem in any case. Node names and props.aliases are used as well.
+ACT:USA;United States|U.S.|USA|American|Washington|Pentagon|США|Соединённые Штаты|Соединенные Штаты|американск|Сполучені Штати
+ACT:RUS;Russia|Russian|Moscow|Kremlin|Росси|Российск|Москв|Кремл|Росія|Російськ
+ACT:CHN;China|Chinese|Beijing|PRC|Китай|Китая|КНР|китайск|Пекин|Китаю|Пекін
+ACT:UKR;Ukraine|Ukrainian|Kyiv|Kiev|Украин|Киев|Україн|Київ
+ACT:EU;European Union|EU|Brussels|Евросоюз|Европейский союз|ЕС$|Євросоюз|ЄС$
+ACT:GBR;United Kingdom|Britain|British|UK|London|Великобритани|Британи|британск|Лондон
+ACT:FRA;France|French|Paris|Франци|французск|Париж
+ACT:DEU;Germany|German|Berlin|Германи|немецк|Берлин|Німеччин
+ACT:POL;Poland|Polish|Warsaw|Польш|польск|Варшав|Польщ
+ACT:TUR;Turkey|Türkiye|Turkish|Ankara|Турци|турецк|Анкар|Туреччин
+ACT:IRN;Iran|Iranian|Tehran|Иран|иранск|Тегеран
+ACT:ISR;Israel|Israeli|Израил|израильск|Ізраїл
+ACT:SYR;Syria|Syrian|Damascus|Сири|сирийск|Дамаск
+ACT:IRQ;Iraq|Iraqi|Baghdad|Ирак|иракск|Багдад
+ACT:SAU;Saudi Arabia|Saudi|Riyadh|Саудовск|Эр-Рияд
+ACT:ARE;United Arab Emirates|UAE|Emirati|Abu Dhabi|ОАЭ|Эмират
+ACT:QAT;Qatar|Qatari|Doha|Катар
+ACT:EGY;Egypt|Egyptian|Cairo|Египет|Египт|Каир
+ACT:IND;India|Indian|New Delhi|Инди|индийск|Нью-Дели
+ACT:PAK;Pakistan|Pakistani|Islamabad|Пакистан
+ACT:AFG;Afghanistan|Afghan|Kabul|Taliban|Афганистан|Кабул|талиб
+ACT:PRK;North Korea|DPRK|Pyongyang|КНДР|Северн Коре|Пхеньян|Північн Коре
+ACT:KOR;South Korea|Republic of Korea|Seoul|Южн Коре|Республик Корея|Сеул|Південн Коре
+ACT:JPN;Japan|Japanese|Tokyo|Япони|японск|Токио|Японі
+ACT:TWN;Taiwan|Taiwanese|Taipei|Тайван|Тайбэй
+ACT:BLR;Belarus|Belarusian|Minsk|Белорусси|Беларус|белорусск|Минск|Білорус
+ACT:KAZ;Kazakhstan|Kazakh|Astana|Казахстан|Астан
+ACT:KGZ;Kyrgyzstan|Kyrgyz|Bishkek|Киргизи|Кыргызстан|Бишкек
+ACT:TJK;Tajikistan|Tajik|Dushanbe|Таджикистан|Душанбе
+ACT:UZB;Uzbekistan|Uzbek|Tashkent|Узбекистан|Ташкент
+ACT:TKM;Turkmenistan|Turkmen|Ashgabat|Туркмени|Ашхабад
+ACT:ARM;Armenia|Armenian|Yerevan|Армени|армянск|Ереван|Вірмені
+ACT:AZE;Azerbaijan|Azerbaijani|Baku|Азербайджан|Баку
+ACT:GEO;Georgia|Georgian|Tbilisi|Грузи|грузинск|Тбилиси|Грузі
+ACT:MDA;Moldova|Moldovan|Chisinau|Transnistria|Молдави|Молдов|Кишин|Приднестров
+ACT:SRB;Serbia|Serbian|Belgrade|Серби|сербск|Белград
+ACT:HUN;Hungary|Hungarian|Budapest|Венгри|венгерск|Будапешт|Угорщин
+ACT:FIN;Finland|Finnish|Helsinki|Финлянди|Хельсинки|Фінлянді
+ACT:EST;Estonia|Estonian|Tallinn|Эстони|Таллин|Естоні
+ACT:LVA;Latvia|Latvian|Riga|Латви|Рига|Латві
+ACT:LTU;Lithuania|Lithuanian|Vilnius|Литв|Вильнюс
+ACT:MLI;Mali|Malian|Bamako|Мали$|Бамако
+ACT:NER;Niger|Nigerien|Niamey|Нигер$|Нигера$|Нигере$|Ниамей
+ACT:BFA;Burkina Faso|Burkinabe|Ouagadougou|Буркина-Фасо
+ACT:SDN;Sudan|Sudanese|Khartoum|Port Sudan|Судан|Хартум
+ACT:LBY;Libya|Libyan|Tripoli|Benghazi|Ливи|Триполи|Бенгази
+ACT:VEN;Venezuela|Venezuelan|Caracas|Венесуэл|Каракас
+ACT:CUB;Cuba|Cuban|Havana|Куба$|Кубы$|Кубе$|Кубу$|Кубой$|Гаван
+ACT:NIC;Nicaragua|Nicaraguan|Managua|Никарагуа
+ACT:MNG;Mongolia|Mongolian|Ulaanbaatar|Монголи
+ACT:VNM;Vietnam|Vietnamese|Hanoi|Вьетнам
+ACT:MMR;Myanmar|Burma|Burmese|Naypyidaw|Мьянм
+ACT:YEM;Yemen|Yemeni|Sanaa|Aden|Йемен
+ACT:LBN;Lebanon|Lebanese|Beirut|Ливан|Бейрут
+ACT:HOUTHIS;Houthi|Ansar Allah|Ansarullah|хусит
+ACT:HEZBOLLAH;Hezbollah|Hizbullah|Хезболл|Хизбалл

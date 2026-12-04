@@ -6,7 +6,7 @@ One forecasting session gives the official forecasts of this edition: new questi
 
 ## Inputs
 
-- `<DIRECTORY>/BU_board.md`, `world_board/board_latest.json`, the moves of the window from the world graph (`python3 -m tools.graph index`, then `python3 -m tools.graph sql "SELECT * FROM moves WHERE edition='<NN>'"`);
+- `<DIRECTORY>/BU_board.md`, `world_board/board_latest.json`, the moves of the window from the world graph (`python3 -m tools.graph index`, then `python3 -m tools.graph sql "SELECT id, date, actor, targets, type, effect, responds_to FROM moves WHERE date > '<PERIOD_FROM>' AND date <= '<STATE_DATE>'"`), and the facts of a tile and of a pair (`python3 -m tools.graph tile <ISO3>`, `python3 -m tools.graph levers <A> <B>`: the levers a player holds over another, for questions about responses);
 - `registry/questions.csv` and `registry/question_meta.csv`: active questions with `form` starting with `BOARD`, and the open ones under v1.x (v1.x questions are not re-forecast);
 - the base rate of shifts: until the board has three or more editions, use the change rates you can document for the tile's firmness level, or the persistence baseline.
 
@@ -21,6 +21,8 @@ One forecasting session gives the official forecasts of this edition: new questi
    Mostly swing tiles, with horizons of 3–18 months. **No question about persons, statements or headlines.** Each question resolves by the published rules on public evidence (methodology §5.2), states its rule in the criterion, and gets a `registry/question_meta.csv` row: `form = BOARD_PATRON`, `BOARD_FIRMNESS`, `BOARD_SHARE` or `BOARD_MOVE`; driver as the closest v1.1 driver; impact 1–5; decision 0–2; origin `BOARD`; `rating = NEW`.
    
    `p_status_quo` is the persistence baseline: 0.10 when YES needs a change, 0.90 when YES is the board staying as it is.
+
+   Link each new question to the graph in `registry/question_subjects.csv` (append-only; framework 4.0): `question_id`, `subjects` (node ids separated by `|`, e.g. `ACT:MLI|ACT:RUS`), `relation` (the relation type the answer turns on, e.g. `MEMBER_OF`, `FORCES_PRESENCE`; `move:<type>` for a move; `board:<view>` for a board result such as `board:security_patron`), `metric` (if any), `dimension`, `recorded` (today), `notes`. `python3 -m tools.graph tile <ISO3>` then lists the question with the tile.
 2. **Forecast** every new question and every active board question. For each, give:
    - p (0.01–0.99);
    - the reasoning in 3–5 sentences: the tile's ties and their margin, the recent moves of the players involved, the regional context, the base rate;

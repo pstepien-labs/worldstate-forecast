@@ -1,8 +1,8 @@
-"""Structural data for the World Board (spec §6): countries, World Bank indicators, bilateral trade by channel.
+"""Downloads of structural datasets (methodology v2.0 §6): countries, World Bank indicators, bilateral trade by channel.
 
 All downloads go through the harvester's polite fetcher (robots.txt, identified user agent, per-host delay) and are
-cached as raw JSON under data/board_raw/, so a fetch can be interrupted and resumed. Nothing here is a fact record;
-these are structural inputs with their source and date.
+cached as raw JSON under data/board_raw/ (git-ignored), so a fetch can be interrupted and resumed. Recording the
+figures in the world graph is done by tools/ingest/ (worldbank.py, comtrade.py), never here.
 """
 import json
 import os
@@ -10,13 +10,57 @@ import time
 
 from tools.harvester.net import Fetcher
 
-from .common import CHANNELS, RAW, raw_path, read_json, write_csv, write_json, wb_path
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+RAW = os.path.join(ROOT, 'data', 'board_raw')
+COUNTRIES_BASE = os.path.join(ROOT, 'world_board', 'countries_base.csv')
+# Economic channels: the HS codes whose trade measures a tile's dependence (methodology v2.0 §3.2). The criticality
+# of each channel is a rule of the board (world_board/weights.csv, k_<channel>), not part of the data.
+CHANNELS = {
+    'energy': {'hs': ['2709', '2710', '2711', '2716']},
+    'materials': {'hs': ['2805', '2846', '2844', '8105', '282520', '283691', '2504', '8112']},
+    'technology': {'hs': ['8541', '8542', '8517', '8486']},
+    'food': {'hs': ['1001', '1005', '1006', '3102', '3103', '3104', '3105']},
+    'market': {'hs': ['TOTAL']},
+}
+
+
+def read_json(path, default=None):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+
+
+def write_csv(path, header, rows):
+    import csv
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f, delimiter=';', quoting=csv.QUOTE_MINIMAL, lineterminator='\n')
+        w.writerow(header)
+        for r in rows:
+            w.writerow([r.get(k, '') for k in header])
+    os.replace(tmp, path)
+
+
+def raw_path(*p):
+    path = os.path.join(RAW, *p)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return path
 
 WB_API = 'https://api.worldbank.org/v2'
 CT_PREVIEW = 'https://comtradeapi.un.org/public/v1/preview/C/A/HS'
 CT_PARTNERS = 'https://comtradeapi.un.org/files/v1/app/reference/partnerAreas.json'
-WB_INDICATORS = {'gdp_usd': 'NY.GDP.MKTP.CD', 'milex_usd': 'MS.MIL.XPND.CD', 'forces': 'MS.MIL.TOTL.P1',
-                 'population': 'SP.POP.TOTL'}
 # States the World Bank does not list as economies but that have their own authority (spec §13).
 M49_ISO = {}
 EXTRA = [{'iso3': 'TWN', 'name': 'Taiwan', 'region': 'East Asia & Pacific', 'note': 'not a World Bank economy; recognition flag'}]
@@ -54,38 +98,8 @@ def countries(f=None):
         rows.append({'iso3': c['id'], 'name': c['name'], 'region': c['region']['value'],
                      'income': (c.get('incomeLevel') or {}).get('value', ''), 'note': ''})
     rows += [dict(r, income='') for r in EXTRA if r['iso3'] not in {x['iso3'] for x in rows}]
-    write_csv(wb_path('countries_base.csv'), ['iso3', 'name', 'region', 'income', 'note'], rows)
+    write_csv(COUNTRIES_BASE, ['iso3', 'name', 'region', 'income', 'note'], rows)
     return rows
-
-
-def wb_indicators(f=None, by='board-base'):
-    """Every year the World Bank returns (last 6) for WB_INDICATORS, recorded as measures in the world graph
-    (methodology v2.0 §15, framework 3.3.0): only observations that are new or changed are appended."""
-    from tools.graph import datasets
-    from tools.graph.store import Graph
-    f = f or Fetcher(min_delay=1)
-    g = datasets.ensure(Graph(), by)
-    nodes = g.nodes()
-    recs = []
-    for key, code in WB_INDICATORS.items():
-        data = _get_json(f, f'{WB_API}/country/all/indicator/{code}?format=json&per_page=20000&mrv=6',
-                         raw_path('wb', f'{code}.json'))
-        if not data or len(data) < 2 or not data[1]:
-            raise SystemExit(f'World Bank indicator {code} could not be downloaded; rerun `python3 -m tools.board base`')
-        recs += wb_measures(key, code, data[1], nodes)
-    return g.record_measures(recs, by)
-
-
-def wb_measures(key, code, rows, nodes):
-    """World Bank API rows -> measure records for actors that are graph nodes (aggregates such as WLD are skipped)."""
-    out = []
-    for row in rows:
-        iso, v = row.get('countryiso3code'), row.get('value')
-        if not iso or v is None or f'ACT:{iso}' not in nodes:
-            continue
-        out.append({'metric': key, 'subject': f'ACT:{iso}', 'period': str(row['date']), 'value': float(v),
-                    'dataset': 'DS:WORLD_BANK_WDI', 'props': {'indicator': code}})
-    return out
 
 
 def comtrade_codes(f=None):

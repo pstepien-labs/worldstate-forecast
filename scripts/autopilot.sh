@@ -83,12 +83,12 @@ EOF
   git add AUTOPILOT_INBOX.md && git commit -q -m "autopilot: inbox" -- AUTOPILOT_INBOX.md >/dev/null 2>&1 || true
 }
 
-run_claude() {  # run_claude <label> <prompt>  → sets KIND (ok|limit|blocked|failed), RESULT, OUT
-  local label="$1" prompt="$2" ts pid killer rc
+run_claude() {  # run_claude <label> <prompt> [model]  → sets KIND (ok|limit|blocked|failed), RESULT, OUT
+  local label="$1" prompt="$2" model="${3:-$MODEL}" ts pid killer rc
   ts=$(date '+%Y%m%d-%H%M%S'); OUT="$DATA/runs/$ts-$label.log"
-  log "RUN $label (model $MODEL) → $OUT"
+  log "RUN $label (model $model) → $OUT"
   sset last_run_start "\"$(date '+%Y-%m-%dT%H:%M:%S')\""
-  claude -p "$prompt" --model "$MODEL" --permission-mode "$PERMISSION_MODE" --output-format text < /dev/null > "$OUT" 2>&1 &
+  claude -p "$prompt" --model "$model" --permission-mode "$PERMISSION_MODE" --output-format text < /dev/null > "$OUT" 2>&1 &
   pid=$!
   command -v caffeinate >/dev/null 2>&1 && { caffeinate -i -s -w "$pid" & }
   ( sleep $((MAX_RUN_HOURS * 3600)); kill "$pid" 2>/dev/null ) & killer=$!
@@ -211,6 +211,7 @@ PROMPT_INTERIM="Read CLAUDE.md and prompts/I_interim.md and carry out the interi
 PROMPT_REPAIR="Read CLAUDE.md and prompts/H_harvest.md and carry out MODE repair. Nobody is watching: do not ask questions; record anything that needs the user under '## Waiting for the user' in AUTOPILOT_INBOX.md. Never push. Last line of your final message: 'AUTOPILOT: complete repair' or 'AUTOPILOT: blocked repair <reason>'."
 PROMPT_IMPROVE="Read CLAUDE.md and prompts/P_apply_proposals.md and apply the learning proposals by policy. You are in a separate worktree on its own branch; the autopilot checks every commit before anything reaches main."
 PROMPT_QPREP="Read CLAUDE.md and prompts/Q_evidence.md and write the evidence file for the quarterly review in AUTO mode."
+PROMPT_REFRESH="Read CLAUDE.md and prompts/G_graph_refresh.md and run stage G for today's date in AUTO mode. Nobody is watching: do not ask questions; record anything that needs the user under '## Waiting for the user' in AUTOPILOT_INBOX.md. Never push. Date:"
 
 clear_stale_git_locks() {  # 1.10.1: a power cut during a commit leaves .git/*.lock behind and blocks every git step
   pgrep -x git >/dev/null && return 0
@@ -268,6 +269,15 @@ tick() {
         [ "$KIND" = ok ] || inbox_add "Waiting for the user" "$(date '+%d.%m.%Y') autopilot $action did not complete ($KIND): see data/autopilot/runs/$(basename "$OUT")"
       fi
       sset last_result "\"$(date '+%Y-%m-%d %H:%M') $action $KIND $RESULT\"" ;;
+    refresh)  # framework 4.0: daily world graph refresh (stage G) on a lower-cost model; one attempt a day
+      log "refresh: $reason"
+      local day; day=$(date '+%Y-%m-%d')
+      run_claude refresh "$PROMPT_REFRESH $day" "$(conf AUTOPILOT_REFRESH_MODEL sonnet)"
+      if [ "$KIND" != limit ]; then
+        sset refresh_done_for "\"$day\""; sset wait_until null
+        [ "$KIND" = ok ] || inbox_add "Waiting for the user" "$(date '+%d.%m.%Y') autopilot graph refresh did not complete ($KIND): see data/autopilot/runs/$(basename "$OUT")"
+      fi
+      sset last_result "\"$(date '+%Y-%m-%d %H:%M') refresh $KIND $RESULT\"" ;;
     skip-repair) sset repair_week "\"$(date '+%G-W%V')\""; log "repair: $reason" ;;
     *) case "$reason" in model\ mismatch*|publication*) [ "$(sget last_notice)" != "$reason" ] && { notify "$reason"; sset last_notice "\"$reason\""; } ;; esac ;;
   esac

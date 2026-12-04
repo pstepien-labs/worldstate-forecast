@@ -1,6 +1,5 @@
-"""World Board (methodology v2.0 draft, `methodology/world_board_spec.md`): structural data, ties, leverage, camps.
-
-Python standard library only. Raw downloads are cached under data/board_raw/ (git-ignored); derived inputs and
-board snapshots are written to world_board/ (committed).
+"""World Board (methodology v2.0): the rules that turn the facts of the world graph into camps, firmness, leverage
+and a scoreboard (build.py, ties.py, leverage.py), and the maps. Read-only on the graph. Python standard library only.
+Board snapshots are written to world_board/ (committed, append-only).
 """
-BOARD_VERSION = '0.1.0'
+BOARD_VERSION = '0.2.0'

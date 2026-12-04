@@ -54,6 +54,7 @@ STAGES = {
     'P': ('prompts/P_apply_proposals.md', 'Apply learning proposals by policy (autopilot, gated)'),
     'QE': ('prompts/Q_evidence.md', 'Evidence file for the quarterly review (autopilot)'),
     'V': ('prompts/V_autoverify.md', 'Independent re-check of resolutions awaiting verification (autopilot)'),
+    'G': ('prompts/G_graph_refresh.md', 'Daily world graph refresh: leads, verification, claims, promote (autopilot, framework 4.0)'),
     'L1': ('prompts/learning/L1_hindsight.md', 'Learning: hindsight audit of reports'),
     'L2': ('prompts/learning/L2_forecast_performance.md', 'Learning: forecast performance'),
     'L3': ('prompts/learning/L3_reasoning_trace.md', 'Learning: reasoning trace of hits and misses'),
@@ -132,6 +133,8 @@ def prov_path(stage, cur):
         return os.path.join(ROOT, 'reviews', 'learning', 'provenance.jsonl')
     if stage == 'S':
         return os.path.join(ROOT, 'social', 'provenance.jsonl')
+    if stage == 'G':  # framework 4.0: the daily graph refresh belongs to no edition
+        return os.path.join(ROOT, 'staging', 'provenance.jsonl')
     return os.path.join(ROOT, cur['DIRECTORY'], 'provenance.jsonl')
 
 

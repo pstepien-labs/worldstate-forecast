@@ -207,8 +207,8 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
       </div>
       <ol class="steps">
         <li><h3>Harvest</h3><p>About {{SOURCES}} sources in {{LANGUAGES}} languages are collected continuously: news agencies, ministries, state and exile media, GDELT and primary data. A headline is only a lead, never evidence.</p></li>
-        <li><h3>The world graph</h3><p>One open, append-only, time-stamped store: every tie between a power and a country (a treaty, bases, an arms share, a customs union, sanctions, a trade pact), every move, and every player's strength and trade exposure, year by year. New data is added, never written over.</p></li>
-        <li><h3>Moves sweep</h3><p>Five regional sweeps look for moves only: acts that are in force, executed, delivered or deployed. Each needs a primary source or two independent sources from different sides. Statements and threats are signals and count for nothing.</p></li>
+        <li><h3>The world graph</h3><p>One open, append-only, time-stamped record of facts, not of anyone's reading of them: who is a member of which alliance, union or sanctions regime; whose forces are where; who governs and who holds territory; who is at war with whom; who sanctions whom; every move, and every player's strength and trade, year by year. New data is added, never written over.</p></li>
+        <li><h3>Daily refresh and moves sweep</h3><p>Every day the news is matched to the graph and about a dozen countries are reviewed, every country counting the same; each edition then sweeps five regions for what was missed. Only acts count: in force, executed, delivered or deployed, each with a primary source or two independent sources from different sides. Statements and threats are not recorded.</p></li>
         <li><h3>Board build</h3><p>Camps are computed from the graph by fixed, public rules, never set by hand: security camps, economic camps and leverage, with firmness from contested to locked.</p></li>
         <li><h3>Shifts and swing board</h3><p>What changed since the last edition and the move that caused it, and the countries most likely to move next.</p></li>
         <li><h3>Forecasts</h3><p>A few calibrated forecasts per edition, only on changes to the board, written in one session and frozen in an append-only registry before the outcome. Git history is the proof that nothing was edited later.</p></li>
@@ -291,7 +291,7 @@ footer { padding-block: 18px 40px; font-size: var(--step--1); color: var(--muted
             <li><b>Challenge a forecast.</b> Open an issue with the evidence. It is weighed in the next edition; frozen forecasts are never changed.</li>
             <li><b>Correct the board.</b> A tie or move that is missing or wrong, with a source. Open an issue; fixes go into the graph, never into the computed camps.</li>
             <li><b>Review the method.</b> The board rules, weights and scoring are open for the quarterly review.</li>
-            <li><b>Code.</b> The harvester, the world graph, the board and the scoring tools are small, standard-library Python.</li>
+            <li><b>Code.</b> The harvester, the world graph and its queries, the board and the scoring tools are small, standard-library Python.</li>
           </ul>
           <div class="support-links"><a class="btn primary" href="{{REPO}}">Open the repository</a><a class="btn" href="{{REPO}}/blob/main/CONTRIBUTING.md">Contribution guide</a></div>
         </div>

@@ -173,15 +173,20 @@ Run it when questions have resolved: after edition 03 at the earliest, ideally w
 | Stage | What | Runner |
 |---|---|---|
 | 00, H, 01 | start, harvest digest, resolutions (v1.x and board questions) | stage-runner |
-| BB G1–G5 | baseline: sourced treaties, bases, trainers, arms, power projection per tile (first edition, then yearly, or when `world_board/BASELINE_DUE` exists) | stage-runner-light |
-| MS G1–G5 | moves of the window per region group (only binding or physical acts) | stage-runner-light |
+| BB G1–G5 | graph baseline: government, memberships, foreign forces, conflict and sanctions, arms, power projection per tile, as claims (first edition, then yearly, or when `world_board/BASELINE_DUE` exists) | stage-runner-light |
+| MS G1–G5 | closes the window per region group: moves the daily refresh missed (only binding or physical acts) | stage-runner-light |
 | BU | `python3 -m tools.board build` and `maps`; shifts, swing board, plausibility list | stage-runner |
 | BF | 5–10 board forecasts in one session, then the freeze commit | stage-runner |
 | 07, 08 | one-page report (`prompts/07_report_v2.md`), quality control | stage-runner |
 
-Every input of the board lives in the **world graph** (`world_graph/`, methodology v2.0 §15): ties (edges), moves (events), and dated measures — strength (GDP, military spending, forces, population, every year the World Bank returns), nuclear status, power projection and trade exposure per year. Write only with `python3 -m tools.graph` and the data refreshes `python3 -m tools.board base` / `leverage`, which append only new or changed figures. Read with `ties --tile POL`, `history --metric gdp_usd --subject CHN`, `stats`, `check` (validates everything), or `index` then `sql "SELECT …"`. The old tables are frozen in `world_board/legacy/`.
+Every input of the board lives in the **world graph** (`world_graph/`, schema 4, methodology v2.0 §15): facts only — memberships, presence, control, ownership, hostile relations (edges), moves (events), and raw dated measures (GDP, military spending, forces, population, nuclear status, power projection, arms-import shares, bilateral trade by channel). The board's rules are in `tools/board/` and `world_board/` (`weights.csv`, `instrument_leads.csv`).
 
-Data: `python3 -m tools.board base` (World Bank), `trade` (UN Comtrade, needs `COMTRADE_API_KEY` in `.env`), `leverage`, `status`, `check`. The autopilot starts an edition early only when the owner sets `AUTOPILOT_NEXT_STATE_DATE` in `autopilot.conf`. The v1.x learning loop is off (`AUTOPILOT_LEARN=off`).
+- **Write:** researched facts only as claims, `python3 -m tools.graph claim …`, then `python3 -m tools.graph promote` (evidence standard; every decision kept in `staging/claims.jsonl`); datasets with `python3 -m tools.ingest worldbank`, `comtrade-download` (needs `COMTRADE_API_KEY` in `.env`) and `comtrade`.
+- **Read:** `tile POL`, `levers CHN AUS`, `changes --since <date>`, `responses <move>`, `coverage`, `history --metric gdp_usd --subject CHN`, `stats`, `check` (validates everything), or `index` then `sql "SELECT …"`.
+- **Daily refresh (stage G):** the autopilot runs it once a day from `AUTOPILOT_REFRESH_HOUR` on `AUTOPILOT_REFRESH_MODEL` (`autopilot.conf`; `AUTOPILOT_REFRESH=off` stops it). By hand: `python3 -m tools.refine plan`, then the stage prompt `prompts/G_graph_refresh.md`.
+- The schema-3 graph is frozen in `world_graph/legacy/v3/`, the old tables in `world_board/legacy/`.
+
+Board: `python3 -m tools.board status`, `build`, `maps`, `check`. The autopilot starts an edition early only when the owner sets `AUTOPILOT_NEXT_STATE_DATE` in `autopilot.conf`. The v1.x learning loop is off (`AUTOPILOT_LEARN=off`).
 
 ### Methodology v1.1 at a glance (from edition 04)
 

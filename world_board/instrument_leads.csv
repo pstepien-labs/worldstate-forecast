@@ -1,0 +1,14 @@
+instrument;lead;reason;source_url
+# Board rule (methodology v2.0 §3, §15; framework 4.0.0): the player a membership of an instrument ties a member to.
+# The graph records only who is a member of what; this table says which member the board treats as the patron.
+# An instrument not listed here ties every member to every other member, and the patron-strength rule (§14) decides.
+INS:NATO;ACT:USA;owner rule (methodology §3.1): every NATO member is in the US security camp;https://www.nato.int/cps/en/natohq/topics_52044.htm
+INS:CSTO;ACT:RUS;Russia provides the treaty's forces, bases and guarantees;https://en.odkb-csto.org/
+INS:UNION_STATE;ACT:RUS;security guarantees of the Union State treaty run from Russia to Belarus;http://en.kremlin.ru/acts/news/75834
+INS:ANZUS;ACT:USA;the treaty's guarantee runs from the US (New Zealand's obligations suspended since 1986);https://www.state.gov/u-s-relations-with-australia/
+INS:US_MNNA;ACT:USA;a US designation: the US is the designating party;https://www.state.gov/major-non-nato-ally-status/
+INS:US_FSM_COFA;ACT:USA;Compact of Free Association s.311: the US has full authority and responsibility for security and defence;https://www.doi.gov/oia/compacts-of-free-association
+INS:US_MHL_COFA;ACT:USA;Compact of Free Association s.311: the US has full authority and responsibility for security and defence;https://www.doi.gov/oia/compacts-of-free-association
+INS:US_PLW_COFA;ACT:USA;Compact of Free Association: the US has full authority and responsibility for security and defence;https://www.doi.gov/oia/compacts-of-free-association
+INS:EAEU;ACT:RUS;Russia is by far the union's largest economy;https://eec.eaeunion.org/en/
+INS:USMCA;ACT:USA;the US is the agreement's dominant economy;https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement

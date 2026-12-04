@@ -1,4 +1,4 @@
-"""World Board rules (methodology v2.0 §3, §14) on a small synthetic world."""
+"""World Board rules (methodology v2.0 §3, §14) on a small synthetic world, read from a schema-4 graph of facts."""
 import os
 import shutil
 import tempfile
@@ -7,13 +7,13 @@ import unittest
 from tools.board import build, common
 from tools.board.common import write_csv
 from tools.graph import store as gstore
-from tools.graph.schema import INDICATOR_TO_EDGE
 
-TIE_HDR = ['tile', 'player', 'indicator', 'value', 'source_url', 'date', 'verified', 'notes']
+INS_KIND = {'treaty': 'defence_treaty', 'fta': 'fta', 'customs_union': 'customs_union', 'mnna': 'partnership'}
+DIRECT = {'bases': 'FORCES_PRESENCE', 'trainers': 'TRAINING_MISSION', 'exercises': 'JOINT_EXERCISE'}
 
 
 class BoardTest(unittest.TestCase):
-    SRC = [{'url': 'https://example.invalid', 'publisher': '', 'perspective': '', 'rating': ''}]
+    SRC = [{'url': 'https://example.invalid', 'publisher': 'test', 'perspective': '', 'rating': ''}]
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -27,56 +27,80 @@ class BoardTest(unittest.TestCase):
         w('countries_base.csv', ['iso3', 'name'], [{'iso3': t, 'name': t} for t in tiles])
         spend = {'USA': 900, 'CHN': 300, 'RUS': 150, 'PAK': 10, 'DEU': 80, 'ISR': 30, 'MLI': 1, 'FRA': 60, 'POL': 40, 'KEN': 2}
         gdp = {'USA': 27000, 'CHN': 18000, 'RUS': 2000, 'PAK': 350, 'DEU': 4500, 'ISR': 500, 'MLI': 20, 'FRA': 3000, 'POL': 800, 'KEN': 110}
-        # strength and trade exposure are graph measures (framework 3.3.0), written with the ties in _write_ties
+        # strength and raw trade flows are graph measures, written with the facts in _write_ties
         self.strength = [{'metric': m, 'subject': 'ACT:' + t, 'period': '2025', 'value': v, 'sources': self.SRC}
                          for t in tiles for m, v in (('gdp_usd', gdp[t] * 1e9), ('milex_usd', spend[t] * 1e9),
                                                      ('forces', spend[t] * 1000))]
-        self.exposure = [{'metric': 'trade_exposure', 'subject': 'ACT:' + a, 'object': 'ACT:KEN', 'channel': 'energy',
-                          'period': '2023', 'value': v, 'sources': self.SRC}
-                         for a, v in (('CHN', 0.3), ('FRA', 0.1), ('DEU', 0.1))]
+        # Kenya's energy imports: 60% from China, 20% each from France and Germany (EU members, summed as the EU)
+        self.flows = [{'metric': 'trade_value_usd', 'subject': 'ACT:' + a, 'object': 'ACT:KEN', 'channel': 'energy',
+                       'period': '2023', 'value': v, 'props': {'flow': 'M'}, 'sources': self.SRC}
+                      for a, v in (('CHN', 3e9), ('FRA', 1e9), ('DEU', 1e9))]
         w('weights.csv', ['name', 'value'], [{'name': k, 'value': v} for k, v in
                                               {'sec_treaty': 40, 'sec_bases': 25, 'sec_arms': 25, 'sec_trainers': 10,
                                                'min_tie_security': 10, 'patron_ratio': 2.0, 'change_margin': 0.2,
                                                'firm_aligned': 1.5, 'firm_leaning': 1.2, 'min_leverage': 0.0001,
                                                'k_energy': 1.0}.items()])
-        os.makedirs(os.path.join(self.d, 'curated'))
-        w('curated/eu_members.csv', ['iso3'], [{'iso3': 'DEU'}, {'iso3': 'FRA'}, {'iso3': 'POL'}])
+        self.eu = ['DEU', 'FRA', 'POL']
+        self.leads = {}   # instrument -> lead player (world_board/instrument_leads.csv)
         self.ties = [
             {'tile': 'CHN', 'player': 'RUS', 'indicator': 'arms', 'value': 0.66},   # great power buying arms: no patron
             {'tile': 'PAK', 'player': 'CHN', 'indicator': 'arms', 'value': 0.8},
             {'tile': 'DEU', 'player': 'ISR', 'indicator': 'arms', 'value': 0.55},   # weaker supplier: no patron
-            {'tile': 'DEU', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
-            {'tile': 'FRA', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
-            {'tile': 'POL', 'player': 'USA', 'indicator': 'treaty', 'value': 1},
+            {'tile': 'DEU', 'player': 'USA', 'indicator': 'treaty', 'value': 1, 'ins': 'NATO'},
+            {'tile': 'FRA', 'player': 'USA', 'indicator': 'treaty', 'value': 1, 'ins': 'NATO'},
+            {'tile': 'POL', 'player': 'USA', 'indicator': 'treaty', 'value': 1, 'ins': 'NATO'},
             {'tile': 'POL', 'player': 'USA', 'indicator': 'bases', 'value': 1},
             {'tile': 'MLI', 'player': 'RUS', 'indicator': 'bases', 'value': 1},
             {'tile': 'MLI', 'player': 'FRA', 'indicator': 'trainers', 'value': 1},
         ]
+        self.leads = {'INS:NATO': 'ACT:USA'}
         self._write_ties()
 
     def _write_ties(self, econ=()):
-        """Write the test ties into a fresh graph (the board reads ties only from the graph)."""
+        """Write the test ties as schema-4 facts into a fresh graph: a treaty, FTA or customs union is an instrument
+        with two members (or the instrument named in `ins`), presence and training are direct relations, arms shares
+        are measures, EU membership is MEMBER_OF ACT:EU. The board's rules turn them back into ties."""
         import shutil as _sh
         _sh.rmtree(gstore.GRAPH, ignore_errors=True)
+        write_csv(os.path.join(self.d, 'instrument_leads.csv'), ['instrument', 'lead', 'reason', 'source_url'],
+                  [{'instrument': k, 'lead': v, 'reason': 'test', 'source_url': 'https://example.invalid'} for k, v in self.leads.items()])
         g = gstore.Graph()
         actors = {t['iso3'] for t in common.read_csv(os.path.join(self.d, 'countries.csv'))}
-        g.add_nodes([{'id': 'ACT:' + a, 'type': 'actor', 'kind': 'state', 'name': a} for a in sorted(actors)], 'test')
-        src = [{'url': 'https://example.invalid', 'publisher': '', 'perspective': '', 'rating': ''}]
-        recs, ends = [], []
-        for r in list(self.ties) + list(econ):
-            et = INDICATOR_TO_EDGE[r['indicator']]
-            key = f"E:{et}:ACT:{r['player']}:ACT:{r['tile']}"
+        nodes = [{'id': 'ACT:' + a, 'type': 'actor', 'kind': 'state', 'name': a} for a in sorted(actors)]
+        nodes.append({'id': 'ACT:EU', 'type': 'actor', 'kind': 'eu', 'name': 'EU'})
+        rows = list(self.ties) + list(econ)
+        ins = {}
+        for r in rows:
+            if r['indicator'] in INS_KIND:
+                code = r.get('ins') or f"{r['indicator'].upper()}_{'_'.join(sorted((r['player'], r['tile'])))}"
+                ins.setdefault('INS:' + code, INS_KIND[r['indicator']])
+        nodes += [{'id': k, 'type': 'instrument', 'kind': v, 'name': k} for k, v in sorted(ins.items())]
+        g.add_nodes(nodes, 'test')
+        recs, ends, arms, seen = [], [], [], set()
+        for r in rows:
             v = float(r.get('value', 1))
-            if v <= 0:
-                ends.append({'op': 'end', 'key': key, 'valid_to': '2026-12-01', 'sources': src})
-                continue
-            props = {'share': v} if r['indicator'] == 'arms' else {}
-            recs.append({'type': et, 'from': 'ACT:' + r['player'], 'to': 'ACT:' + r['tile'], 'props': props,
-                         'valid_from': '2026-01-01', 'sources': src})
+            base = {'observed': '2026-01-01', 'sources': self.SRC}
+            if r['indicator'] == 'arms':
+                arms.append({'metric': 'arms_import_share', 'subject': 'ACT:' + r['player'], 'object': 'ACT:' + r['tile'],
+                             'period': '2021-2025', 'value': v, 'sources': self.SRC})
+            elif r['indicator'] in DIRECT:
+                key = f"E:{DIRECT[r['indicator']]}:ACT:{r['player']}:ACT:{r['tile']}"
+                if v <= 0:
+                    ends.append({'op': 'end', 'key': key, 'valid_to': '2026-12-01', 'sources': self.SRC})
+                else:
+                    recs.append(dict(base, type=DIRECT[r['indicator']], **{'from': 'ACT:' + r['player'], 'to': 'ACT:' + r['tile']}))
+            else:
+                code = 'INS:' + (r.get('ins') or f"{r['indicator'].upper()}_{'_'.join(sorted((r['player'], r['tile'])))}")
+                for m in (r['player'], r['tile']):
+                    if (m, code) not in seen:
+                        seen.add((m, code))
+                        recs.append(dict(base, type='MEMBER_OF', **{'from': 'ACT:' + m, 'to': code}))
+        recs += [dict({'observed': '2026-01-01', 'sources': self.SRC}, type='MEMBER_OF', **{'from': 'ACT:' + m, 'to': 'ACT:EU'})
+                 for m in self.eu]
         g.assert_edges(recs, 'test')
         if ends:
             g.assert_edges(ends, 'test')
-        g.record_measures(self.strength + self.exposure, 'test')
+        g.record_measures(self.strength + self.flows + arms, 'test')
 
     def tearDown(self):
         common.WB = self._wb
@@ -95,6 +119,28 @@ class BoardTest(unittest.TestCase):
         self.assertEqual(s['POL']['firmness'], 3)                # treaty + bases = locked
         self.assertEqual(s['USA']['bloc'], 'USA')
         self.assertEqual(s['MLI']['bloc'], 'RUS')
+
+    def test_membership_ties_follow_the_lead_rule_not_the_data(self):
+        from tools.board.ties import ties_at
+        ids = {'USA', 'CHN', 'RUS', 'PAK', 'DEU', 'ISR', 'MLI', 'FRA', 'POL', 'KEN'}
+        ties, flags = ties_at('security', '2026-12-10', ids, {'treaty': 40})
+        self.assertEqual(dict(ties['POL']), {'USA': 40})          # NATO lead USA: members tied to the US only
+        self.assertNotIn('FRA', ties['POL'])
+        self.leads = {}                                           # without the rule: every member to every other
+        self._write_ties()
+        ties, _f = ties_at('security', '2026-12-10', ids, {'treaty': 40})
+        self.assertEqual(set(ties['POL']), {'USA', 'DEU', 'FRA'})
+
+    def test_armed_group_presence_counts_for_its_backer(self):
+        from tools.board.ties import ties_at
+        g = gstore.Graph()
+        g.add_nodes([{'id': 'ACT:GRP', 'type': 'actor', 'kind': 'armed_group', 'name': 'a group',
+                      'props': {'state': 'ACT:KEN', 'source': 'https://example.invalid'}}], 'test')
+        g.assert_edges([{'type': 'PROXY_SUPPORT', 'from': 'ACT:RUS', 'to': 'ACT:GRP', 'observed': '2026-01-01', 'sources': self.SRC},
+                        {'type': 'FORCES_PRESENCE', 'from': 'ACT:GRP', 'to': 'ACT:KEN', 'observed': '2026-01-01', 'sources': self.SRC}], 'test')
+        ties, flags = ties_at('security', '2026-12-10', {'KEN', 'RUS'}, {'bases': 25})
+        self.assertEqual(dict(ties['KEN']), {'RUS': 25})
+        self.assertEqual(flags[('KEN', 'RUS')], {'bases'})
 
     def test_mutual_treaty_makes_only_the_stronger_party_patron(self):
         self.ties += [{'tile': 'RUS', 'player': 'PAK', 'indicator': 'treaty', 'value': 1},

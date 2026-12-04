@@ -1,8 +1,9 @@
 """Compute the World Board (spec §3–§4): tiles, military weight, security ties, leverage, camps, firmness, scoreboard.
 
-Inputs: world_board/countries.csv, weights.csv, curated/eu_members.csv; from the world graph (world_graph/, §15) at
-the state date: ties and moves, and the measures (strength: GDP, military spending, forces; nuclear status; power
-projection; trade exposure for leverage).
+Inputs: world_board/countries.csv, weights.csv and instrument_leads.csv (rules); from the world graph (world_graph/,
+§15) at the state date: memberships, presence, arms shares, moves, and the measures (strength: GDP, military spending,
+forces; nuclear status; power projection; raw trade flows for leverage). The graph holds facts only; every rule that
+turns them into ties is in this package (ties.py, leverage.py) or in world_board/.
 Output: one snapshot per edition appended to board.csv, plus board_latest.json (for the report, the site and the maps).
 """
 import math
@@ -37,19 +38,20 @@ def tiles():
     return [r for r in rows if r.get('tile', 'Y') == 'Y']
 
 
-def eu_members():
-    return {r['iso3'] for r in read_csv(wb_path('curated', 'eu_members.csv'))}
+def eu_members(as_of=None):
+    from .ties import eu_members as from_graph
+    return from_graph(as_of or state_date())
 
 
 def strength(as_of=None):
     """iso3 -> latest GDP, military spending, forces, population up to the state date (graph measures)."""
-    from tools.graph.derive import strength_at
+    from tools.graph.reads import strength_at
     return strength_at(as_of or state_date())
 
 
 def military_weight(tile_ids, p=None, as_of=None):
     """Spec §3.1: share of spending, of forces and power projection, x nuclear multiplier, normalised to sum 1."""
-    from tools.graph.derive import nuclear_at, projection_at
+    from tools.graph.reads import nuclear_at, projection_at
     p = p or params()
     at = as_of or state_date()
     st = strength(at)
@@ -88,8 +90,8 @@ def state_date():
 
 
 def security_ties(tile_ids, p=None, as_of=None):
-    """Security ties (spec §3.1) from the world graph at `as_of` (methodology v2.0 §15)."""
-    from tools.graph.derive import ties_at
+    """Security ties (spec §3.1) from the world graph at `as_of` (methodology v2.0 §15), by the rules of ties.py."""
+    from .ties import ties_at
     p = p or params()
     pts = {'treaty': p.get('sec_treaty', 40), 'bases': p.get('sec_bases', 25), 'arms': p.get('sec_arms', 25),
            'trainers': p.get('sec_trainers', 10), 'exercises': p.get('sec_exercises', 5), 'mnna': p.get('sec_mnna', 20)}
@@ -102,7 +104,7 @@ ECON_BINDING = {'customs_union', 'currency'}
 def economic_ties(tile_ids, p=None, as_of=None):
     """Economic alignment ties (spec §3.2, amendment 04.12.2026) from the world graph at `as_of`: a shared economic
     camp, i.e. countries that act together economically, not who holds leverage."""
-    from tools.graph.derive import ties_at
+    from .ties import ties_at
     p = p or params()
     pts = {'customs_union': p.get('eco_customs_union', 40), 'currency': p.get('eco_currency', 25),
            'sanctions': p.get('eco_sanctions', 25), 'fta': p.get('eco_fta', 20), 'payments': p.get('eco_payments', 15),
@@ -111,14 +113,15 @@ def economic_ties(tile_ids, p=None, as_of=None):
 
 
 def leverage(tile_ids, p=None, as_of=None):
-    """tile -> {player: total leverage} (spec §3.2): trade exposure from the graph x criticality k_c
-    (x world-supply concentration when use_concentration = 1); EU members summed as player EU."""
-    from tools.graph.derive import exposure_at
+    """tile -> {player: total leverage} (spec §3.2): trade exposure derived from the graph's raw flows (leverage.py)
+    x criticality k_c (x world-supply concentration when use_concentration = 1); EU members summed as player EU."""
+    from .leverage import exposure_at
     p = p or params()
-    eu = eu_members()
+    at = as_of or state_date()
+    eu = eu_members(at)
     conc_on = bool(p.get('use_concentration', 0))
     lev = defaultdict(lambda: defaultdict(float))
-    for r in exposure_at(as_of or state_date()):
+    for r in exposure_at(at, p.get('min_exposure', 1e-5)):
         a, b = r['supplier'], r['tile']
         if b not in tile_ids:
             continue
@@ -167,7 +170,7 @@ def compute(edition, prev=None, decisive=None, p=None, as_of=None):
     p = p or params()
     tl = tiles()
     ids = {r['iso3'] for r in tl}
-    eu = eu_members()
+    eu = eu_members(as_of)
     sec, flags = security_ties(ids, p, as_of)
     eco, eflags = economic_ties(ids, p, as_of)
     lev = leverage(ids, p, as_of)
@@ -257,11 +260,25 @@ def previous_snapshot():
     return last, prev
 
 
-def decisive_moves(since_edition):
-    """(tile, dimension) -> move ids of decisive moves recorded in the graph for an edition after `since_edition`."""
-    from tools.graph.derive import moves_since
+def edition_dates():
+    """edition -> state date of the registered editions (registry/editions.csv)."""
+    import os
+    return {r['edition']: r['state_date'] for r in read_csv(os.path.join(os.path.dirname(wb_path()), 'registry', 'editions.csv'))}
+
+
+def decisive_moves(since_edition, as_of=None):
+    """(tile, dimension) -> ids of decisive moves since the previous snapshot: moves recorded by the sweeps of later
+    editions, and moves of the daily refresh dated after that edition's state date, up to `as_of`."""
+    from tools.graph.reads import moves_between, moves_since
+    at = as_of or state_date()
+    since_date = edition_dates().get(since_edition or '', '')
+    found = {m['id']: m for m in moves_since(since_edition)}
+    if since_date:
+        found.update({m['id']: m for m in moves_between(since_date, at) if not m.get('edition')})
     out = defaultdict(list)
-    for m in moves_since(since_edition):
+    for m in sorted(found.values(), key=lambda m: m['id']):
+        if m['date'] > at:
+            continue
         if not m.get('decisive'):
             continue
         dims = ('security', 'economic') if m.get('dimension') == 'both' else (m.get('dimension'),)
@@ -295,7 +312,7 @@ def scoreboard(rows, p=None, as_of=None):
     # lev[b][a] = leverage of a over b. Held by a: sum over b of lev[b][a] x GDP(b). Suffered by b (EU members
     # summed as EU): sum over a of lev[b][a] x GDP(b).
     lev = leverage(ids, p, as_of)
-    eu = eu_members()
+    eu = eu_members(as_of)
     nep = defaultdict(float)
     for b, d in lev.items():
         share_b = gdp.get(b, 0) / tg

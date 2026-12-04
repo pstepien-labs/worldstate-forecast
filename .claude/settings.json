@@ -6,6 +6,8 @@
       "Bash(python3 -m tools.harvester:*)",
       "Bash(python3 -m tools.board:*)",
       "Bash(python3 -m tools.graph:*)",
+      "Bash(python3 -m tools.ingest:*)",
+      "Bash(python3 -m tools.refine:*)",
       "Bash(scripts/harvest.sh:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",

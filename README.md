@@ -6,25 +6,27 @@ Public site: **https://pstepien-labs.github.io/worldstate-forecast/** · Latest 
 
 ## What it is (from edition 05, 03.12.2026: the World Board)
 
-The world is read as a **board game of domination**. Every state is a tile of the board, and a few players try to extend their control over it. **Only moves change the board.** A move is a binding or physical act: troops and bases, laws, tariffs and sanctions in force, treaties, customs unions, governments replaced, supply and debt deals. Statements, threats, plans and summit language are signals, and they count for nothing.
+The world is read as a **board game of domination**. Every state is a tile of the board, and a few players try to extend their control over it. **Only moves change the board.** A move is a binding or physical act: troops and bases, laws, tariffs and sanctions in force, treaties, customs unions, governments replaced, supply and debt deals. Statements, threats, plans and summit language are words, and they are not recorded.
 
-Every two weeks an edition:
+**The foundation is the world graph** (`world_graph/`, [methodology §15](methodology/methodology_v2.0.md)): a current, queryable, append-only record of facts, not of anyone's reading of them.
+- **Who:** states, governments, armed groups, companies, organisations, territories, treaties and other instruments, bases and other facilities.
+- **What ties them:** memberships (of NATO, a customs union, a sanctions regime), forces and bases, proxy support, who governs and who controls territory, ownership, and hostile relations (armed conflict, occupation, sanctions imposed, diplomatic breaks). Each is dated and sourced.
+- **Moves:** the acts that change the ties, each linked to the move it answers when it is a response.
+- **Measures:** raw dated figures: GDP, military spending, forces, population, nuclear status, power projection, arms-import shares, and bilateral trade by channel.
 
-1. **Sweeps for moves** in five regional groups. Each move needs a primary source or two independent sources from different sides.
-2. **Updates the world graph** (`world_graph/`, [methodology §15](methodology/methodology_v2.0.md)), the one append-only, time-stamped store behind everything:
-   - **ties** between a player and a tile, each a typed, dated, sourced record: treaties, bases, trainers, arms shares, customs unions, currency pegs, sanctions, trade pacts, payment systems, blocs;
-   - **moves**, as events;
-   - **measures**, dated figures: each player's strength (GDP, military spending, forces, population, every year available), nuclear status, power projection, and the trade exposure of every pair by channel and year.
+Nothing is written over: a relation that ends is closed, a wrong record is retracted with its reason, a revised figure is a new record. History is built from now on. The same question gives the same answer to anyone: `python3 -m tools.graph tile MLI`, `levers CHN AUS`, `changes --since 2026-12-01`, `responses <move>`.
 
-   New data is added, never written over: a tie that ends is closed, a revised figure is a new record, and the graph can be read as it stood at any date.
-3. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`). There are three views:
+**Every day** the autopilot refreshes the graph: the harvest is matched to the graph's nodes, about a dozen countries are reviewed (those with fresh leads, and those reviewed longest ago; every country counts the same), and the facts found are filed as claims, checked against the evidence standard, then written. **Every two weeks** an edition:
+
+1. **Closes the window**: a sweep for moves the daily refresh missed, in five regional groups. Each move needs a primary source or two independent sources from different sides.
+2. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`, `world_board/instrument_leads.csv`). There are three views:
    - **security camps**: who protects or arms a country;
    - **economic camps**: who it acts with economically; the EU is one camp;
    - **leverage**: who could hurt it most, with one map per power, because exposure is not alignment.
 
    Each country gets a direct patron, a camp and a firmness from 0 (contested) to 3 (locked). Camps are never set by hand.
-4. **Reports the shifts** with the moves that caused them, and the swing board: the countries most likely to move next.
-5. **Forecasts board changes.** A few calibrated probabilities are frozen in an append-only registry before the outcome and scored with the Brier score against the board staying as it is.
+3. **Reports the shifts** with the moves that caused them, and the swing board: the countries most likely to move next.
+4. **Forecasts board changes.** A few calibrated probabilities are frozen in an append-only registry before the outcome and scored with the Brier score against the board staying as it is.
 
 Editions 01–04 used methodology v1.0 and v1.1: three blind forecasting lenses, a red team, and benchmarks against forecasting crowds. They remain as the earlier track record, and every methodology version is scored as its own cohort. The git history of the registry is the evidence that forecasts were not edited after the fact. Nothing here is investment, financial or political advice.
 
@@ -32,7 +34,8 @@ Editions 01–04 used methodology v1.0 and v1.1: three blind forecasting lenses,
 
 The project runs **unattended**:
 - A local harvester collects news feeds, official pages, GDELT and primary datasets in about 18 languages. A headline is only a lead, never evidence.
-- `scripts/autopilot.sh` (launchd) runs each edition with Claude Code as a sequence of stage sub-agents, each in its own clean context: 00, H, 01, BB (baseline), MS (moves sweep), BU (board update), BF (forecasts), 07 (report), 08 (quality control).
+- Every day `scripts/autopilot.sh` (launchd) runs the graph refresh (stage G) on a lower-cost model.
+- Every two weeks it runs an edition with Claude Code as a sequence of stage sub-agents, each in its own clean context: 00, H, 01, BB (baseline), MS (moves sweep), BU (board update), BF (forecasts), 07 (report), 08 (quality control).
 - The autopilot publishes the site from `docs/`. A critical quality-control item blocks publication.
 
 Every stage records its provenance: framework version, methodology version, commit, prompt and model.
@@ -40,8 +43,13 @@ Every stage records its provenance: framework version, methodology version, comm
 | Command | What it does |
 |---|---|
 | `python3 tools/pipeline.py status` | state of the current edition and the exact next step |
-| `python3 -m tools.graph ties --tile POL` | the ties of a country in the world graph, with sources |
-| `python3 -m tools.graph history --metric gdp_usd --subject CHN` | a measure over time (also trade exposure: `--metric trade_exposure --subject CHN --object KEN --channel energy`) |
+| `python3 -m tools.graph tile POL` | everything the graph holds about a country, with sources, and what it does not hold yet |
+| `python3 -m tools.graph levers CHN AUS` | every relation, shared membership, flow and move between two actors |
+| `python3 -m tools.graph changes --since 2026-12-01` | what the graph learned since a date |
+| `python3 -m tools.graph responses <move id>` | the action-reaction chain around a move |
+| `python3 -m tools.graph coverage` | per country: what is recorded and when it was last reviewed |
+| `python3 -m tools.graph history --metric gdp_usd --subject CHN` | a measure over time (also trade: `--metric trade_value_usd --subject CHN --object KEN --channel energy`) |
+| `python3 -m tools.refine plan` | today's work list for the graph refresh |
 | `python3 -m tools.graph check` | re-validates every graph record (must print "graph OK") |
 | `python3 -m tools.graph index` then `sql "SELECT …"` | query the graph through a rebuildable SQLite index (a cache, not committed) |
 | `python3 -m tools.board status` / `build` / `maps` | board inputs, the computed board, the SVG maps |
@@ -55,19 +63,20 @@ Full procedure: **[RUNBOOK.md](RUNBOOK.md)**. Standing rules: **[CLAUDE.md](CLAU
 | Path | What it is |
 |---|---|
 | `methodology/` | `methodology_v2.0.md` (the World Board, in force from edition 05), v1.1 (edition 04), v1.0 (editions 01–03), and `methodology_changes.md` (every change, with versions) |
-| `world_graph/` | the world graph: nodes (actors, instruments, datasets), edges (ties), events (moves) and measures (strength, trade exposure), append-only JSONL, written only through `python3 -m tools.graph` and the data refreshes |
-| `world_board/` | tiles (`countries.csv`), rule weights, EU members, board snapshots (`board.csv`, append-only), latest board, maps; `legacy/` holds the frozen tables the graph replaced |
+| `world_graph/` | the world graph (schema 4): nodes, edges (relations), events (moves) and measures, append-only JSONL, written only through claims (`python3 -m tools.graph claim` / `promote`) and dataset ingest (`python3 -m tools.ingest`); `legacy/v3/` holds schema 3, frozen |
+| `staging/` | the claims refinement filed, with the decision on each (promoted or rejected, and why) |
+| `world_board/` | the board's rules and results: tiles (`countries.csv`), rule weights, instrument leads, board snapshots (`board.csv`, append-only), latest board, maps; `legacy/` holds the frozen tables the graph replaced |
 | `registry/` | questions, forecasts, resolutions, editions (append-only CSV) |
 | `editions/` | every edition: sweeps, board update, forecasts, report, quality control, provenance |
-| `prompts/` | stage instructions, e.g. BB, MS, BU, BF, `07_report_v2` (v2.0) and 00–08 (v1.x) |
-| `tools/` | `graph/` (world graph), `board/` (board data, camps, maps), `harvester/`, `pipeline.py`, `scores.py`, `site.py`, `registry_guard.py`, `autopilot.py`; Python standard library only |
+| `prompts/` | stage instructions, e.g. G (daily graph refresh), BB, MS, BU, BF, `07_report_v2` (v2.0) and 00–08 (v1.x) |
+| `tools/` | `harvester/` (news), `ingest/` (datasets), `refine/` (leads), `graph/` (store, claims, queries), `board/` (rules, camps, maps), `pipeline.py`, `scores.py`, `site.py`, `registry_guard.py`, `autopilot.py`; Python standard library only |
 | `docs/` | the public site and open data (GitHub Pages) |
 | `world_model/` | the methodology v1.1 world model (edition 04), kept for the record |
 
 ## Rules that are never broken
 
 1. **Append-only.** The registry, the board snapshots and the world graph are never edited; git confirms it (`tools/registry_guard.py`).
-2. **Only sourced moves change the board.** A computed camp is never changed by hand; a wrong result is fixed in the sourced inputs or the rules.
+2. **Only sourced moves change the board.** A computed camp is never changed by hand; a wrong result is fixed in the sourced facts or the rules. The graph holds facts; the rules are in `tools/board/` and `world_board/`.
 3. **Method frozen for a quarter.** Changes go through the quarterly review and are versioned, so improvements can be told apart from luck.
 
 ## Requirements (to run your own series)

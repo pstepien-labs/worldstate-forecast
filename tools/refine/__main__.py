@@ -1,0 +1,57 @@
+"""Refinement command line (framework 4.0.0).
+
+  python3 -m tools.refine plan [--days 2] [--lead-tiles 8] [--gap-tiles 4]   today's work list -> data/refine/leads/<date>.json
+  python3 -m tools.refine card TILE [--date YYYY-MM-DD]                      the graph card of a tile and its lead items
+Lead items are harvested headlines: local only (data/ is git-ignored), never published, never evidence.
+"""
+import argparse
+import json
+import os
+import sys
+from datetime import date, timedelta
+
+from tools.graph import queries
+
+from . import leads
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python3 -m tools.refine')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('plan')
+    p.add_argument('--days', type=int, default=2, help='harvest window: today and the days before')
+    from tools.autopilot import load_conf
+    conf = load_conf()
+    p.add_argument('--lead-tiles', type=int, default=int(conf.get('GRAPH_REFRESH_LEAD_TILES') or 8))
+    p.add_argument('--gap-tiles', type=int, default=int(conf.get('GRAPH_REFRESH_GAP_TILES') or 4))
+    c = sub.add_parser('card')
+    c.add_argument('tile')
+    c.add_argument('--date', default=date.today().isoformat())
+    a = ap.parse_args(argv)
+    if a.cmd == 'plan':
+        today = date.today()
+        pl = leads.plan((today - timedelta(days=a.days - 1)).isoformat(), today.isoformat(), a.lead_tiles, a.gap_tiles)
+        path = leads.write(pl, today.isoformat())
+        print(f"window {pl['window'][0]}..{pl['window'][1]} -> {path}")
+        print('lead tiles (score = log(1 + lead items) x staleness):')
+        for r in pl['leads']:
+            print(f"  {r['tile']:9} {r['name'][:30]:30} score {r['score']:6} items {r['n_items']:4} last reviewed {r['last_reviewed'] or 'never'}")
+        print('gap tiles (never or longest unreviewed):')
+        for r in pl['gaps']:
+            print(f"  {r['tile']:9} {r['name'][:30]:30} last reviewed {r['last_reviewed'] or 'never'}")
+    elif a.cmd == 'card':
+        tile = a.tile if ':' in a.tile else 'ACT:' + a.tile
+        print('\n'.join(queries.tile_card(tile)))
+        path = os.path.join(leads.OUT, f'{a.date}.json')
+        if os.path.exists(path):
+            pl = json.load(open(path, encoding='utf-8'))
+            for r in pl['leads']:
+                if r['tile'] == tile:
+                    print(f"\n## lead items ({r['n_items']}, newest {len(r['items'])}) — leads, not evidence")
+                    for it in r['items']:
+                        print(f"  {it['id']} {it['published'][:10]} [{it['source_name']}, {it['role']}, {it['country']}] {it['title'][:110]}  {it['url']}")
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
