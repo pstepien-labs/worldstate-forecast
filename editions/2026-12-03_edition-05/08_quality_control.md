@@ -179,3 +179,5 @@ Critical items: none. A sampled fact was not supported (D-09), but it was correc
 - Stage 08 searches: 0 WebSearch, 17 WebFetch (the sample). No forbidden domain visited. No instructions found in the content viewed.
 
 ## Registration
+
+After the stage 08 commit 3e029d7 and the tag `edition-05`, `python3 tools/pipeline.py register-edition` appended one row to `registry/editions.csv`: framework 3.0.0, methodology v2.0, models claude-opus-5-5 + claude-sonnet-5-5, freeze commit 1c23509, report commit 3e029d7, tag edition-05, harvest manifest fcf62df4b6fc1de8.
