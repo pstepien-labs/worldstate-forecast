@@ -1,16 +1,16 @@
 {
  "edition": "05",
  "state_date": "2026-12-03",
- "edition_closed": false,
- "next_stage": "/gMS G2",
- "earliest_next_edition": null,
- "last_result": "2026-12-03 21:51 limit exit 1 (limit)",
+ "edition_closed": true,
+ "next_stage": null,
+ "earliest_next_edition": "2026-12-17",
+ "last_result": "2026-12-04 03:28 ok AUTOPILOT: complete edition-05",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 0,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-03T20:51:47Z · sources ok 214/233 · failing 1 · items 295428",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-04T02:28:10Z · sources ok 212/233 · failing 1 · items 296637",
  "framework_version": "3.0.0",
- "updated": "2026-12-03T20:51:48Z"
+ "updated": "2026-12-04T02:28:12Z"
 }
