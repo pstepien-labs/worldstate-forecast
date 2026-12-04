@@ -10,7 +10,7 @@
  "waiting_for_user": 0,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-04T22:15:56Z · sources ok 214/233 · failing 2 · items 301098",
- "framework_version": "4.0.0",
- "updated": "2026-12-04T22:15:57Z"
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-04T23:16:04Z · sources ok 214/233 · failing 1 · items 301239",
+ "framework_version": "4.1.0",
+ "updated": "2026-12-04T23:16:05Z"
 }
