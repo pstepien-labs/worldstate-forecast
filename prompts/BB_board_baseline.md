@@ -12,6 +12,15 @@ Read first: `methodology/methodology_v2.0.md` §1–§3 and §14, `world_board/w
 4. **Trainers, advisers, contractors** (`indicator = trainers`, value 1): a foreign military training mission or private military contractors present in the last 12 months.
 5. **Joint exercises** (`indicator = exercises`, value 1): bilateral or small-group exercises with a player in the last 12 months.
 6. **Arms** (`indicator = arms`, value = the supplier's share 0–1): keep the SIPRI rows. For tiles not among the 40 largest recipients, add the main supplier only where a primary or authoritative source gives the share or clearly names the dominant supplier (value 0.5 when only "main supplier" is known).
+6a. **Economic alignment ties** (`world_board/curated/economic_ties.csv`, same columns; methodology v2.0 §3.2 as amended 04.12.2026). These record which economic camp a tile acts with, not who holds leverage over it. EU members are the EU camp by rule and need no rows. For every other tile of your group, record:
+   - `customs_union`: membership of a customs union or single market led by a player, e.g. the Eurasian Economic Union (RUS) or the GCC customs union (SAU). Source: the union's official member list.
+   - `currency`: a currency pegged to a player's currency or replaced by it, e.g. dollarisation or a USD peg (USA), or a CFA franc or EUR peg (EU). Source: the IMF AREAER classification or the central bank.
+   - `sanctions`: the tile joined a player's sanctions regime against a rival, e.g. adopted the EU or US sanctions on Russia. Source: the tile's official gazette, or the EU's list of aligned third countries.
+   - `fta`: a free-trade agreement in force with the player. Source: the WTO RTA database, or the player's trade ministry.
+   - `payments`: the tile uses CIPS (CHN) or SPFS (RUS) as an alternative network, or is cut off from SWIFT. Source: an official participant list or the central bank.
+   - `bloc`: membership of an economic bloc a player leads, e.g. BRICS or SCO (CHN), from the bloc's official member list.
+   
+   Prefer one official list that covers many tiles at once.
 7. **Power projection** (`world_board/curated/power_projection.csv`, only for the about 15 states with any expeditionary capability): score 0–1 from aircraft carriers, overseas bases and long-range expeditionary capability, each component named and sourced.
 8. **Attributes** (`world_board/countries.csv`):
    - confirm or clear the `split` flag, with a one-line `split_note` and a source in `notes`;

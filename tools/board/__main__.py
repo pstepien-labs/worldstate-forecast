@@ -38,7 +38,7 @@ def cmd_status(_):
 def cmd_check(_):
     ids = {r['iso3'] for r in read_csv(wb_path('countries.csv'))} | {'EU'}
     bad, warn = [], []
-    for name in ('security_ties.csv', 'eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
+    for name in ('security_ties.csv', 'economic_ties.csv', 'eu_members.csv', 'nuclear.csv', 'power_projection.csv'):
         for i, r in enumerate(read_csv(wb_path('curated', name)), 2):
             if not (r.get('source_url') or '').startswith('http'):
                 bad.append(f'{name}:{i} no source URL')

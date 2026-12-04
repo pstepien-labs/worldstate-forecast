@@ -31,7 +31,7 @@ Collects the **moves** of the window `PERIOD_FROM`–`STATE_DATE` (`editions/CUR
    - `decisive`: Y only for the decisive moves of §3.5;
    - `effect`: the tie it changes, e.g. "RUS bases on MLI: added" or "CHN share of KEN finance: up";
    - `sources`: primary or two independent sources, `|`-separated URLs.
-4. **Keep the structural ties current.** When a move adds or ends a tie that `world_board/curated/security_ties.csv` records (treaty, bases, trainers, exercises), append the new row with `verified = Y`, its source and the move ID in `notes`. For an ended tie, append a row with `value = 0` and the move ID; the build counts the latest row. Never delete rows.
+4. **Keep the structural ties current.** When a move adds or ends a tie that `world_board/curated/security_ties.csv` records (treaty, bases, trainers, exercises), or that `economic_ties.csv` records (customs union, currency, sanctions, FTA, payments, bloc), append the new row with `verified = Y`, its source and the move ID in `notes`. For an ended tie, append a row with `value = 0` and the move ID; the build counts the latest row. Never delete rows.
 5. **Disputed moves:** give both versions, one line each, with sources from both sides. Record the move only if its execution is confirmed by both sides or by an independent source.
 
 ## Output

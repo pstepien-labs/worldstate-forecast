@@ -24,3 +24,10 @@ min_leverage;0.002;3.2;total leverage below this does not make an economic patro
 patron_ratio;2.0;3.1-3.2;a tie without a binding instrument (treaty, bases) makes a patron only if the patron's military weight (economic: GDP) is at least this multiple of the client's
 use_concentration;0;3.2;1 = multiply leverage by the normalised world-supply concentration of the channel; 0 (default since 03.12.2026) = channel weight only through k_c
 min_projection_rows;5;3.1;the power-projection score counts only when at least this many states have a score (otherwise its 0.3 weight goes to spending and forces)
+eco_customs_union;40;3.2;economic camp: customs union or single market with the player (binding)
+eco_currency;25;3.2;economic camp: currency pegged to the player's currency or replaced by it (binding)
+eco_sanctions;25;3.2;economic camp: joins the player's sanctions regime against a rival
+eco_fta;20;3.2;economic camp: free-trade agreement in force with the player
+eco_payments;15;3.2;economic camp: uses the player's payment system (CIPS, SPFS) as an alternative, or is cut off from the other side's
+eco_bloc;10;3.2;economic camp: member of an economic bloc the player leads (e.g. BRICS, SCO)
+min_tie_economic;10;3.2;economic alignment ties below this many points do not make a patron

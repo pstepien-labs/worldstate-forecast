@@ -8,7 +8,12 @@ Computes this edition's board from the structural ties and the moves, and explai
 2. `python3 -m tools.board build --edition <NR>`, then `python3 -m tools.board maps --edition <NR>`. Snapshots are append-only: never edit `world_board/board.csv`.
 3. **Shifts.** From `world_board/board_latest.json`, every tile with a non-empty `change`: the old and new patron or firmness, and the move or moves that caused it (`world_board/moves.csv`, this edition), with their sources. A change with no move behind it (e.g. structural data refreshed by stage BB) is labelled "structural update", not a shift.
 4. **Swing board.** The tiles with firmness 0–1 or a challenger. For the 10 most likely to move next, give one line each: which player is gaining, through which lever, and which move would decide it.
-5. **Scoreboard.** Camp shares for security (military weight, number of tiles) and economy (GDP reach, number of tiles), plus net economic power, compared with the previous edition when there is one.
+5. **Scoreboard.** Three views, compared with the previous edition when there is one:
+   - security camps: military weight and number of tiles;
+   - economic camps (alignment): GDP reach and number of tiles;
+   - leverage: for each holder, the number of tiles where it holds the biggest leverage, and its GDP reach. One map per holder (CHN, USA, EU, RUS).
+   
+   Keep alignment and leverage apart in the text: a tile can be in one economic camp while another player could hurt it most (e.g. Australia).
 6. **Plausibility check.** List every tile whose computed camp looks wrong against well-established fact, with the reason (e.g. "a treaty missing from curated ties"). This is the input for the next stage BB or the quarterly review. **Never change the result by hand.**
 
 ## Output

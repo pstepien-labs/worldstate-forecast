@@ -1,0 +1,8 @@
+﻿tile;player;indicator;value;source_url;date;verified;notes
+# indicator: customs_union | currency | sanctions | fta | payments | bloc (methodology v2.0 §3.2, amendment 04.12.2026). One row per fact with its source; stage BB completes this table. Only verified=Y rows count. EU members are the EU camp by rule and need no rows.
+ARM;RUS;customs_union;1;https://eec.eaeunion.org/en/;2026-12-04;Y;"Eurasian Economic Union member (customs union); member list on the official EEC site, checked 04.12.2026"
+BLR;RUS;customs_union;1;https://eec.eaeunion.org/en/;2026-12-04;Y;"Eurasian Economic Union member (customs union); member list on the official EEC site, checked 04.12.2026"
+KAZ;RUS;customs_union;1;https://eec.eaeunion.org/en/;2026-12-04;Y;"Eurasian Economic Union member (customs union); member list on the official EEC site, checked 04.12.2026"
+KGZ;RUS;customs_union;1;https://eec.eaeunion.org/en/;2026-12-04;Y;"Eurasian Economic Union member (customs union); member list on the official EEC site, checked 04.12.2026"
+MEX;USA;fta;1;https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement;2026-12-04;Y;"USMCA in force; USTR page checked 04.12.2026"
+CAN;USA;fta;1;https://ustr.gov/trade-agreements/free-trade-agreements/united-states-mexico-canada-agreement;2026-12-04;Y;"USMCA in force; USTR page checked 04.12.2026"

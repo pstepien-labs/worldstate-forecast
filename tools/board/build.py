@@ -64,15 +64,13 @@ def military_weight(tile_ids, p=None):
     return {t: v / s for t, v in mw.items()}
 
 
-def security_ties(tile_ids, p=None):
-    """tile -> {player: points} from curated/security_ties.csv (verified rows only)."""
-    p = p or params()
-    pts = {'treaty': p.get('sec_treaty', 40), 'bases': p.get('sec_bases', 25), 'arms': p.get('sec_arms', 25),
-           'trainers': p.get('sec_trainers', 10), 'exercises': p.get('sec_exercises', 5), 'mnna': p.get('sec_mnna', 20)}
+def _ties(fname, pts, tile_ids):
+    """tile -> {player: points} and (tile, player) -> indicators, from a curated, sourced tie table.
+    Only verified rows count; a later row for the same (tile, player, indicator) supersedes (value 0 ends a tie)."""
     ties = defaultdict(lambda: defaultdict(float))
     flags = defaultdict(set)
-    latest = {}  # (tile, player, indicator) -> last verified row: a later row (e.g. value 0 after a move) supersedes
-    for r in read_csv(wb_path('curated', 'security_ties.csv')):
+    latest = {}
+    for r in read_csv(wb_path('curated', fname)):
         if r.get('verified', 'Y').upper() != 'Y':
             continue
         t, pl, ind = r.get('tile'), r.get('player'), r.get('indicator')
@@ -82,9 +80,30 @@ def security_ties(tile_ids, p=None):
         v = fnum(r.get('value'), 1.0)
         if v <= 0:
             continue
-        ties[t][pl] += pts[ind] * (v if ind == 'arms' else 1.0)
+        ties[t][pl] += pts[ind] * (v if ind in ('arms',) else 1.0)
         flags[(t, pl)].add(ind)
     return ties, flags
+
+
+def security_ties(tile_ids, p=None):
+    """Security ties (spec §3.1) from curated/security_ties.csv."""
+    p = p or params()
+    pts = {'treaty': p.get('sec_treaty', 40), 'bases': p.get('sec_bases', 25), 'arms': p.get('sec_arms', 25),
+           'trainers': p.get('sec_trainers', 10), 'exercises': p.get('sec_exercises', 5), 'mnna': p.get('sec_mnna', 20)}
+    return _ties('security_ties.csv', pts, tile_ids)
+
+
+ECON_BINDING = {'customs_union', 'currency'}
+
+
+def economic_ties(tile_ids, p=None):
+    """Economic alignment ties (spec §3.2, amendment 04.12.2026) from curated/economic_ties.csv: a shared economic
+    camp, i.e. countries that act together economically, not who holds leverage."""
+    p = p or params()
+    pts = {'customs_union': p.get('eco_customs_union', 40), 'currency': p.get('eco_currency', 25),
+           'sanctions': p.get('eco_sanctions', 25), 'fta': p.get('eco_fta', 20), 'payments': p.get('eco_payments', 15),
+           'bloc': p.get('eco_bloc', 10)}
+    return _ties('economic_ties.csv', pts, tile_ids)
 
 
 def leverage(tile_ids, p=None):
@@ -142,6 +161,7 @@ def compute(edition, prev=None, decisive=None, p=None):
     ids = {r['iso3'] for r in tl}
     eu = eu_members()
     sec, flags = security_ties(ids, p)
+    eco, eflags = economic_ties(ids, p)
     lev = leverage(ids, p)
     # A tie without a binding instrument (treaty, bases; customs union for the economy) makes a patron only if the
     # patron is clearly stronger than the client (weights.csv patron_ratio): buying arms from a power, or trading
@@ -159,12 +179,17 @@ def compute(edition, prev=None, decisive=None, p=None):
             if {'treaty', 'bases'} & flags.get((tile, player), set()):
                 return mw.get(player, 0) > mw.get(tile, 0)
             return mw.get(player, 0) >= ratio * mw.get(tile, 0)
-        return gdp.get(player, 0) >= ratio * gdp.get(tile, 0)
+        if dim == 'economic':
+            if ECON_BINDING & eflags.get((tile, player), set()):
+                return gdp.get(player, 0) > gdp.get(tile, 0)
+            return gdp.get(player, 0) >= ratio * gdp.get(tile, 0)
+        return True  # leverage: any holder counts, whatever its size (Korea can hurt Australia)
     prev, decisive = prev or {}, decisive or {}
     split = {r['iso3'] for r in tl if (r.get('split') or '').upper() == 'Y'}
     rows = []
-    for dim, ties in (('security', sec), ('economic', lev)):
-        minimum = p.get('min_tie_security', 10) if dim == 'security' else p.get('min_leverage', 0.002)
+    for dim, ties in (('security', sec), ('economic', eco), ('leverage', lev)):
+        minimum = {'security': p.get('min_tie_security', 10), 'economic': p.get('min_tie_economic', 10),
+                   'leverage': p.get('min_leverage', 0.002)}[dim]
         patrons, tmp = {}, {}
         for t in sorted(ids):
             d = {k: v for k, v in ties.get(t, {}).items() if v > 0 and strong_enough(dim, t, k)}
@@ -174,7 +199,8 @@ def compute(edition, prev=None, decisive=None, p=None):
                 top, second = _rank(d, mw if dim == 'security' else gdp)
                 if top[1] < minimum:
                     top = ('NONE', top[1])
-                locked = dim == 'security' and {'treaty', 'bases'} <= flags.get((t, top[0]), set())
+                locked = ((dim == 'security' and {'treaty', 'bases'} <= flags.get((t, top[0]), set()))
+                          or (dim == 'economic' and 'customs_union' in eflags.get((t, top[0]), set())))
             cand = top[0]
             pr = prev.get((t, dim))
             challenger, streak, change, mv = '', 0, '', ''
@@ -195,15 +221,16 @@ def compute(edition, prev=None, decisive=None, p=None):
         leaders = {b for b in (_bloc(pa, patrons) for pa in patrons.values() if pa != 'NONE')}
         for t, x in tmp.items():
             top, second = x['top'], x['second']
-            firm = _firmness(top, second, p, x['locked'], econ=dim == 'economic')
+            firm = _firmness(top, second, p, x['locked'], econ=dim == 'leverage')
             if t in split:  # spec §2/§3.4: a split tile is contested (edition 05: MMR, SOM, YEM showed 1-2)
                 firm = 0
-            if patrons[t] == 'NONE' and t in leaders:  # a camp leader with no patron of its own: its own camp
+            if dim != 'leverage' and patrons[t] == 'NONE' and t in leaders:  # a camp leader with no patron: its own camp
                 patrons[t], top, firm = t, (t, 0.0), 3
             pr = prev.get((t, dim))
             ch = x['change'] or (f"firmness {pr['firmness']}->{firm}" if pr and pr['patron'] == patrons[t] and str(pr['firmness']) != str(firm) else '')
             rows.append({'edition': edition, 'tile': t, 'dimension': dim, 'patron': patrons[t],
-                         'bloc': (t if patrons[t] == t else _bloc(patrons[t], patrons)) if patrons[t] != 'NONE' else 'NONE', 'firmness': firm,
+                         'bloc': ((patrons[t] if dim == 'leverage' else (t if patrons[t] == t else _bloc(patrons[t], patrons)))
+                                  if patrons[t] != 'NONE' else 'NONE'), 'firmness': firm,
                          'top_tie': round(top[1], 6), 'second': second[0], 'second_tie': round(second[1], 6),
                          'margin': round(top[1] / second[1], 3) if second[1] > 0 else '', 'challenger': x['challenger'],
                          'challenger_streak': x['streak'], 'change': ch, 'moves': x['moves']})
@@ -215,7 +242,11 @@ def previous_snapshot():
     if not rows:
         return None, {}
     last = max(rows, key=lambda r: r['edition'])['edition']
-    return last, {(r['tile'], r['dimension']): r for r in rows if r['edition'] == last}
+    prev = {(r['tile'], r['dimension']): r for r in rows if r['edition'] == last}
+    # a snapshot from before the split of 04.12.2026 (no 'leverage' rows) used 'economic' for leverage: not comparable
+    if not any(d == 'leverage' for _t, d in prev):
+        prev = {k: v for k, v in prev.items() if k[1] != 'economic'}
+    return last, prev
 
 
 def decisive_moves(since_edition):
@@ -237,8 +268,11 @@ def scoreboard(rows, p=None):
     gdp = {t: fnum(st.get(t, {}).get('gdp_usd')) for t in ids}
     tg = sum(gdp.values()) or 1
     out = {'security': defaultdict(lambda: {'tiles': 0, 'military_weight': 0.0}),
-           'economic': defaultdict(lambda: {'tiles': 0, 'gdp_reach': 0.0})}
+           'economic': defaultdict(lambda: {'tiles': 0, 'gdp_reach': 0.0}),
+           'leverage': defaultdict(lambda: {'tiles': 0, 'gdp_reach': 0.0})}
     for r in rows:
+        if r['dimension'] not in out:
+            continue
         c = out[r['dimension']][r['bloc']]
         c['tiles'] += 1
         if r['dimension'] == 'security':
@@ -258,6 +292,7 @@ def scoreboard(rows, p=None):
             nep[EU if b in eu else b] -= v * share_b
     return {'security': {k: dict(v) for k, v in out['security'].items()},
             'economic': {k: dict(v) for k, v in out['economic'].items()},
+            'leverage': {k: dict(v) for k, v in out['leverage'].items()},
             'net_economic_power': dict(sorted(nep.items(), key=lambda kv: -kv[1])[:20]),
             'military_weight_top': dict(sorted(mw.items(), key=lambda kv: -kv[1])[:20])}
 

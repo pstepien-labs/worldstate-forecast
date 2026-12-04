@@ -150,16 +150,45 @@ def board_section():
     out_dir = os.path.join(ROOT, 'docs', 'board')
     os.makedirs(out_dir, exist_ok=True)
     imgs = []
+    provisional = 'leverage_view' in b  # edition 05: economic rows were leverage-based; alignment camps from edition 06
+    lev_rows = b.get('leverage_view') or [t for t in tiles if t['dimension'] == 'leverage']
     for dim, label in (('security', 'Security camps'), ('economic', 'Economic camps')):
+        if dim == 'economic' and provisional:
+            imgs.append(f'<p class="ledger-note">{e(b.get("economic_note", ""))}</p>')
+            continue
         src = os.path.join(ROOT, 'world_board', 'maps', f'{dim}_{ed}.svg')
         if os.path.exists(src):
             shutil.copy(src, os.path.join(out_dir, f'{dim}.svg'))
             imgs.append(f'<figure style="margin:18px 0"><img src="board/{dim}.svg" alt="{label}, edition {e(ed)}" style="width:100%;height:auto"></figure>')
+    small = []
+    for holder, label in (('CHN', 'China'), ('USA', 'the US'), ('EU', 'the EU'), ('RUS', 'Russia')):
+        src = os.path.join(ROOT, 'world_board', 'maps', f'leverage_{holder}_{ed}.svg')
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(out_dir, f'leverage_{holder}.svg'))
+            n = sum(1 for t in lev_rows if t.get('patron') == holder)
+            small.append(f'<figure style="margin:0"><img src="board/leverage_{holder}.svg" alt="Countries where {label} holds the biggest economic leverage" style="width:100%;height:auto">'
+                         f'<figcaption style="font-size:0.9rem;margin-top:4px"><b>{e(label[0].upper() + label[1:])}</b> could hurt {n} countries most</figcaption></figure>')
+    if small:
+        imgs.append('<h3 style="margin-top:24px">Who could hurt whom: biggest economic leverage, by holder</h3>'
+                    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">' + ''.join(small) + '</div>')
     camp = lambda c: {'USA': 'US camp', 'CHN': 'China camp', 'RUS': 'Russia camp', 'EU': 'EU camp', 'NONE': 'non-aligned'}.get(c, names.get(c, c) + ' bloc')
     sb = b.get('scoreboard', {})
     rows = []
-    for dim, key, lab in (('security', 'military_weight', 'military weight'), ('economic', 'gdp_reach', 'GDP reach')):
+    if provisional:  # leverage counts from the derived view; economic alignment camps from edition 06
+        lev_sb = {}
+        st_gdp = {}
+        for t in lev_rows:
+            lev_sb.setdefault(t['patron'], {'tiles': 0})['tiles'] += 1
+        sb = dict(sb, economic={}, leverage={k: {'tiles': v['tiles'], 'gdp_reach': 0.0} for k, v in lev_sb.items() if k != 'NONE'})
+    for dim, key, lab in (('security', 'military_weight', 'military weight'), ('economic', 'gdp_reach', 'GDP reach'),
+                          ('leverage', 'tiles', 'countries')):
         for c, v in sorted(sb.get(dim, {}).items(), key=lambda kv: -kv[1].get(key, 0)):
+            if dim == 'leverage':
+                if c in ('NONE',) or v.get('tiles', 0) < 5:
+                    continue
+                rows.append(f'<tr><td class="k">leverage</td><td>{e(names.get(c, c) if c not in ("USA", "CHN", "RUS", "EU") else {"USA": "US", "CHN": "China", "RUS": "Russia", "EU": "EU"}[c])}</td>'
+                            f'<td class="mono" data-label="Share">biggest holder over</td><td class="mono" data-label="Countries">{v.get("tiles", 0)}</td></tr>')
+                continue
             if v.get(key, 0) < 0.005 and c != 'NONE':
                 continue
             rows.append(f'<tr><td class="k">{e(dim)}</td><td>{e(camp(c))}</td><td class="mono" data-label="Share">{v.get(key, 0) * 100:.1f}% {lab}</td>'
@@ -168,9 +197,12 @@ def board_section():
              + ''.join(rows) + '</tbody></table></div>') if rows else ''
     shifts = [t for t in tiles if t.get('change') and 'structural' not in t.get('change', '')]
     sh = ''.join(f'<li><b>{e(names.get(t["tile"], t["tile"]))}</b> ({e(t["dimension"])}): {e(t["change"])}</li>' for t in shifts[:12])
-    swing = sorted([t for t in tiles if str(t.get('firmness')) in ('0', '1') and t.get('patron') not in ('NONE', '')],
-                   key=lambda t: (int(t['firmness']), t['tile']))[:12]
-    sw = ', '.join(e(names.get(t['tile'], t['tile'])) for t in swing)
+    swing_ids = []
+    for t in sorted([t for t in tiles if t['dimension'] == 'security' and str(t.get('firmness')) in ('0', '1')
+                     and t.get('patron') not in ('NONE', '')], key=lambda t: (int(t['firmness']), t['tile'])):
+        if t['tile'] not in swing_ids:
+            swing_ids.append(t['tile'])
+    sw = ', '.join(e(names.get(x, x)) for x in swing_ids[:12])
     return (''.join(imgs) + table
             + (f'<p style="margin-top:16px"><b>Shifts in edition {e(ed)}:</b></p><ul>{sh}</ul>' if sh else
                f'<p class="ledger-note">Edition {e(ed)} is the baseline: no shifts yet. From the next edition, every move that changes a country\'s camp is listed here with its sources.</p>')

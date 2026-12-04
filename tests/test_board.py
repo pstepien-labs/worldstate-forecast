@@ -95,6 +95,15 @@ class BoardTest(unittest.TestCase):
         write_csv(os.path.join(self.d, 'curated', 'power_projection.csv'), ['iso3', 'score'], [{'iso3': 'USA', 'score': 1}])
         self.assertAlmostEqual(build.military_weight(ids)['USA'], without['USA'])  # one row is ignored
 
+    def test_pre_split_economic_rows_are_not_a_previous_state(self):
+        write_csv(os.path.join(self.d, 'board.csv'), build.BOARD_HDR,
+                  [{'edition': '05', 'tile': 'KEN', 'dimension': 'economic', 'patron': 'CHN', 'bloc': 'CHN', 'firmness': 2},
+                   {'edition': '05', 'tile': 'KEN', 'dimension': 'security', 'patron': 'USA', 'bloc': 'USA', 'firmness': 2}])
+        last, prev = build.previous_snapshot()
+        self.assertEqual(last, '05')
+        self.assertIn(('KEN', 'security'), prev)
+        self.assertNotIn(('KEN', 'economic'), prev)
+
     def test_nested_bloc_follows_the_patron_chain(self):
         self.ties.append({'tile': 'KEN', 'player': 'FRA', 'indicator': 'bases', 'value': 1})
         self._write_ties()
@@ -107,11 +116,20 @@ class BoardTest(unittest.TestCase):
         s = self.sec(build.compute('05'))
         self.assertEqual(s['MLI']['patron'], 'FRA')              # Russia's bases ended: France's trainers remain
 
-    def test_economic_eu_members_and_eu_as_one_player(self):
-        e = {r['tile']: r for r in build.compute('05') if r['dimension'] == 'economic'}
-        self.assertEqual((e['POL']['patron'], e['POL']['firmness']), ('EU', 3))
-        self.assertEqual(e['KEN']['patron'], 'CHN')               # 0.3 vs EU (FRA+DEU) 0.2
-        self.assertEqual(e['KEN']['second'], 'EU')
+    def test_economic_camp_from_alignment_and_leverage_as_its_own_view(self):
+        write_csv(os.path.join(self.d, 'curated', 'economic_ties.csv'), TIE_HDR, [
+            dict(tile='KEN', player='USA', indicator='fta', value=1, source_url='https://example.invalid', date='2026-12-01', verified='Y'),
+            dict(tile='PAK', player='CHN', indicator='customs_union', value=1, source_url='https://example.invalid', date='2026-12-01', verified='Y')])
+        rows = build.compute('05')
+        e = {r['tile']: r for r in rows if r['dimension'] == 'economic'}
+        lv = {r['tile']: r for r in rows if r['dimension'] == 'leverage'}
+        self.assertEqual((e['POL']['patron'], e['POL']['firmness']), ('EU', 3))   # EU members: EU camp by rule
+        self.assertEqual(e['KEN']['patron'], 'USA')               # aligned with the US (FTA) ...
+        self.assertEqual(lv['KEN']['patron'], 'CHN')              # ... while China holds the most leverage over it
+        self.assertEqual(lv['KEN']['bloc'], 'CHN')                # leverage is direct: no chaining
+        self.assertEqual(lv['KEN']['second'], 'EU')               # EU members' leverage summed (FRA + DEU)
+        self.assertEqual((e['PAK']['patron'], e['PAK']['firmness']), ('CHN', 3))  # customs union = locked
+        self.assertEqual(e['DEU']['bloc'], 'EU')
 
     def test_change_needs_margin_in_two_editions_or_a_decisive_move(self):
         prev = {('MLI', 'security'): {'patron': 'FRA', 'firmness': '1', 'challenger': '', 'challenger_streak': '0'}}

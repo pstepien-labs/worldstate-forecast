@@ -265,3 +265,16 @@ The autopilot and its stages are restated for this cadence as the last step of t
 - **Forecasts.** One forecasting session per edition gives the official forecast, recorded as run `AGG_RT` so that the scoring tools and the site need no change. The v1.x lenses (A, B, C, B2) and the red team are retired for v2.0 editions. Forecasts of v1.x questions are not renewed; they keep their last official forecast until resolved.
 - **Tools.** `python3 -m tools.board` (base, trade, leverage, build, maps, status, check); parameters in `world_board/weights.csv`; curated, sourced inputs in `world_board/curated/`.
 - **Substitutability (03.12.2026).** The world-supply concentration term (1 − r) is computed and stored, but it is not applied by default (`use_concentration = 0`). As one constant per channel, it worked as a hidden channel weight, about 3 times higher for technology and materials than for energy and markets. In the dry run that locked Japan, South Korea, Australia and the UK into the China camp and left Mexico with no camp. Channels are weighted only by k_c until a supplier-specific measure of how hard a supplier is to replace is built. Gap: India, Belarus and Cuba have no reported Comtrade data for 2023; filling from the exporters' side is planned.
+- **Economic camps and leverage are two views (owner decision 04.12.2026; from edition 06).**
+  - **Economic camp = alignment:** countries that act together economically against the rest, as the EU does. Computed like the security camps, from sourced and binding ties in `world_board/curated/economic_ties.csv`:
+    - customs union or single market, 40 points, binding;
+    - currency pegged to or replaced by a player's currency, 25, binding;
+    - joining a player's sanctions regime against a rival, 25;
+    - free-trade agreement in force, 20;
+    - payment-system alignment (CIPS, SPFS, or cut off from SWIFT), 15;
+    - membership of a player-led economic bloc, 10.
+    
+    The patron must be the stronger party (GDP), and the EU rule stands.
+  - **Leverage = exposure:** who could hurt a country most, from the pairwise leverage of §3.2. It is a third dimension (`leverage`) with no strength rule and no chaining, shown as one map per holder (China, the US, the EU, Russia) and counted per holder in the scoreboard.
+  - **Edition 05** computed its economic map from leverage. Its snapshot is unchanged, and the site shows its leverage maps with a note.
+

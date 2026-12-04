@@ -96,16 +96,66 @@ def render(dimension, board_rows, names, title):
     return '\n'.join(parts)
 
 
+HOLDER_LABEL = {'CHN': 'China', 'USA': 'the US', 'EU': 'the EU', 'RUS': 'Russia'}
+
+
+def render_leverage(holder, board_rows, names, title):
+    """One holder per map (spec §4, amendment 04.12.2026): countries where `holder` holds the biggest economic
+    leverage, i.e. could hurt them most. Single hue (the holder's), shade = how far ahead of the second holder."""
+    geo = json.load(open(wb_path('geo', 'ne_110m_admin_0_countries.geojson'), encoding='utf-8'))
+    rows = {r['tile']: r for r in board_rows if r['dimension'] == 'leverage'}
+    hue = HUE.get(holder, OTHER)
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H + TOP + 84}" role="img" aria-label="{_esc(title)}" '
+             f'font-family="system-ui, -apple-system, Segoe UI, sans-serif">',
+             f'<rect width="{W}" height="{H + TOP + 84}" fill="{SURFACE}"/>',
+             f'<text x="12" y="22" font-size="17" font-weight="600" fill="#0b0b0b">{_esc(title)}</text>']
+    n = 0
+    for f in geo['features']:
+        code = f['properties'].get('ADM0_A3')
+        if code == 'ATA':
+            continue
+        tile = NE_TO_TILE.get(code, code)
+        r = rows.get(tile)
+        d = _path(f['geometry'])
+        if r and r['patron'] == holder:
+            n += 1
+            firm = int(r['firmness'] or 0)
+            tip = (f"{names.get(tile, tile)}: biggest leverage held by {HOLDER_LABEL.get(holder, holder)}"
+                   + (f", ahead of {names.get(r['second'], r['second'])}" if r.get('second') else '') + f" (strength {firm})")
+            parts.append(f'<g><title>{_esc(tip)}</title><path d="{d}" fill="{hue}" fill-opacity="{OPACITY[firm]}" stroke="{SURFACE}" stroke-width="0.6"/></g>')
+        else:
+            label = 'no data' if not r else f"biggest leverage held by {names.get(r['patron'], r['patron'])}"
+            parts.append(f'<path d="{d}" fill="{NONE}" stroke="{SURFACE}" stroke-width="0.6"><title>{_esc(names.get(tile, tile))}: {_esc(label)}</title></path>')
+    y = H + TOP + 30
+    parts.append(f'<rect x="12" y="{y - 11}" width="14" height="14" rx="2" fill="{hue}"/>'
+                 f'<text x="32" y="{y}" font-size="13" fill="#0b0b0b">{n} countries where {_esc(HOLDER_LABEL.get(holder, holder))} could hurt them most</text>')
+    parts.append(f'<text x="12" y="{y + 22}" font-size="12" fill="{INK}">Leverage = dependence on supplies or a market that is hard to replace '
+                 f'(energy, critical materials, technology, food, export market).</text>')
+    parts.append(f'<text x="12" y="{y + 38}" font-size="12" fill="{INK}">Shade = lead over the next holder. Exposure, not alignment. '
+                 f'For EU members, only holders outside the EU count.</text>')
+    parts.append('</svg>')
+    return '\n'.join(parts)
+
+
 def write_maps(edition, out_dir=None):
     latest = json.load(open(wb_path('board_latest.json'), encoding='utf-8'))
     out_dir = out_dir or wb_path('maps')
     os.makedirs(out_dir, exist_ok=True)
     paths = []
-    for dim, title in (('security', f'Security camps · edition {edition}'), ('economic', f'Economic camps (leverage) · edition {edition}')):
+    names = latest.get('names', {})
+    for dim, title in (('security', f'Security camps · edition {edition}'), ('economic', f'Economic camps (alignment) · edition {edition}')):
         if not any(r['dimension'] == dim and r['bloc'] != 'NONE' for r in latest['tiles']):
             continue
         p = os.path.join(out_dir, f'{dim}_{edition}.svg')
         with open(p, 'w', encoding='utf-8') as fh:
-            fh.write(render(dim, latest['tiles'], latest.get('names', {}), title))
+            fh.write(render(dim, latest['tiles'], names, title))
+        paths.append(p)
+    lev_rows = [r for r in latest['tiles'] if r['dimension'] == 'leverage'] or latest.get('leverage_view', [])
+    for holder in ('CHN', 'USA', 'EU', 'RUS'):
+        if not any(r['patron'] == holder for r in lev_rows):
+            continue
+        p = os.path.join(out_dir, f'leverage_{holder}_{edition}.svg')
+        with open(p, 'w', encoding='utf-8') as fh:
+            fh.write(render_leverage(holder, lev_rows, names, f'Biggest economic leverage held by {HOLDER_LABEL[holder]} · edition {edition}'))
         paths.append(p)
     return paths
