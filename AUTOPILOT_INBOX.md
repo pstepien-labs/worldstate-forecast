@@ -9,6 +9,7 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 
 ## Waiting for the user
+- 06.12.2026 autopilot graph refresh did not complete (failed): see data/autopilot/runs/20261206-062145-refresh.log
 
 ## Decisions taken without the user
 - 04.12.2026, edition 05 stage 08: Critical discrepancies open: 0, so publication is not blocked. Defaults: v2.0 checks 3v2/6v2/7v2 applied, v1.x-only checks (INFO_CUTOFF, panel quotas, PIRs, lenses, next_question_candidates) recorded as not applicable; fact sample drawn with awk (seed 5) because inline Python is refused; 4 report corrections (unsupported TUR–RUS gas volumes, T-90S date, deployment wording, Saudi ratification attribution). For the owner: board rules changed mid-edition (`use_concentration` = 0, stronger-party patron rule; commits 5242164, 7e6f30d, f5f0298) without a VERSION bump or a `methodology_changes.md` entry (D-06 in `editions/2026-12-03_edition-05/08_quality_control.md`).
