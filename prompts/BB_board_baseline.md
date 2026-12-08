@@ -14,6 +14,14 @@ The graph records **facts, not the board's reading of them** (§15). A state is 
 - Before working on a tile: `python3 -m tools.graph tile <ISO3>` (what the graph holds and the empty topics). Never file a fact the graph already holds.
 - Strength (GDP, military spending, forces, population) and trade flows come from datasets (`python3 -m tools.ingest`); never type them in.
 
+## What is already loaded (framework 4.2-4.3): check it, do not research it again
+
+Reference datasets already hold, for every tile: who governs (Wikidata), memberships of 30 organisations and treaties (Wikidata, compared with official lists), armed conflicts active in the latest UCDP year, and EU and UN sanctions regimes (EU Sanctions Map). They are marked `props.dataset` on the card (`python3 -m tools.graph tile <ISO3>`) and count as "reference" in the coverage audit. For each tile of your group, in this order:
+1. **Check the reference records against primary sources**: the head of government named in GOVERNS; memberships of alliances and customs unions; armed conflicts. Confirmed: file the same relation again with the primary source (it replaces the reference record and counts as standard). Wrong or outdated: `claim retract-edge` or `claim end-edge` with the source, then file the correct fact.
+2. **Fill what no dataset covers** (tasks 3-8 below): foreign bases and stationed forces (start from `data/refine/base_candidates.csv`: Wikidata leads, often outdated: confirm each before filing), training missions, arms suppliers beyond SIPRI's 40, currency pegs and payment systems, sanctions by the US and the UK, occupations of territory, power projection.
+3. End the tile with `claim checked --node ACT:<ISO3> --topics security,economic,governance,conflict` for the topics reviewed in full.
+Tasks 1-2 and 6a below (governments, defence treaties, economic blocs) are now checks of loaded data, not new research.
+
 ## Tasks, for every tile of your group
 
 1. **Government** (`GOVERNS`): `claim add-node --id ACT:GOV_<ISO3> --kind actor:government --name "Government of <state> (<head of state or government>)" --state <ISO3> --source <URL>`, then `claim assert-edge --type GOVERNS --from ACT:GOV_<ISO3> --to <ISO3> --observed <date> [--valid-from <date it took office>] --source <URL>`.
