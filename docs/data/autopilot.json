@@ -7,10 +7,10 @@
  "last_result": "2026-12-08 06:27 refresh blocked AUTOPILOT: blocked graph-refresh uncommitted ingest output mixed into world_graph and staging; run incomplete (BEN only)",
  "consecutive_failures": 0,
  "open_blockers": 0,
- "waiting_for_user": 3,
+ "waiting_for_user": 4,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-08T07:27:45Z · sources ok 210/233 · failing 3 · items 315989",
- "framework_version": "4.2.0",
- "updated": "2026-12-08T07:27:49Z"
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-08T08:27:51Z · sources ok 217/239 · failing 2 · items 316573",
+ "framework_version": "4.3.0",
+ "updated": "2026-12-08T08:27:54Z"
 }
