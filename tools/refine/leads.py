@@ -72,8 +72,9 @@ class Matchers:
 def matchers(nodes):
     """Compiled name matchers for every actor and territory node (graph names, props.aliases, aliases.csv)."""
     extra = defaultdict(list)
-    for r in _rows('aliases.csv'):
-        extra[r['node']] += [x.strip() for x in r['aliases'].split('|') if x.strip()]
+    for name in ('aliases.csv', 'aliases_wikidata.csv'):  # hand-made; generated from Wikidata labels
+        for r in _rows(name):
+            extra[r['node']] += [x.strip() for x in r['aliases'].split('|') if x.strip()]
     names = []
     for nid, n in sorted(nodes.items()):
         if n['type'] not in ('actor', 'territory'):

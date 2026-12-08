@@ -253,6 +253,8 @@ def main(argv=None):
     p = sub.add_parser('promote')
     p.add_argument('--run')
     sub.add_parser('pending')
+    nm = sub.add_parser('next-move-id', help='the next free daily move id (recorded moves and pending claims)')
+    nm.add_argument('--date', default=date.today().isoformat())
     t = sub.add_parser('tile')
     t.add_argument('node')
     t.add_argument('--at')
@@ -292,6 +294,13 @@ def main(argv=None):
                 print(f'REJECTED {cid}: {why}')
             print(f'{len(done)} promoted, {len(rejected)} rejected')
             return 1 if rejected else 0
+        elif a.cmd == 'next-move-id':
+            day = a.date.replace('-', '')
+            used = set(Graph().moves()) | {c['record'].get('id') for c in claims.load() if c['kind'] == 'claim' and c['op'] == 'record-move'}
+            n = 1
+            while f'MV-{day}-{n:02d}' in used:
+                n += 1
+            print(f'MV-{day}-{n:02d}')
         elif a.cmd == 'pending':
             for c in claims.pending():
                 print(f"{c['cid']} {c['op']:13} {c.get('run', ''):14} {json.dumps(c['record'], ensure_ascii=False)[:160]}")

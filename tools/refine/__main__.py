@@ -3,6 +3,8 @@
   python3 -m tools.refine plan [--days 2] [--lead-tiles 8] [--gap-tiles 4]   today's work list -> data/refine/leads/<date>.json
   python3 -m tools.refine card TILE [--date YYYY-MM-DD]                      the graph card of a tile and its lead items
   python3 -m tools.refine completeness [--at DATE] [--days 14] [--csv PATH]  per-country coverage of the world (audit)
+  python3 -m tools.refine tiles [--date DATE]                                the day's work list, one "lead|gap ACT:XXX" per line
+  python3 -m tools.refine summary --run G-DATE                               write staging/runs/<run>.md from the claims
 Lead items are harvested headlines: local only (data/ is git-ignored), never published, never evidence.
 """
 import argparse
@@ -31,6 +33,10 @@ def main(argv=None):
     cp.add_argument('--csv')
     cp.add_argument('--publish', action='store_true',
                     help='write docs/data/coverage_world_<date>.csv and the maps in docs/coverage/ (the site shows the newest)')
+    tl = sub.add_parser('tiles')
+    tl.add_argument('--date', default=date.today().isoformat())
+    sm = sub.add_parser('summary')
+    sm.add_argument('--run', required=True)
     c = sub.add_parser('card')
     c.add_argument('tile')
     c.add_argument('--date', default=date.today().isoformat())
@@ -46,6 +52,18 @@ def main(argv=None):
         print('gap tiles (never or longest unreviewed):')
         for r in pl['gaps']:
             print(f"  {r['tile']:9} {r['name'][:30]:30} last reviewed {r['last_reviewed'] or 'never'}")
+    elif a.cmd == 'tiles':
+        path = os.path.join(leads.OUT, f'{a.date}.json')
+        if not os.path.exists(path):
+            sys.exit(f'no plan for {a.date}: run python3 -m tools.refine plan first')
+        pl = json.load(open(path, encoding='utf-8'))
+        for r in pl['leads']:
+            print('lead', r['tile'])
+        for r in pl['gaps']:
+            print('gap', r['tile'])
+    elif a.cmd == 'summary':
+        from . import summary
+        print(summary.write(a.run))
     elif a.cmd == 'completeness':
         from . import completeness as cm
         rows = cm.audit(a.at, a.days)

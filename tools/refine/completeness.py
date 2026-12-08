@@ -14,8 +14,10 @@ The reference list is sources/refine/world_countries.csv: 193 UN members, 2 UN o
   economic alignment    customs unions, trade pacts, blocs, currency, payment    unclear / no, as security ties
                         systems, sanctions regimes joined, EU
   governance            who governs it (GOVERNS)                                  unclear (every state has a government)
-  conflict & coercion   armed conflict, occupation, control of territory,        unclear / no, as security ties
-                        sanctions imposed or suffered, broken relations
+  conflict & coercion   armed conflict, occupation, control of territory,        "no" when absent from both complete datasets
+                        sanctions imposed or suffered, broken relations          (UCDP: every state-based conflict with 25+
+                                                                                 deaths a year; EU Sanctions Map: every EU and
+                                                                                 UN regime); US/UK sanctions not covered
   connections           distinct countries it is tied to by any relation or      none
                         arms flow (trade excluded)
 
@@ -81,6 +83,17 @@ def _presence(found, reviewed):
     return 'yes' if found else ('no' if reviewed else 'unclear')
 
 
+def _complete_lists(g, nodes):
+    """'UCDP 2025 and EU Sanctions Map 08.12.2026' when both complete datasets are loaded, else '' (no 'none' claims)."""
+    years = {(r.get('props') or {}).get('year') for r in g.edges_log if (r.get('props') or {}).get('dataset') == 'DS:UCDP_ACD'}
+    eu = [r['recorded_at'][:10] for r in g.edges_log if (r.get('props') or {}).get('dataset') == 'DS:EU_SANCTIONS_MAP']
+    years.discard(None)
+    if not years or not eu or 'DS:UCDP_ACD' not in nodes:
+        return ''
+    d = max(eu)
+    return f'UCDP {max(years)} and EU Sanctions Map {d[8:10]}.{d[5:7]}.{d[:4]}'
+
+
 def harvest_counts(day_from, day_to, g):
     """node id -> items naming it in the window (a non-state node counts for its state and for itself)."""
     nodes = g.nodes()
@@ -131,6 +144,7 @@ def audit(at=None, harvest_days=14, g=None):
             moves[t] += 1
     reviewed = claims.last_checked()
     topics_done = claims.reviewed_topics()
+    complete_lists = _complete_lists(g, nodes)
     harvest = harvest_counts((date.fromisoformat(at) - timedelta(days=harvest_days - 1)).isoformat(), at, g) if harvest_days else Counter()
     feeds = feed_counts()
     rows = []
@@ -185,6 +199,11 @@ def audit(at=None, harvest_days=14, g=None):
         row['conflict_coercion'] = ('high' if len({r['type'] for r in cc}) >= 2 else 'partial') if cc else _presence(False, 'conflict' in done)
         row['conflict_coercion_trust'] = _trust(cc)
         row['conflict_coercion_detail'] = ', '.join(sorted({r['type'] for r in cc}))
+        if not cc and complete_lists and nid.startswith('ACT:'):
+            # complete datasets: absent from UCDP (every state-based conflict with 25+ battle deaths a year) and from
+            # the EU Sanctions Map (every EU and UN regime) means none of those exists; US or UK sanctions not covered
+            row['conflict_coercion'], row['conflict_coercion_trust'] = 'no', 'reference'
+            row['conflict_coercion_detail'] = f'none per {complete_lists}'
         # connections (relations and arms; trade excluded)
         others = {x for r in mine for x in (r['from'], r['to']) if x != nid and nodes.get(x, {}).get('type') == 'actor'}
         others |= {x for r in arms.get(nid, []) for x in (r['subject'], r['object']) if x != nid}

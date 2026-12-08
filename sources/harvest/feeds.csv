@@ -257,3 +257,10 @@ aa_ba_balkan;1;rss;Anadolu Agency Balkans (BS);https://www.aa.com.tr/ba/rss/defa
 hetq_en;1;rss;Hetq (EN);https://hetq.am/en/rss;en;AM;AM;independent;B;G4;12;replaces newsam_en (HTTP 403 since 20.11.2026); check OK 22.11.2026 (repair). civilnet.am and armenpress.am 403
 ypa_ye;1;rss;Yemen Press Agency (Houthi-aligned, AR);https://www.ypagency.net/feed;ar;YE;YE;loyal;D;G1;6;owner decision 22.11.2026: replaces saba_ye as the Houthi side for Red Sea events; claims = facts about statements; no_republish (paraphrase, never quote or link publicly)
 dw_turkce;1;rss;DW Türkçe;https://rss.dw.com/xml/rss-tur-all;tr;DE;TR;western;B;G4;12;owner decision 22.11.2026: fills the required TR:western cell (low volume); the over-coverage flag does not block a missing required role
+# --- Framework 4.3.0 (08.12.2026): coverage of the least visible regions (coverage audit: Latin America median 8 items in 14 days, Sub-Saharan Africa 13, Pacific near zero). robots.txt checked; feeds publishing items on 08.12.2026 ---
+infobae_america;1;rss;Infobae América;https://www.infobae.com/arc/outboundfeeds/rss/category/america/;es;AR;AR;independent;B;G5;4;
+eltiempo_mundo;1;rss;El Tiempo (Colombia) Mundo;https://www.eltiempo.com/rss/mundo.xml;es;CO;CO;independent;B;G5;6;
+jamaica_gleaner;1;rss;The Gleaner (Jamaica);https://jamaica-gleaner.com/feed/rss.xml;en;JM;JM;independent;B;G5;6;Caribbean
+africanews;1;rss;Africanews;https://www.africanews.com/feed/rss;en;CG;CG;third;B;G3;4;pan-African broadcaster
+nation_kenya;1;rss;Nation (Kenya);https://nation.africa/kenya/rss.xml;en;KE;KE;independent;B;G3;6;East Africa
+rnz_pacific;1;rss;RNZ Pacific;https://www.rnz.co.nz/rss/pacific.xml;en;NZ;NZ;western;B;G4;6;Pacific islands

@@ -83,15 +83,15 @@ EOF
   git add AUTOPILOT_INBOX.md && git commit -q -m "autopilot: inbox" -- AUTOPILOT_INBOX.md >/dev/null 2>&1 || true
 }
 
-run_claude() {  # run_claude <label> <prompt> [model]  → sets KIND (ok|limit|blocked|failed), RESULT, OUT
-  local label="$1" prompt="$2" model="${3:-$MODEL}" ts pid killer rc
+run_claude() {  # run_claude <label> <prompt> [model] [cap-hours]  → sets KIND (ok|limit|blocked|failed), RESULT, OUT
+  local label="$1" prompt="$2" model="${3:-$MODEL}" cap="${4:-$MAX_RUN_HOURS}" ts pid killer rc
   ts=$(date '+%Y%m%d-%H%M%S'); OUT="$DATA/runs/$ts-$label.log"
   log "RUN $label (model $model) → $OUT"
   sset last_run_start "\"$(date '+%Y-%m-%dT%H:%M:%S')\""
   claude -p "$prompt" --model "$model" --permission-mode "$PERMISSION_MODE" --output-format text < /dev/null > "$OUT" 2>&1 &
   pid=$!
   command -v caffeinate >/dev/null 2>&1 && { caffeinate -i -s -w "$pid" & }
-  ( sleep $((MAX_RUN_HOURS * 3600)); kill "$pid" 2>/dev/null ) & killer=$!
+  ( sleep $((cap * 3600)); kill "$pid" 2>/dev/null ) & killer=$!
   wait "$pid"; rc=$?
   kill "$killer" 2>/dev/null; wait "$killer" 2>/dev/null
   sset last_run_end "\"$(date '+%Y-%m-%dT%H:%M:%S')\""
@@ -195,6 +195,33 @@ metrics() {  # 1.9.2: plan §5 measures, mechanically, after each published edit
   fi
 }
 
+graph_refresh() {  # framework 4.3.0: the day's work list (tools/refine plan) worked tile by tile; resumable after a limit
+  local day run model tiles kind iso done_list n_ok=0 n_bad=0
+  day=$(date '+%Y-%m-%d'); run="G-$day"; model=$(conf AUTOPILOT_REFRESH_MODEL sonnet)
+  [ -f "data/refine/leads/$day.json" ] || "$PY" -m tools.refine plan >/dev/null 2>>"$LOG" || { KIND=failed; RESULT="plan failed"; return; }
+  done_list=$([ "$(sget refresh_tiles_day)" = "$day" ] && sget refresh_tiles_done "" || echo "")
+  if [ -z "$done_list" ]; then "$PY" tools/pipeline.py stage-start G --arg "$day" --model "$model" >/dev/null 2>>"$LOG"
+  else "$PY" tools/pipeline.py stage-resume G --arg "$day" --model "$model" >/dev/null 2>>"$LOG"; fi
+  KIND=ok; RESULT="AUTOPILOT: complete graph-refresh $day"
+  while read -r kind iso; do
+    [ -n "$iso" ] || continue
+    case " $done_list " in *" $iso "*) continue ;; esac
+    run_claude "refresh-${iso#ACT:}" "$PROMPT_TILE $kind ${iso#ACT:} $day" "$model" 1
+    "$PY" -m tools.graph promote --run "$run/${iso#ACT:}" >>"$LOG" 2>&1 || true
+    if [ "$KIND" = limit ]; then RESULT="usage limit after $n_ok tiles"; break; fi
+    if [ "$KIND" = ok ]; then n_ok=$((n_ok + 1)); else n_bad=$((n_bad + 1)); KIND=ok; fi
+    done_list="$done_list $iso"; sset refresh_tiles_day "\"$day\""; sset refresh_tiles_done "\"${done_list# }\""
+  done < <("$PY" -m tools.refine tiles --date "$day" 2>>"$LOG")
+  "$PY" -m tools.graph check >/dev/null 2>>"$LOG" || { notify "graph check failed after the refresh"; KIND=failed; RESULT="graph check failed"; }
+  "$PY" -m tools.refine summary --run "$run" >/dev/null 2>>"$LOG"
+  if [ "$KIND" != limit ]; then
+    "$PY" tools/pipeline.py stage-end G --arg "$day" >/dev/null 2>>"$LOG"
+    sset refresh_done_for "\"$day\""; sset wait_until null
+    [ "$n_bad" -gt 0 ] && inbox_add "Waiting for the user" "$(date '+%d.%m.%Y') graph refresh: $n_bad tile session(s) did not complete (see staging/runs/$run.md and data/autopilot/runs/)"
+  fi
+  git add staging world_graph && git commit -q -m "graph refresh $day ($n_ok tiles$([ "$n_bad" -gt 0 ] && echo ", $n_bad incomplete"))" -- staging world_graph >/dev/null 2>&1 && log "graph refresh $day: $n_ok tiles, $n_bad incomplete"
+}
+
 coverage_update() {  # 4.2.0: the roadmap's coverage audit, once a day after the graph may have changed
   local day; day=$(date '+%Y-%m-%d')
   [ -f "docs/data/coverage_world_$day.csv" ] && return 0
@@ -235,6 +262,7 @@ PROMPT_INTERIM="Read CLAUDE.md and prompts/I_interim.md and carry out the interi
 PROMPT_REPAIR="Read CLAUDE.md and prompts/H_harvest.md and carry out MODE repair. Nobody is watching: do not ask questions; record anything that needs the user under '## Waiting for the user' in AUTOPILOT_INBOX.md. Never push. Last line of your final message: 'AUTOPILOT: complete repair' or 'AUTOPILOT: blocked repair <reason>'."
 PROMPT_IMPROVE="Read CLAUDE.md and prompts/P_apply_proposals.md and apply the learning proposals by policy. You are in a separate worktree on its own branch; the autopilot checks every commit before anything reaches main."
 PROMPT_QPREP="Read CLAUDE.md and prompts/Q_evidence.md and write the evidence file for the quarterly review in AUTO mode."
+PROMPT_TILE="Read CLAUDE.md and prompts/G_graph_refresh.md, section 'Single-tile mode', and work exactly one tile in AUTO mode. Nobody is watching: do not ask questions. Never commit, push, promote or record stage-start/end. Tile kind, ISO3 and date:"
 PROMPT_REFRESH="Read CLAUDE.md and prompts/G_graph_refresh.md and run stage G for today's date in AUTO mode. Nobody is watching: do not ask questions; record anything that needs the user under '## Waiting for the user' in AUTOPILOT_INBOX.md. Never push. Date:"
 
 clear_stale_git_locks() {  # 1.10.1: a power cut during a commit leaves .git/*.lock behind and blocks every git step
@@ -293,14 +321,9 @@ tick() {
         [ "$KIND" = ok ] || inbox_add "Waiting for the user" "$(date '+%d.%m.%Y') autopilot $action did not complete ($KIND): see data/autopilot/runs/$(basename "$OUT")"
       fi
       sset last_result "\"$(date '+%Y-%m-%d %H:%M') $action $KIND $RESULT\"" ;;
-    refresh)  # framework 4.0: daily world graph refresh (stage G) on a lower-cost model; one attempt a day
+    refresh)  # framework 4.3: deterministic daily refresh, one short session per tile, then promote/check/commit in code
       log "refresh: $reason"
-      local day; day=$(date '+%Y-%m-%d')
-      run_claude refresh "$PROMPT_REFRESH $day" "$(conf AUTOPILOT_REFRESH_MODEL sonnet)"
-      if [ "$KIND" != limit ]; then
-        sset refresh_done_for "\"$day\""; sset wait_until null
-        [ "$KIND" = ok ] || inbox_add "Waiting for the user" "$(date '+%d.%m.%Y') autopilot graph refresh did not complete ($KIND): see data/autopilot/runs/$(basename "$OUT")"
-      fi
+      graph_refresh
       sset last_result "\"$(date '+%Y-%m-%d %H:%M') refresh $KIND $RESULT\"" ;;
     skip-repair) sset repair_week "\"$(date '+%G-W%V')\""; log "repair: $reason" ;;
     *) case "$reason" in model\ mismatch*|publication*) [ "$(sget last_notice)" != "$reason" ] && { notify "$reason"; sset last_notice "\"$reason\""; } ;; esac ;;
@@ -452,7 +475,8 @@ case "${1:-status}" in
   resume) rm -f "$DATA/PAUSED"; echo "Resumed." ;;
   improve) take_lock; improve "${2:?edition}" ;;   # manual run of the gated improvement step (normally from tick)
   backup) BACKUP_DIR=${2:-$BACKUP_DIR}; [ -n "$BACKUP_DIR" ] || { echo "Set BACKUP_DIR in autopilot.conf or pass a folder."; exit 1; }; backup ;;
-  publish) take_lock; publish ;;   # push committed work to GitHub now (normally at the end of each tick)
+  publish) take_lock; publish ;;
+  refresh-now) take_lock; status_json; sset refresh_tiles_day '""'; graph_refresh; echo "$KIND $RESULT"; publish ;;  # run today's graph refresh now   # push committed work to GitHub now (normally at the end of each tick)
   tail) tail -n 40 -f "$LOG" ;;
   status)
     status_json; echo "Next action: $($AP decide)"

@@ -8,6 +8,8 @@
   python3 -m tools.ingest ucdp [--version 261]      armed conflicts active in the latest UCDP year (reference)
   python3 -m tools.ingest eu-sanctions              EU and UN sanctions regimes against states and territories (official)
   python3 -m tools.ingest reference                 the three above, in that order
+  python3 -m tools.ingest names                     country names in 6 more languages for news matching (Wikidata labels)
+  python3 -m tools.ingest base-candidates           foreign bases from Wikidata as leads to verify, never as facts
 """
 import argparse
 import json
@@ -22,7 +24,7 @@ from . import comtrade, fetch, worldbank
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python3 -m tools.ingest')
     ap.add_argument('cmd', choices=['countries', 'worldbank', 'comtrade-download', 'comtrade', 'wikidata', 'ucdp',
-                                    'eu-sanctions', 'reference'])
+                                    'eu-sanctions', 'reference', 'names', 'base-candidates'])
     ap.add_argument('--year', type=int, default=2023)
     ap.add_argument('--version', default='261')
     a = ap.parse_args(argv)
@@ -59,6 +61,12 @@ def main(argv=None):
     if a.cmd in ('ucdp', 'reference'):
         from . import ucdp
         print('ucdp', json.dumps(ucdp.run(a.version), ensure_ascii=False))
+    if a.cmd == 'names':
+        from . import candidates
+        print('country names written:', candidates.names())
+    if a.cmd == 'base-candidates':
+        from . import candidates
+        print('base candidates written:', candidates.bases(), '-> data/refine/base_candidates.csv')
     if a.cmd in ('eu-sanctions', 'reference'):
         from . import eu_sanctions
         print('eu-sanctions', json.dumps(eu_sanctions.run(), ensure_ascii=False))

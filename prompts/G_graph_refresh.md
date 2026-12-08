@@ -5,6 +5,18 @@ little about. Run once a day by the autopilot (`G` with argument `<YYYY-MM-DD>`,
 
 The graph is the product: every record you add is a fact anyone can query (`python3 -m tools.graph tile|levers|changes|responses`). Write only what a reader could check from your sources.
 
+## Single-tile mode (how the autopilot runs this stage, framework 4.3.0)
+
+The autopilot runs one short session per tile of the day's work list, then promotes, checks, writes the run file and commits in code. When your prompt names one tile (`lead` or `gap`, ISO3, date):
+- Work **only that tile**, completely: section 2 for a lead tile, section 3 for a gap tile. Do not stop early: the session has no time limit beyond the autopilot's safety cap; a tile left half-done is a failed run.
+- Use the run label `G-<DATE>/<ISO3>` on every claim (`--run G-2026-12-09/MLI`). Move IDs: `python3 -m tools.graph next-move-id --date <DATE>` gives the next free one.
+- Gap tiles: also read the base candidates for the tile (`grep ";<ISO3>;" data/refine/base_candidates.csv`: operator and host). They are leads from Wikidata, often outdated: file a FORCES_PRESENCE claim only for a base an official or two independent current sources confirm.
+- At most about 8 searches and fetches.
+- Do **not** run `stage-start`/`stage-end`, `promote`, `git` or anything that publishes. End with `claim checked --node ACT:<ISO3> …` (with `--topics` only for topics you reviewed in full).
+- Last line of your final message, exactly: `AUTOPILOT: complete tile <ISO3>` or `AUTOPILOT: blocked tile <ISO3> <reason>`.
+
+The sections below describe the whole stage, which is also how it runs by hand.
+
 ## 0. Start
 
 `python3 tools/pipeline.py stage-start G --arg <DATE> --model "<your model id>"` (a rerun on the same day: `stage-resume`). Run label for every claim: `--run G-<DATE>`.
