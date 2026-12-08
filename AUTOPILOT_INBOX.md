@@ -9,6 +9,8 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 
 ## Waiting for the user
+- 08.12.2026 autopilot graph refresh did not complete (blocked): see data/autopilot/runs/20261208-062553-refresh.log
+- 08.12.2026 stage G: partial run (only Benin done; BFA, BGD, BGR and the 8 lead tiles not worked). Not committed: `world_graph/` and `staging/` also hold uncommitted ingest output (Wikidata/UCDP, ~734 edges, 265 nodes) tied to uncommitted `tools/ingest` changes. Review and commit with `staging/runs/G-2026-12-08.md`. Wikidata-ingested GOVERNS edges can be stale (Benin showed Talon after the May 2026 handover).
 - 06.12.2026 autopilot graph refresh did not complete (failed): see data/autopilot/runs/20261206-062145-refresh.log
 
 ## Decisions taken without the user
