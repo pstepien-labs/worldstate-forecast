@@ -54,7 +54,7 @@ EDGE_TYPES = {
     # hostile
     'ARMED_CONFLICT': ('hostile', {A}, {A}, 'from is in armed conflict with to (props.intensity: war, clashes, strikes)'),
     'OCCUPIES': ('hostile', {A}, {T, A}, 'from occupies the territory to against the will of its de jure state'),
-    'SANCTIONS': ('hostile', {A}, {A}, 'from has sanctions in force against to (props.scope, props.instrument)'),
+    'SANCTIONS': ('hostile', {A}, {A, T}, 'from has sanctions in force against to (props.scope, props.instrument)'),
     'DIPLOMATIC_BREAK': ('hostile', {A}, {A}, 'from has cut or suspended diplomatic relations with to'),
 }
 SCOPES = {'full', 'sectoral', 'financial', 'export_controls', 'arms_embargo', 'trade_embargo', 'individuals'}

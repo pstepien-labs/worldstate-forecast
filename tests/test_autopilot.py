@@ -17,6 +17,11 @@ def st(**kw):
     return s
 
 
+class ClassifyMarkdownTest(unittest.TestCase):
+    def test_result_line_in_backticks(self):
+        self.assertEqual(ap.classify('done\n`AUTOPILOT: complete graph-refresh 2026-12-06`\n', datetime(2026, 12, 6, 7))[0], 'ok')
+
+
 class DecideTest(unittest.TestCase):
     def d(self, status, now, state=None, root='/nonexistent'):
         return ap.decide(status, dict(DONE, **(state or {})), CONF, now, root=root)[0]

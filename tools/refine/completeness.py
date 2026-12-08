@@ -20,8 +20,9 @@ The reference list is sources/refine/world_countries.csv: 193 UN members, 2 UN o
                         arms flow (trade excluded)
 
 Levels: high / partial / minimal / none, plus yes-no-unclear for topics where absence can be true. Trust, per topic:
-"official" (dataset), "standard" (every record has a primary source or two independent sources from different
-sides), "mixed" (some do), "single source" (none do). Harvest visibility (items naming the country in the window,
+"official" (statistical dataset), "standard" (every record has a primary source, two independent sources from
+different sides, or comes from an official register), "reference" (some rest on a reference dataset such as Wikidata
+or UCDP, to be checked in phase 2), "mixed" (some fall short), "single source" (none meets the standard). Harvest visibility (items naming the country in the window,
 and feeds based in it) is reported next to the graph coverage, because it limits what refinement can find.
 The score (0-100) averages the eight topics: high or a reviewed "no" = 1, partial 0.5, minimal 0.25, else 0.
 """
@@ -52,11 +53,28 @@ def reference():
         return list(csv.DictReader((l for l in f if not l.startswith('#')), delimiter=';'))
 
 
+OFFICIAL_DS = {'DS:EU_SANCTIONS_MAP'}
+
+
 def _trust(recs):
+    """standard: every record has a primary source, two independent sources, or comes from an official register;
+    reference: some rest on a reference dataset (Wikidata, UCDP), the rest are standard; mixed: some fall short;
+    single source: none meets the standard."""
     if not recs:
         return ''
-    ok = sum(1 for r in recs if r.get('dataset') or src.meets_standard(src.complete(r.get('sources') or []))[0])
-    return 'standard' if ok == len(recs) else ('mixed' if ok else 'single source')
+    def cat(r):
+        ds = r.get('dataset') or (r.get('props') or {}).get('dataset')
+        if ds in OFFICIAL_DS or r.get('dataset'):  # measures from official statistics carry `dataset`
+            return 'standard'
+        if ds:
+            return 'reference'
+        return 'standard' if src.meets_standard(src.complete(r.get('sources') or []))[0] else 'single'
+    cats = {cat(r) for r in recs}
+    if cats <= {'standard'}:
+        return 'standard'
+    if cats <= {'standard', 'reference'}:
+        return 'reference'
+    return 'mixed' if cats - {'single'} else 'single source'
 
 
 def _presence(found, reviewed):
@@ -201,3 +219,32 @@ def write_csv(rows, path):
         for r in rows:
             w.writerow([r.get(c, '') for c in COLUMNS])
     return path
+
+
+def write_maps(rows, day, out_dir=None):
+    """docs/coverage/coverage_score_<day>.svg and news_visibility_<day>.svg (band maps)."""
+    from tools.board.maps import render_bands
+    out_dir = out_dir or os.path.join(ROOT, 'docs', 'coverage')
+    os.makedirs(out_dir, exist_ok=True)
+    cs = [r for r in rows if r['node'].startswith('ACT:')]
+    names = {r['node'][4:]: r['name'] for r in cs}
+    teal = ['#e4f1f1', '#a8d3d5', '#4fa3a8', '#0b6970']
+    sc = {r['node'][4:]: (0 if int(r['score']) < 20 else 1 if int(r['score']) < 40 else 2 if int(r['score']) < 60 else 3) for r in cs}
+    when = f'{day[8:10]}.{day[5:7]}.{day[:4]}'
+    paths = []
+    p = os.path.join(out_dir, f'coverage_score_{day}.svg')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(render_bands(sc, [('score under 20', teal[0]), ('20–39', teal[1]), ('40–59', teal[2]), ('60 and more', teal[3])],
+                             f'What the world graph knows about each country · score 0–100 · {when}',
+                             'Average of 8 topics: military strength, security ties, economy size, trade, economic alignment, '
+                             'governance, conflict, connections.', names))
+    paths.append(p)
+    amber = ['#ffffff', '#f3dccb', '#dd9a6c', '#a8522a']
+    hv = {r['node'][4:]: (0 if int(r['harvest_items']) == 0 else 1 if int(r['harvest_items']) < 20 else 2 if int(r['harvest_items']) < 100 else 3) for r in cs}
+    p = os.path.join(out_dir, f'news_visibility_{day}.svg')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(render_bands(hv, [('not named once', amber[0]), ('1–19 items', amber[1]), ('20–99', amber[2]), ('100 and more', amber[3])],
+                             f'How often the harvest names each country · 14 days to {when}',
+                             'Items whose title or summary names the country. Few items = little for refinement to find.', names))
+    paths.append(p)
+    return paths

@@ -8,7 +8,7 @@ Public site: **https://pstepien-labs.github.io/worldstate-forecast/** · Latest 
 
 The project works in three phases, in this order:
 
-1. **Now: completeness and coverage of the world.** Every country in the world graph, and the basic facts for each: who governs, alliances and economic blocs, foreign forces, conflicts and sanctions, strength and trade. A coverage audit (`python3 -m tools.refine completeness`) measures progress at every edition; the first one (04.12.2026) found all 197 countries present and a mean coverage score of 40/100. [Coverage report](https://pstepien-labs.github.io/worldstate-forecast/briefs/edition-05.pdf).
+1. **Now: completeness and coverage of the world.** Every country in the world graph, and the basic facts for each: who governs, alliances and economic blocs, foreign forces, conflicts and sanctions, strength and trade. A coverage audit (`python3 -m tools.refine completeness`) runs daily and feeds the roadmap on the site: 40/100 on 04.12.2026, 67/100 on 08.12.2026 after the basic facts of every country were loaded from open datasets (Wikidata, UCDP, EU Sanctions Map), labelled as reference data until checked against primary sources. [Coverage report](https://pstepien-labs.github.io/worldstate-forecast/briefs/edition-05.pdf).
 2. **Next: data quality, consistency and trust.** Sourced start dates, second sources, consistency checks, finance and services data.
 3. **Then: insights and forecasts**, read from a graph that is complete and trusted. Until then the World Board and its forecasts run as an experiment.
 
@@ -58,6 +58,7 @@ Every stage records its provenance: framework version, methodology version, comm
 | `python3 -m tools.graph coverage` | per country: what is recorded and when it was last reviewed |
 | `python3 -m tools.graph history --metric gdp_usd --subject CHN` | a measure over time (also trade: `--metric trade_value_usd --subject CHN --object KEN --channel energy`) |
 | `python3 -m tools.refine plan` | today's work list for the graph refresh |
+| `python3 -m tools.ingest reference` | reload the reference datasets: governments and memberships (Wikidata), armed conflicts (UCDP), sanctions (EU Sanctions Map) |
 | `python3 -m tools.refine completeness --csv FILE` | coverage audit: every country of the world, 8 topics, level, trust, news visibility |
 | `python3 -m tools.graph check` | re-validates every graph record (must print "graph OK") |
 | `python3 -m tools.graph index` then `sql "SELECT …"` | query the graph through a rebuildable SQLite index (a cache, not committed) |

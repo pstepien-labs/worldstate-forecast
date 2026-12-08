@@ -221,7 +221,10 @@ LIMIT_RE = re.compile(r"hit your .*?limit.*?resets\s+(\d{1,2})(?::(\d{2}))?\s*([
 
 def classify(text, now):
     """Classify the output of a headless run: ('ok'|'blocked'|'failed', None) or ('limit', reset_iso)."""
-    lines = [l for l in text.splitlines() if l.startswith('AUTOPILOT:')]
+    # the result line may come wrapped in markdown (`AUTOPILOT: …`, **AUTOPILOT: …**): 06.12.2026 a complete run was
+    # classified as failed for that reason
+    lines = [l.strip().strip('`*_ ') for l in text.splitlines()]
+    lines = [l for l in lines if l.startswith('AUTOPILOT:')]
     last = lines[-1] if lines else ''
     if last.startswith('AUTOPILOT: complete') or last.startswith('AUTOPILOT: not-due'):
         return 'ok', None

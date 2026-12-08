@@ -4,6 +4,10 @@
   python3 -m tools.ingest worldbank                 GDP, military spending, forces, population -> graph measures
   python3 -m tools.ingest comtrade-download [--year Y]   bilateral trade by channel (COMTRADE_API_KEY in .env; cached)
   python3 -m tools.ingest comtrade [--year Y]       cached trade -> graph measures trade_value_usd (raw flows)
+  python3 -m tools.ingest wikidata                  who governs each country; memberships of organisations (reference)
+  python3 -m tools.ingest ucdp [--version 261]      armed conflicts active in the latest UCDP year (reference)
+  python3 -m tools.ingest eu-sanctions              EU and UN sanctions regimes against states and territories (official)
+  python3 -m tools.ingest reference                 the three above, in that order
 """
 import argparse
 import json
@@ -17,8 +21,10 @@ from . import comtrade, fetch, worldbank
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python3 -m tools.ingest')
-    ap.add_argument('cmd', choices=['countries', 'worldbank', 'comtrade-download', 'comtrade'])
+    ap.add_argument('cmd', choices=['countries', 'worldbank', 'comtrade-download', 'comtrade', 'wikidata', 'ucdp',
+                                    'eu-sanctions', 'reference'])
     ap.add_argument('--year', type=int, default=2023)
+    ap.add_argument('--version', default='261')
     a = ap.parse_args(argv)
     load_env()
     if a.cmd == 'countries':
@@ -47,6 +53,15 @@ def main(argv=None):
             print('calls:', fetch.trade_keyed(missing, key, year=a.year, prefix='batch_fix_'))
     elif a.cmd == 'comtrade':
         print(json.dumps(comtrade.run(a.year)))
+    if a.cmd in ('wikidata', 'reference'):
+        from . import wikidata
+        print('wikidata', json.dumps(wikidata.run(), ensure_ascii=False))
+    if a.cmd in ('ucdp', 'reference'):
+        from . import ucdp
+        print('ucdp', json.dumps(ucdp.run(a.version), ensure_ascii=False))
+    if a.cmd in ('eu-sanctions', 'reference'):
+        from . import eu_sanctions
+        print('eu-sanctions', json.dumps(eu_sanctions.run(), ensure_ascii=False))
     return 0
 
 

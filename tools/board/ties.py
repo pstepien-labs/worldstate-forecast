@@ -30,6 +30,11 @@ DIRECT = {
     'JOINT_EXERCISE': ('security', 'exercises'),
     'CURRENCY_ANCHOR': ('economic', 'currency'),
 }
+# An instrument without a lead in instrument_leads.csv ties its members to each other only when it is a treaty with at
+# most this many parties (bilateral and trilateral treaties). A multilateral organisation (props.multilateral: the
+# African Union, the GCC, BRICS...) or any larger instrument without a named lead creates no patron ties: membership
+# alone does not say who the patron is, and naming one is a board rule for the quarterly review (framework 4.2.0).
+MAX_UNLED = 3
 COUNTED_ROLES = {'', 'member', 'aligned', 'designated', 'participant', 'party'}  # not: observer, suspended, applicant
 
 
@@ -75,7 +80,8 @@ def ties_at(dimension, at, tile_ids, pts, graph=None, recorded_by=None):
         if ins in lead:
             for m in sorted(ms):
                 add(code(lead[ins]), code(m), ind)
-        else:
+        elif len(ms) <= MAX_UNLED and not (nodes[ins].get('props') or {}).get('multilateral'):
+            # a bilateral or trilateral treaty: every party to every other
             for a in sorted(ms):
                 for b in sorted(ms):
                     if a != b:

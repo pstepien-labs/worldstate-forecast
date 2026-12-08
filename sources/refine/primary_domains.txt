@@ -138,3 +138,4 @@ president.ir
 mfa.ir
 prezydent.pl
 sipri.org
+sanctionsmap.eu

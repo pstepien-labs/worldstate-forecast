@@ -25,6 +25,7 @@ prompts/                         stage instructions 00–08, BB/MS/BU/BF (World 
 registry/                        questions, question_meta (v1.1 importance metadata), question_subjects (graph nodes a question turns on, framework 4.0), forecasts, benchmarks, resolutions, sources, editions, quant_map, relations (.csv)
 sources/source_map.md            source map by actor and perspective
 sources/harvest/                 harvester configuration: feeds, datasets, keywords (+ keywords_emerging: temporary, 30 days), source universe, power weights, sites
+sources/ingest/                  reference-data configuration: organisations.csv (which memberships are loaded from Wikidata)
 sources/refine/                  refinement configuration: primary-source domains (evidence standard), act words and name aliases (lead matching), world_countries.csv (reference list for the coverage audit)
 tools/                           scores.py, pipeline.py, harvester/, ingest/ (datasets into graph measures), refine/ (leads: harvested items matched to graph nodes), graph/ (world graph: schema, store, claims and promote, queries, CLI), board/ (World Board rules over the graph: ties, leverage, camps, maps; reads only), site.py, brief.py, safehtml.py (publish check), autopilot.py (autopilot decisions),
                                  registry_guard.py (append-only check), quant.py (QNT), coherence.py (relations), blindness_guard.py (hook)

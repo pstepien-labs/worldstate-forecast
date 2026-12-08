@@ -15,7 +15,7 @@ The graph is the product: every record you add is a fact anyone can query (`pyth
 - **lead tiles** (about 8): tiles named in harvested items that contain a word of a binding act, rotated by how long ago each tile was reviewed;
 - **gap tiles** (about 4): tiles never reviewed, or reviewed longest ago.
 
-**Order of work: gap tiles first (section 3), then lead tiles (section 2).** Gap tiles fill the foundation every query rests on; a run that skips them has not done its job. Work every tile of both lists; when the budget runs short, spend less per lead tile, never skip the gap tiles.
+**What the refresh is for (framework 4.2.0).** Who governs every country, memberships of organisations, armed conflicts (UCDP) and EU and UN sanctions regimes are loaded in bulk from reference datasets (`python3 -m tools.ingest reference`, weekly). The refresh does what datasets cannot: **the moves in the news** (section 2), and **checking the reference records** of a few countries a day (section 3). Work every lead tile first, then the gap tiles; when the budget runs short, spend less per tile, never skip a list.
 
 For each tile, `python3 -m tools.refine card <ISO3> --date <DATE>` shows what the graph holds (relations by family, measures, recent moves), the topics with nothing recorded, and its lead items. Lead items are harvested headlines: **leads, never evidence**, never quoted, never published.
 
@@ -37,14 +37,12 @@ For each lead tile, read its lead items and decide which point at a **binding or
 
 If a tile has no act after reading its leads: `claim checked --node ACT:<ISO3> --notes "no binding act in <n> leads read; looked closer at: <topics>" --run …`. Mark a tile `checked` only after reading every lead title on its card and opening the ones that could be acts; "leads scanned" is not a review.
 
-## 3. Gap tiles: the facts every tile should have
+## 3. Gap tiles: check the reference records, fill what datasets cannot
 
-For each gap tile, fill the topics the card lists as empty, from official or reference sources, in this order:
-1. **government**: who holds power. `claim add-node --id ACT:GOV_<ISO3> --kind actor:government --name "Government of <state> (<head of government or state>)" --state <ISO3> --source <URL>`, then `claim assert-edge --type GOVERNS --from ACT:GOV_<ISO3> --to <ISO3> --observed <DATE> [--valid-from <date it took office>] --source <URL>`. When power changes, the old GOVERNS is ended and a new government node is added.
-2. **alliances and economic blocs**: MEMBER_OF the defence treaties, customs unions, free-trade agreements, blocs, currency arrangements and sanctions regimes the tile belongs to. Prefer one official member list that covers many tiles at once, and record every member of it while you have it open.
-3. **conflict and sanctions**: active armed conflicts, occupations, territory held by armed groups (CONTROLS), sanctions in force against or by the tile.
-4. **foreign forces**: bases, stationed forces, training missions of other states on the tile.
-Topics with nothing to record stay empty: an empty topic is not a gap for a state at peace. End each gap tile with `claim checked --node ACT:<ISO3> --topics <the topics you reviewed in full: security,economic,governance,conflict> --notes "<what you searched>" --run …`. Name a topic only when you searched it fully: the coverage audit then reads "nothing recorded" as "none exists" for that topic.
+The card marks records loaded from a reference dataset (props.dataset: DS:WIKIDATA, DS:UCDP_ACD). For each gap tile:
+1. **Check the reference records** against a primary source: who governs (the head named in the GOVERNS record), its memberships, its armed conflicts. Confirmed → file the same relation again with the primary source (`claim assert-edge … --source <primary URL>`): the new record replaces the reference one, and the audit counts it as standard. Wrong → `claim retract-edge --key <KEY> --notes "<why, with the source>"` and, if a correct fact exists, file it. Ended → `claim end-edge`.
+2. **Fill what no dataset covers:** foreign bases and stationed forces (FORCES_PRESENCE, with the facility), training missions, arms suppliers beyond SIPRI's 40, armed conflicts that started after the UCDP year, sanctions imposed by the US, the UK or others (SANCTIONS with --scope), occupation of territory (OCCUPIES; add the TER node), currency pegs and payment systems.
+3. End each gap tile with `claim checked --node ACT:<ISO3> --topics <the topics you reviewed in full: security,economic,governance,conflict> --notes "<what you searched>" --run …`. Name a topic only when you searched it fully: the coverage audit then reads "nothing recorded" as "none exists" for that topic.
 
 Dates: `--observed` is today (the sources attest the relation now); `--valid-from` only when a source gives the start date. Never guess a date and never fill a fact from memory (CLAUDE.md rule 1).
 

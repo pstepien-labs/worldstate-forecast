@@ -29,6 +29,8 @@ def main(argv=None):
     cp.add_argument('--at', default=date.today().isoformat())
     cp.add_argument('--days', type=int, default=14, help='harvest window for visibility (0 = skip)')
     cp.add_argument('--csv')
+    cp.add_argument('--publish', action='store_true',
+                    help='write docs/data/coverage_world_<date>.csv and the maps in docs/coverage/ (the site shows the newest)')
     c = sub.add_parser('card')
     c.add_argument('tile')
     c.add_argument('--date', default=date.today().isoformat())
@@ -49,6 +51,10 @@ def main(argv=None):
         rows = cm.audit(a.at, a.days)
         if a.csv:
             print('written', cm.write_csv(rows, a.csv))
+        if a.publish:
+            from tools.graph.store import ROOT
+            print('written', cm.write_csv(rows, os.path.join(ROOT, 'docs', 'data', f'coverage_world_{a.at}.csv')))
+            print('written', ', '.join(cm.write_maps(rows, a.at)))
         countries = [r for r in rows if r['node'].startswith('ACT:')]
         print(f"{len(countries)} countries, {len(rows) - len(countries)} de facto entities; entities missing: "
               f"{[r['node'] for r in rows if r['entity'] == 'no'] or 'none'}; mean score {sum(r['score'] for r in countries) / len(countries):.0f}/100")

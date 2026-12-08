@@ -126,10 +126,14 @@ class BoardTest(unittest.TestCase):
         ties, flags = ties_at('security', '2026-12-10', ids, {'treaty': 40})
         self.assertEqual(dict(ties['POL']), {'USA': 40})          # NATO lead USA: members tied to the US only
         self.assertNotIn('FRA', ties['POL'])
-        self.leads = {}                                           # without the rule: every member to every other
+        self.leads = {}                                           # no lead and 4 members: no patron ties at all
         self._write_ties()
         ties, _f = ties_at('security', '2026-12-10', ids, {'treaty': 40})
-        self.assertEqual(set(ties['POL']), {'USA', 'DEU', 'FRA'})
+        self.assertEqual(dict(ties.get('POL', {})), {})
+        self.ties += [{'tile': 'MLI', 'player': 'FRA', 'indicator': 'treaty', 'value': 1}]   # bilateral: both ways
+        self._write_ties()
+        ties, _f = ties_at('security', '2026-12-10', ids, {'treaty': 40})
+        self.assertEqual((dict(ties['MLI']).get('FRA'), dict(ties['FRA']).get('MLI')), (40, 40))
 
     def test_armed_group_presence_counts_for_its_backer(self):
         from tools.board.ties import ties_at

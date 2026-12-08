@@ -195,6 +195,30 @@ metrics() {  # 1.9.2: plan §5 measures, mechanically, after each published edit
   fi
 }
 
+coverage_update() {  # 4.2.0: the roadmap's coverage audit, once a day after the graph may have changed
+  local day; day=$(date '+%Y-%m-%d')
+  [ -f "docs/data/coverage_world_$day.csv" ] && return 0
+  [ "$(date '+%H')" -ge "$(conf AUTOPILOT_REFRESH_HOUR 6)" ] || return 0
+  if "$PY" -m tools.refine completeness --at "$day" --publish >/dev/null 2>>"$LOG"; then
+    git add docs/data docs/coverage && git commit -q -m "coverage audit $day" -- docs/data docs/coverage >/dev/null 2>&1 && log "coverage audit $day"
+  else
+    notify "coverage audit failed (see $LOG)"
+  fi
+}
+
+reference_refresh() {  # 4.2.0: weekly reload of the reference datasets (Wikidata, UCDP, EU Sanctions Map) on the repair day
+  local week; week=$(date '+%G-W%V')
+  [ "$(date '+%u')" = "$(conf AUTOPILOT_REPAIR_DOW 7)" ] || return 0
+  [ "$(sget reference_week)" = "$week" ] && return 0
+  if "$PY" -m tools.ingest reference >>"$LOG" 2>&1 && "$PY" -m tools.graph check >/dev/null 2>>"$LOG"; then
+    git add world_graph && git commit -q -m "reference data refresh $week" -- world_graph >/dev/null 2>&1 && log "reference data refreshed ($week)"
+    sset reference_week "\"$week\""
+  else
+    notify "reference data refresh failed (see $LOG)"
+    sset reference_week "\"$week\""
+  fi
+}
+
 harvester_check() {
   "$PY" -m tools.harvester status 2>/dev/null | grep -q 'LIVENESS: running' && return
   if launchctl print "gui/$(id -u)/$HLABEL" >/dev/null 2>&1; then
@@ -283,6 +307,8 @@ tick() {
   esac
   status_json
   metrics
+  reference_refresh
+  coverage_update
   # 3.2.0: keep the public page current between editions (framework, method, board text); never an unpublished edition
   if [ "$(python3 tools/site.py --refresh 2>>"$LOG" | tail -1)" = refreshed ]; then
     git add docs && git commit -q -m "site refresh: page rebuilt from current inputs" -- docs >/dev/null 2>&1 && log "site refreshed"

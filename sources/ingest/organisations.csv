@@ -1,0 +1,36 @@
+qid;node;kind;name;official_list
+# Organisations and treaties whose current members are loaded from Wikidata (P463 "member of", no end date), with the
+# start date where Wikidata gives one (P580). Wikidata is a reference source, not an official one: members are recorded
+# as reference data. Where the graph already holds a membership from an official member list (official_list = Y), the
+# Wikidata members are compared with it and differences reported, never written over it. Instrument kinds decide what a
+# membership means on the World Board (tools/board/ties.py); which member leads is a board rule (instrument_leads.csv).
+Q7184;INS:NATO;defence_treaty;North Atlantic Treaty Organization (NATO);Y
+Q458;ACT:EU;eu;European Union;Y
+Q318693;INS:CSTO;defence_treaty;Collective Security Treaty Organization;Y
+Q166110;INS:UNION_STATE;defence_treaty;Union State of Russia and Belarus;Y
+Q4173083;INS:EAEU;customs_union;Eurasian Economic Union;Y
+Q122624387;INS:AES;defence_treaty;Alliance of Sahel States;
+Q108556886;INS:AUKUS;partnership;AUKUS;
+Q1410645;INS:RIO_TREATY;defence_treaty;Inter-American Treaty of Reciprocal Assistance (Rio Treaty);
+Q217172;INS:GCC;customs_union;Cooperation Council for the Arab States of the Gulf (GCC);
+Q4264;INS:MERCOSUR;customs_union;Mercosur;
+Q337456;INS:EAC;customs_union;East African Community;
+Q189966;INS:ECCAS;bloc;Economic Community of Central African States;
+Q193272;INS:ECOWAS;bloc;Economic Community of West African States;
+Q816706;INS:SADC;bloc;Southern African Development Community;
+Q7159;INS:AU;bloc;African Union;
+Q7768;INS:ASEAN;bloc;Association of Southeast Asian Nations (ASEAN);
+Q7172;INS:ARAB_LEAGUE;bloc;Arab League;
+Q485207;INS:SCO;bloc;Shanghai Cooperation Organisation;
+Q243630;INS:BRICS;bloc;BRICS;
+Q7795;INS:OPEC;bloc;Organization of the Petroleum Exporting Countries (OPEC);
+Q7779;INS:CIS;bloc;Commonwealth of Independent States;
+Q205995;INS:CARICOM;bloc;Caribbean Community;
+Q471690;INS:ANDEAN;bloc;Andean Community;
+Q190028;INS:SICA;bloc;Central American Integration System;
+Q757276;INS:PIF;bloc;Pacific Islands Forum;
+Q123759;INS:OAS;bloc;Organization of American States;
+Q47543;INS:OIC;bloc;Organisation of Islamic Cooperation;
+Q1764511;INS:G7;bloc;Group of Seven (G7);
+Q48852287;INS:CPTPP;fta;Comprehensive and Progressive Agreement for Trans-Pacific Partnership;
+Q11523819;INS:RCEP;fta;Regional Comprehensive Economic Partnership;

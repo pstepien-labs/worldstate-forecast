@@ -235,6 +235,27 @@ class CompletenessTest(GraphTest):
             cm.REF = old
 
 
+class IngestParsingTest(unittest.TestCase):
+    def test_ucdp_government_names(self):
+        from tools.ingest.ucdp import _govs
+        self.assertEqual(_govs('Government of Russia (Soviet Union), Government of Belarus'), ['Russia', 'Belarus'])
+        self.assertEqual(_govs('Government of DR Congo (Zaire)'), ['DR Congo'])
+        self.assertEqual(_govs('IS'), [])
+
+    def test_eu_sanctions_scope(self):
+        from tools.ingest.eu_sanctions import scope
+        m = lambda *t: {'measures': {'data': [{'type': {'data': {'title': x}}} for x in t]}}
+        self.assertEqual(scope(m('Asset freeze and prohibition to make funds available', 'Restrictions on admission')), 'individuals')
+        self.assertEqual(scope(m('Arms export', 'Asset freeze and prohibition to make funds available')), 'arms_embargo')
+        self.assertEqual(scope(m('Telecommunications equipment')), 'export_controls')
+        self.assertEqual(scope(m('Arms export', 'Crude oil', 'Financial measures')), 'sectoral')
+
+    def test_wikidata_dates_only_to_the_day(self):
+        from tools.ingest.wikidata import _day
+        self.assertEqual(_day({'start': '2024-06-01T00:00:00Z', 'startPrec': '11'}, 'start'), '2024-06-01')
+        self.assertEqual(_day({'start': '2024-01-01T00:00:00Z', 'startPrec': '9'}, 'start'), '')   # year only: unknown
+
+
 class LeadsTest(unittest.TestCase):
     def test_names_match_whole_words_and_the_longest_wins(self):
         from tools.refine import leads

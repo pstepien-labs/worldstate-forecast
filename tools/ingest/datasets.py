@@ -9,6 +9,16 @@ DATASETS = {
                         'method': 'trade_value_usd: the reporting tile\'s imports from the partner in the channel\'s HS codes '
                                   '(flow M), or for the market channel its total exports to the partner (flow X); '
                                   'partner "areas not specified" left out'}),
+    'DS:WIKIDATA': ('reference', 'Wikidata (Wikimedia Foundation)',
+                    {'url': 'https://query.wikidata.org/', 'publisher': 'Wikidata', 'licence': 'CC0 1.0',
+                     'trust': 'reference: crowd-edited; checked against official lists in phase 2'}),
+    'DS:UCDP_ACD': ('reference', 'UCDP/PRIO Armed Conflict Dataset (Uppsala Conflict Data Program)',
+                    {'url': 'https://ucdp.uu.se/downloads/', 'publisher': 'Uppsala Conflict Data Program', 'licence': 'CC BY 4.0',
+                     'citation': 'Davies, Pettersson & Öberg (2025), Journal of Peace Research 62(4); Gleditsch et al. (2002), JPR 39(5)',
+                     'trust': 'reference: research dataset; the latest year lags by about one year'}),
+    'DS:EU_SANCTIONS_MAP': ('reference', 'EU Sanctions Map (European Commission)',
+                            {'url': 'https://www.sanctionsmap.eu/', 'publisher': 'European Commission',
+                             'trust': 'official: the EU\'s own register of its sanctions regimes and the UN regimes it implements'}),
 }
 
 
