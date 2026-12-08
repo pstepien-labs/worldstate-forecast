@@ -9,6 +9,7 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 
 ## Waiting for the user
+- 08.12.2026 graph refresh: 2 tile session(s) did not complete (see staging/runs/G-2026-12-08.md and data/autopilot/runs/)
 - 08.12.2026 autopilot graph refresh did not complete (blocked): see data/autopilot/runs/20261208-062553-refresh.log — RESOLVED 08.12.2026: the run met the framework 4.2.0 ingest while it was being built in a session; everything was committed together in d22b924 (the Benin correction included).
 - 08.12.2026 stage G: partial run (only Benin done; BFA, BGD, BGR and the 8 lead tiles not worked). Not committed: `world_graph/` and `staging/` also hold uncommitted ingest output (Wikidata/UCDP, ~734 edges, 265 nodes) tied to uncommitted `tools/ingest` changes. Review and commit with `staging/runs/G-2026-12-08.md`. Wikidata-ingested GOVERNS edges can be stale (Benin showed Talon after the May 2026 handover). — RESOLVED 08.12.2026: committed in d22b924; stale reference records are expected (they are labelled "reference"); the daily refresh now checks them against primary sources and the weekly reload picks up Wikidata's own corrections.
 - 06.12.2026 autopilot graph refresh did not complete (failed): see data/autopilot/runs/20261206-062145-refresh.log
