@@ -4,13 +4,13 @@
  "edition_closed": true,
  "next_stage": null,
  "earliest_next_edition": "2026-12-17",
- "last_result": "2026-12-08 06:27 refresh blocked AUTOPILOT: blocked graph-refresh uncommitted ingest output mixed into world_graph and staging; run incomplete (BEN only)",
+ "last_result": "2026-12-09 06:37 refresh ok AUTOPILOT: complete tile BLZ",
  "consecutive_failures": 0,
  "open_blockers": 0,
- "waiting_for_user": 4,
+ "waiting_for_user": 5,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-08T08:27:51Z · sources ok 217/239 · failing 2 · items 316573",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-09T05:37:12Z · sources ok 219/239 · failing 3 · items 321641",
  "framework_version": "4.3.0",
- "updated": "2026-12-08T08:27:54Z"
+ "updated": "2026-12-09T05:37:28Z"
 }
