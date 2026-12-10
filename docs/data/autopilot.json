@@ -4,13 +4,13 @@
  "edition_closed": true,
  "next_stage": null,
  "earliest_next_edition": "2026-12-17",
- "last_result": "2026-12-10 06:49 refresh ok AUTOPILOT: complete tile BRN",
+ "last_result": "2026-12-10 20:55 interim ok AUTOPILOT: complete interim 3 resolved",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 5,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-10T05:49:29Z · sources ok 218/239 · failing 3 · items 327440",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-10T19:55:15Z · sources ok 219/239 · failing 2 · items 331085",
  "framework_version": "4.3.0",
- "updated": "2026-12-10T05:49:46Z"
+ "updated": "2026-12-10T19:55:15Z"
 }
