@@ -1,6 +1,8 @@
 # Provenance — edition 05
 
-Framework version(s): 3.0.0 · methodology: v2.0 · models: claude-opus-5-5, claude-sonnet-5-5
+Framework version(s): 3.0.0, 4.3.0 · methodology: v2.0 · models: claude-opus-5-5, claude-sonnet-5-5
+
+**Warning:** more than one framework or methodology version was used within this edition. Learning analyses must treat this edition as mixed.
 
 | Stage | Arg | Start (UTC) | Resumed (UTC) | End (UTC) | Model | Framework | Commit at start | Prompt sha | Dirty files at start |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,3 +28,5 @@ Framework version(s): 3.0.0 · methodology: v2.0 · models: claude-opus-5-5, cla
 | BF |  | 2026-12-04T02:07:29Z | — | 2026-12-04T02:16:15Z | claude-opus-5-5 | 3.0.0 | 0f09025665da | db6478450ee8db76 | 0 |
 | 07 |  | 2026-12-04T02:16:52Z | — | 2026-12-04T02:21:43Z | claude-opus-5-5 | 3.0.0 | d9e91eba4984 | 9729693bbb29f9a2 | 0 |
 | 08 |  | 2026-12-04T02:22:08Z | — | 2026-12-04T02:27:35Z | claude-opus-5-5 | 3.0.0 | 27d454b8e55d | d2766f97cb7c7c91 | 0 |
+| V |  | 2026-12-10T19:53:20Z | — | 2026-12-10T19:54:08Z | claude-opus-5-5 | 4.3.0 | 31955689230d | 5087023dac3700c6 | 3: editions/2026-12-03_edition-05/provenance.jsonl, registry/questions.csv, registry/resolutions.csv |
+| I |  | 2026-12-10T19:50:31Z | — | 2026-12-10T19:54:57Z | claude-opus-5-5 | 4.3.0 | 31955689230d | 36a893b4deb37a41 | 0 |
