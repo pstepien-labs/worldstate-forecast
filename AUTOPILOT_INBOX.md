@@ -9,6 +9,7 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 
 ## Waiting for the user
+- 15.12.2026 graph refresh: 12 tile session(s) did not complete (see staging/runs/G-2026-12-15.md and data/autopilot/runs/)
 - 14.12.2026 graph refresh: 12 tile session(s) did not complete (see staging/runs/G-2026-12-14.md and data/autopilot/runs/)
 - 13.12.2026 graph refresh: 12 tile session(s) did not complete (see staging/runs/G-2026-12-13.md and data/autopilot/runs/)
 - 11.12.2026 graph refresh: 1 tile session(s) did not complete (see staging/runs/G-2026-12-11.md and data/autopilot/runs/)
