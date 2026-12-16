@@ -4,13 +4,13 @@
  "edition_closed": true,
  "next_stage": null,
  "earliest_next_edition": "2026-12-17",
- "last_result": "2026-12-15 06:16 refresh ok exit 1 (failed)",
+ "last_result": "2026-12-16 06:25 refresh ok AUTOPILOT: complete tile CZE",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 9,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-15T05:16:21Z · sources ok 216/239 · failing 3 · items 351914",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-16T05:25:28Z · sources ok 222/239 · failing 2 · items 357943",
  "framework_version": "4.3.0",
- "updated": "2026-12-15T05:16:37Z"
+ "updated": "2026-12-16T05:25:45Z"
 }
