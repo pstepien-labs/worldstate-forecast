@@ -529,3 +529,15 @@
 {"at": "2026-12-17T19:58:37Z", "cid": "C-000266", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001291"}
 {"at": "2026-12-17T19:58:38Z", "cid": "C-000267", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001292"}
 {"at": "2026-12-17T19:58:38Z", "cid": "C-000268", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001293"}
+{"at": "2026-12-17T19:59:59Z", "cid": "C-000269", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GEO", "notes": "government head Kobakhidze not confirmed live (gov.ge feed stale); no membership data; not reviewed in full", "topics": ["governance"]}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:14Z", "cid": "C-000269", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T20:00:17Z", "cid": "C-000270", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:ARM", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.eaeunion.org/?lang=en"}], "to": "INS:EAEU", "type": "MEMBER_OF", "valid_from": ""}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:17Z", "cid": "C-000271", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:BLR", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.eaeunion.org/?lang=en"}], "to": "INS:EAEU", "type": "MEMBER_OF", "valid_from": ""}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:17Z", "cid": "C-000272", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:KAZ", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.eaeunion.org/?lang=en"}], "to": "INS:EAEU", "type": "MEMBER_OF", "valid_from": ""}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:17Z", "cid": "C-000273", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:KGZ", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.eaeunion.org/?lang=en"}], "to": "INS:EAEU", "type": "MEMBER_OF", "valid_from": ""}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:17Z", "cid": "C-000274", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:RUS", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.eaeunion.org/?lang=en"}], "to": "INS:EAEU", "type": "MEMBER_OF", "valid_from": ""}, "run": "BB-06-G1"}
+{"at": "2026-12-17T20:00:33Z", "cid": "C-000270", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001294"}
+{"at": "2026-12-17T20:00:33Z", "cid": "C-000271", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001295"}
+{"at": "2026-12-17T20:00:34Z", "cid": "C-000272", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001296"}
+{"at": "2026-12-17T20:00:35Z", "cid": "C-000273", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001297"}
+{"at": "2026-12-17T20:00:36Z", "cid": "C-000274", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001298"}

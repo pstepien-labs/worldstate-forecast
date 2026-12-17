@@ -22,3 +22,8 @@ Status: partial (AUTO mode, model claude-sonnet-5-5, about 12 searches and fetch
 
 ## Implausible camps
 Not run (`python3 -m tools.board status` not evaluated this stage). `graph check` and `board check`: OK.
+
+## Resume run (17.12.2026, AUTO, claude-sonnet-5-5; 2 searches/fetches)
+- EAEU membership re-filed with primary source (eaeunion.org, five member states) for ARM, BLR, KAZ, KGZ, RUS: A-001294 to A-001298. Gap "EAEU not re-checked" closed.
+- GEO: `checked` (governance) C-000269; head of government not confirmed live (gov.ge feed stale); still no membership records.
+- All other gaps above remain open (bases, governments, exercises, sanctions, religion, split). The stage stays partial: the remaining budget of the group is not spent, a further rerun continues from these gaps.
