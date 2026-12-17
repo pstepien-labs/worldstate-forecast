@@ -6,3 +6,4 @@ Framework version(s): 4.3.0 · methodology: v2.0 · models: claude-opus-5-5
 |---|---|---|---|---|---|---|---|---|---|
 | H | digest | 2026-12-17T19:37:04Z | — | 2026-12-17T19:38:42Z | claude-opus-5-5 | 4.3.0 | 0248dea5d456 | dc39e17ff89859f7 | 2: editions/CURRENT.md, editions/2026-12-17_edition-06/ |
 | 00 |  | 2026-12-17T19:36:58Z | — | 2026-12-17T19:43:31Z | claude-opus-5-5 | 4.3.0 | 0248dea5d456 | fd4040e9567e3810 | 2: editions/CURRENT.md, editions/2026-12-17_edition-06/ |
+| 01 |  | 2026-12-17T19:43:53Z | — | 2026-12-17T19:49:46Z | claude-opus-5-5 | 4.3.0 | 41770552ea60 | 35c712791b52c30a | 0 |
