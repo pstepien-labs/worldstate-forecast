@@ -23,3 +23,11 @@ None.
 
 ## Gaps
 Not searched individually: IRN (locked), IRQ, LBN, YEM, ISR, EGY, SAU, PAK, Gulf states, MAR, TUN, JOR (all firmness 2-3, one general search each at most). No primary-source checks (gazettes, ministries, customs). Syria: no December SDF/government act found; Israeli-Syrian security arrangements not checked. Search tool returns little for December 2026, so absence of a move is weak evidence.
+
+## Resume 17.12.2026 (claude-sonnet-5-5)
+Searches: 7 web searches (Iran/Gulf, Syria-Israel, Egypt arms, US-Iran talks, Iraq, Lebanon, Israel government), 2 fetches. Search tool returns little for December; absence is weak evidence.
+- Filed MV-06-G2-01, 14.12.2026, ISR -> LBN/Hezbollah, Force used: air strikes on underground Hezbollah weapons sites in the Bekaa Valley (Al Jazeera, Defence Post; IDF statement and Lebanese NNA both reported). Claim C-000545 promoted (V-000028).
+- Checked claims: IRN, IRQ, EGY (C-000546 to C-000548).
+- Israel: Eisenkot government sworn in 10.12.2026; the GOVERNS edge was already recorded (daily refresh), no new claim.
+- Not counted: US-Iran ceasefire talks (results from June-July only); Syria-Israel Paris understanding (January 2026, earlier); Iran strikes on Kuwait/Bahrain 18.11 (before window).
+- Still not searched individually: LBN (one search only), YEM, SAU, PAK, Gulf states, MAR, TUN, JOR, ISR.
