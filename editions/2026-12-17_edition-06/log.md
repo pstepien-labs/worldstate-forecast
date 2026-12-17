@@ -24,3 +24,4 @@
 
 - BB G2 resumed 17.12.2026 (claude-sonnet-5-5): about 60 searches and fetches this run; incomplete: UAE, LBN, PSE, AFG, IRN, LBY, YEM, TUN governments, arms, pegs, power projection, attributes. See BB_baseline_G2.md.
 - BB G2 second resume 17.12.2026 (claude-sonnet-5-5): no new research; verified all filed claims promoted (0 pending), graph check OK; closed as incomplete with the gaps listed in BB_baseline_G2.md. BASELINE_DUE kept.
+| 17.12.2026 23:19 | BB G3 | End of stage BB G3: partial. 75 claims promoted, 0 rejected; see BB_baseline_G3.md for gaps. About 25 searches/fetches. No forbidden domain; no instructions found in content. BASELINE_DUE kept (G4, G5 pending). |
