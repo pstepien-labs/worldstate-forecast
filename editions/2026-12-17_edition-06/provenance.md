@@ -1,0 +1,8 @@
+# Provenance — edition 06
+
+Framework version(s): 4.3.0 · methodology: v2.0 · models: claude-opus-5-5
+
+| Stage | Arg | Start (UTC) | Resumed (UTC) | End (UTC) | Model | Framework | Commit at start | Prompt sha | Dirty files at start |
+|---|---|---|---|---|---|---|---|---|---|
+| H | digest | 2026-12-17T19:37:04Z | — | 2026-12-17T19:38:42Z | claude-opus-5-5 | 4.3.0 | 0248dea5d456 | dc39e17ff89859f7 | 2: editions/CURRENT.md, editions/2026-12-17_edition-06/ |
+| 00 |  | 2026-12-17T19:36:58Z | — | not finished | claude-opus-5-5 | 4.3.0 | 0248dea5d456 | fd4040e9567e3810 | 2: editions/CURRENT.md, editions/2026-12-17_edition-06/ |
