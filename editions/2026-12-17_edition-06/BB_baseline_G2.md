@@ -21,3 +21,30 @@ Status: partial (AUTO mode, claude-sonnet-5-5; about 14 searches and fetches, be
 
 ## Implausible camps
 Not evaluated (`python3 -m tools.board status` not run). `graph check` and `board check`: OK.
+
+## Resume run (17.12.2026, claude-sonnet-5-5, about 60 searches and fetches in total across both runs)
+
+### Records promoted in the resume
+- Governments re-filed with primary or two-side sources: DZA (Ghrieb), OMN (Haitham bin Tarik; fm.gov.om), MLT (Abela, reappointed 01.06.2026), EGY (Madbouly), JOR (Hassan; petra.gov.jo), QAT (cm.gov.qa), KWT (pm.gov.kw), PAK (pmo.gov.pk), BHR (pmo.gov.bh), SAU (spa.gov.sa), ISR: Eisenkot 38th government from 10.12.2026 (gov.il); Netanyahu record ended; IRQ: Zaidi government (earlier record), Sudani record ended; MAR: Wikidata already shows El Mansouri (appointed 29.09.2026).
+- New defence instruments: INS:MECCA_PACT (SAU, TUR, PAK; signed 07.08.2026, two sources) and INS:SAU_PAK_SMDA (SAU, PAK; signed 17.09.2025; mofa.gov.pk joint statement). Pakistani cabinet ratified; Saudi ratification not found; the relation between the two instruments is unclear (one source says replaced); the board lead table is untouched.
+- FORCES_PRESENCE: TUR in QAT (mfa.gov.tr), RUS in LBY (Africa Corps; two press sources), GBR in OMN (gov.uk), CHN/JPN/ITA/FRA in DJI (CRS + Al Jazeera). USA in IRQ ended 30.09.2026 (CENTCOM, war.gov); UCDP records for FRA and GBR in Iraq not touched.
+- OCCUPIES: ISR to TER:LBN_SOUTH_IDF (UN SG 1701 report S/2026/566).
+- ARMED_CONFLICT (strikes): IRN to KWT and BHR (Qatar cabinet page 10.06.2026).
+- `checked`: governance for DZA MLT EGY JOR QAT KWT PAK BHR SAU ISR IRQ MAR; OMN (governance, security); LBN (security, conflict); SYR (security).
+
+### Rejected
+- Syria occupation (TER:SYR_SOUTH_IDF; UN document link not accepted as a second source), Morocco re-file (not needed), ARE government (WAM and uaecabinet.ae not accepted; cm.gov.ae dead), IRN to Gulf attacks with press sources only (re-filed with Qatar cabinet page).
+
+### Gaps (searched 17.12.2026)
+- UAE government, Lebanon, Palestine, Afghanistan, Iran (supreme leader changed: Mojtaba Khamenei per press, not filed), Libya (GNU vs eastern), Syria, Yemen, Djibouti governments: not re-checked against primary sources.
+- Yemen control after the Houthi gains of Sept 2026 (Red Sea coast, siege of Taiz): not filed, only an Al Jazeera analysis.
+- US in Syria: al-Tanf left 11.02.2026 (CENTCOM), full withdrawal unconfirmed; the UCDP record is not ended. Russia in Syria: MoU 09.08.2026, not a relation.
+- Israel-Syria occupied zone (UN doc), Israel-Iran-US war status December 2026, Turkey's other forces, Libya Haftar bases primary source, Western Sahara (MINURSO ended 31.10.2026 per press), Pakistan-Afghanistan conflict status: not filed.
+- Arms beyond SIPRI, currency pegs, power projection (ISR, IRN, PAK, TUR), UK sanctions, religion and split attributes: not done.
+- Tiles never reviewed beyond governance: DZA, MLT, TUN, DJI (partly), YEM, PSE, AFG, IRN, LBY.
+
+### Camp check
+`graph check` and `board check` OK. `board status` shows no snapshot yet (last is edition 05); no camp evaluated.
+
+### Second resume (17.12.2026)
+Promote run found 0 pending claims; graph check OK. No new research; gaps above remain open for a later rerun.
