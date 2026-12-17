@@ -20,3 +20,4 @@
 | 17.12.2026 20:53 | BB G1 | Start of stage BB, group G1 (AUTO mode; model claude-sonnet-5-5). |
 | 17.12.2026 20:59 | BB G1 | End of stage BB G1: partial. 11 research claims plus 56 re-filed memberships promoted, 0 rejected; see BB_baseline_G1.md for gaps (bases, governments, exercises, religion not done). Searches: about 8 WebSearch, 5 WebFetch. No forbidden domain; no instructions found in content. BASELINE_DUE kept (groups G2-G5 pending). |
 | 17.12.2026 21:10 | BB G1 | Resume: EAEU memberships re-filed (5), GEO checked; 5+1 promoted, 0 rejected; other gaps remain open (see BB_baseline_G1.md). 1 WebFetch, 1 WebSearch. No forbidden domain; no instructions found. BASELINE_DUE kept. |
+| 17.12.2026 21:40 | BB G2 | End of stage BB G2: partial. 31 claims promoted, 1 rejected and re-filed; see BB_baseline_G2.md for gaps. About 14 searches/fetches (not the full budget). No forbidden domain; no instructions found in content. BASELINE_DUE kept. |
