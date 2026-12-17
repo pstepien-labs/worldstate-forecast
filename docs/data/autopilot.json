@@ -2,15 +2,15 @@
  "edition": "06",
  "state_date": "2026-12-17",
  "edition_closed": false,
- "next_stage": "/gBB G3",
+ "next_stage": "/g08",
  "earliest_next_edition": null,
- "last_result": "2026-12-17 21:10 limit exit 1 (limit)",
+ "last_result": "2026-12-18 00:16 limit exit 1 (limit)",
  "consecutive_failures": 0,
  "open_blockers": 0,
- "waiting_for_user": 11,
+ "waiting_for_user": 12,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-17T20:10:11Z · sources ok 221/239 · failing 1 · items 367227",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-17T23:16:11Z · sources ok 219/239 · failing 2 · items 368204",
  "framework_version": "4.3.0",
- "updated": "2026-12-17T20:10:14Z"
+ "updated": "2026-12-17T23:16:13Z"
 }
