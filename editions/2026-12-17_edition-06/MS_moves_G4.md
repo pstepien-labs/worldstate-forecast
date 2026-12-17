@@ -23,3 +23,19 @@ None.
 
 ## Gaps
 No primary-source checks (gazettes, ministries, customs, treaty registries); no per-country search for most tiles; no harvest-corpus leads used; Taiwan, Korea, Myanmar and Japan results show nothing dated December 2026, so a December act could be missed.
+
+## Resume (claude-sonnet-5-5, 17/18.12.2026)
+Gap work: about 22 harvest-corpus searches (G4 countries and themes, window 03.12–17.12), 1 web search, 3 fetches. Still no primary-source checks (gazettes, ministries).
+
+### Move filed on resume
+- MV-06-G4-01, 16.12.2026, JPN -> TWN, Trade bloc (economic, technology channel), status signed: Japan-Taiwan Economic Framework Agreement signed in Tokyo by the Taiwan-Japan Relations Association and the Japan-Taiwan Exchange Association (resilience, digital trade, trade facilitation, semiconductors, AI; no tariff liberalisation). Sources: Taipei Times 17.12.2026 (Taiwan side), Anadolu 17.12.2026 (reports China's protest, Guo Jiakun). Not yet in force; no relation edge written. Promoted C-000627 -> V-000029.
+
+### Seen on resume, not counted
+- Bangladesh-Maldives 11 MoUs incl. defence and shipping, 14.12.2026 (Anadolu): MoUs, terms not given; signal.
+- Solomon Islands selected as eligible for a US MCC compact (14.12.2026, RNZ): eligibility only, no compact signed.
+- Philippines: VP Sara Duterte convicted and removed 17.12.2026: domestic, not a tile-level move.
+- China-Mekong rail bridge deal with Thailand (SCMP 17.12): not checked; not filed.
+- Searches with no result in the window: Korea-Russia, defence pacts, Cambodia/Ream, Mongolia, Malaysia, Nepal, Vanuatu, Sri Lanka (TASS statements only).
+
+### Remaining gaps
+No primary-source checks; US-India interim deal to recheck for signature; Thailand-China bridge deal unverified.
