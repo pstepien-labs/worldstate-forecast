@@ -1082,3 +1082,85 @@
 {"at": "2026-12-17T22:45:51Z", "cid": "C-000546", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-17T22:45:51Z", "cid": "C-000547", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-17T22:45:51Z", "cid": "C-000548", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:19Z", "cid": "C-000549", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:BFA", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:19Z", "cid": "C-000550", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:CAF", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:19Z", "cid": "C-000551", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:CIV", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:19Z", "cid": "C-000552", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:COD", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000553", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:ERI", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000554", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GIN", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000555", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GMB", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000556", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GNB", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000557", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GNQ", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000558", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:KEN", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000559", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:LBR", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000560", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MDG", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000561", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MLI", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000562", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MOZ", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000563", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:NAM", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000564", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:RWA", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000565", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SDN", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000566", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SLE", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000567", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SOM", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000568", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SSD", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000569", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:STP", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000570", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:TCD", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000571", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:TZA", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000572", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:ZAF", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000573", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:ZMB", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000574", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:BEN", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000575", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:CMR", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000576", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:COG", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:20Z", "cid": "C-000577", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:COM", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000578", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:ETH", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000579", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:GHA", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000580", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:LSO", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000581", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MRT", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000582", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MUS", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000583", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MWI", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000584", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SEN", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000585", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SWZ", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000586", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:SYC", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000587", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:TGO", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000588", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:UGA", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000589", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:ZWE", "notes": "no binding act found in the window 03-17.12.2026 (general web search; no primary-source check)"}, "run": "MS-06-G3"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000549", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000550", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000551", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000552", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000553", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000554", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000555", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000556", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000557", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000558", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000559", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000560", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000561", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000562", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000563", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000564", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000565", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000566", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000567", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000568", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000569", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000570", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000571", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000572", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000573", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000574", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000575", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000576", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000577", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000578", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000579", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000580", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000581", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000582", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000583", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000584", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000585", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000586", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000587", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000588", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:47:21Z", "cid": "C-000589", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
