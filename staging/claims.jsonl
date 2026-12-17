@@ -1014,3 +1014,15 @@
 {"at": "2026-12-17T22:33:44Z", "cid": "C-000513", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-17T22:33:44Z", "cid": "C-000514", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
 {"at": "2026-12-17T22:33:44Z", "cid": "C-000515", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:34:34Z", "cid": "C-000516", "items": [], "kind": "claim", "op": "add-node", "record": {"id": "ACT:GOV_MEX", "kind": "government", "name": "Government of Mexico (President Claudia Sheinbaum)", "notes": "", "props": {"source": "https://www.gob.mx/presidencia", "state": "ACT:MEX"}, "type": "actor"}, "run": "BB-06-G5"}
+{"at": "2026-12-17T22:34:38Z", "cid": "C-000517", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:GOV_MEX", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.gob.mx/presidencia"}], "to": "ACT:MEX", "type": "GOVERNS", "valid_from": "2024-10-01"}, "run": "BB-06-G5"}
+{"at": "2026-12-17T22:34:38Z", "cid": "C-000518", "items": [], "kind": "claim", "op": "assert-edge", "record": {"confidence": "", "from": "ACT:GOV_USA", "notes": "", "observed": "2026-12-17", "props": {}, "sources": [{"url": "https://www.whitehouse.gov/administration/"}], "to": "ACT:USA", "type": "GOVERNS", "valid_from": "2025-01-20"}, "run": "BB-06-G5"}
+{"at": "2026-12-17T22:34:38Z", "cid": "C-000519", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:MEX", "notes": "", "topics": ["governance"]}, "run": "BB-06-G5"}
+{"at": "2026-12-17T22:34:38Z", "cid": "C-000520", "items": [], "kind": "claim", "op": "checked", "record": {"date": "2026-12-17", "node": "ACT:USA", "notes": "", "topics": ["governance"]}, "run": "BB-06-G5"}
+{"at": "2026-12-17T22:34:38Z", "cid": "C-000516", "decision": "promoted", "kind": "decision", "reason": "", "rid": "N-000642"}
+{"at": "2026-12-17T22:34:39Z", "cid": "C-000517", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001412"}
+{"at": "2026-12-17T22:34:39Z", "cid": "C-000518", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001413"}
+{"at": "2026-12-17T22:34:39Z", "cid": "C-000519", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:34:39Z", "cid": "C-000520", "decision": "promoted", "kind": "decision", "reason": "", "rid": "checked"}
+{"at": "2026-12-17T22:35:50Z", "cid": "C-000394", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001414"}
+{"at": "2026-12-17T22:37:52Z", "cid": "C-000394", "decision": "promoted", "kind": "decision", "reason": "", "rid": "A-001415"}
