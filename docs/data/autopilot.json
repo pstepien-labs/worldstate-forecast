@@ -1,16 +1,16 @@
 {
- "edition": "05",
- "state_date": "2026-12-03",
- "edition_closed": true,
- "next_stage": null,
- "earliest_next_edition": "2026-12-17",
- "last_result": "2026-12-17 06:35 refresh ok AUTOPILOT: complete tile DOM",
+ "edition": "06",
+ "state_date": "2026-12-17",
+ "edition_closed": false,
+ "next_stage": "/gBB G3",
+ "earliest_next_edition": null,
+ "last_result": "2026-12-17 21:10 limit exit 1 (limit)",
  "consecutive_failures": 0,
  "open_blockers": 0,
- "waiting_for_user": 10,
+ "waiting_for_user": 11,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-17T05:35:44Z · sources ok 219/239 · failing 2 · items 363607",
+ "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-17T20:10:11Z · sources ok 221/239 · failing 1 · items 367227",
  "framework_version": "4.3.0",
- "updated": "2026-12-17T05:36:01Z"
+ "updated": "2026-12-17T20:10:14Z"
 }
