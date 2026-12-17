@@ -7,3 +7,8 @@ Q-0191;"ACT:RUS|ACT:SRB";"OWNS";"";"economic";"2026-12-04";"Gazprom Neft (compan
 Q-0192;"ACT:UKR";"FORCES_PRESENCE";"";"security";"2026-12-04";"FORCES_PRESENCE of a European state in UKR under a multinational force"
 Q-0193;"ACT:MLI|ACT:RUS";"board:security_patron";"";"security";"2026-12-04";"resolved on the World Board security view, not on one relation"
 Q-0194;"ACT:USA|ACT:AZE";"move:Arms";"arms_import_share";"security";"2026-12-04";"an arms contract or delivery move from USA to AZE"
+Q-0195;"ACT:EU|ACT:IND";"MEMBER_OF";"";"economic";"2026-12-18";"the agreement applied or in force makes the EU and IND members of a new bilateral fta instrument"
+Q-0196;"ACT:USA|ACT:IND";"MEMBER_OF";"";"economic";"2026-12-18";"the agreement in force makes USA and IND members of a new bilateral trade instrument (kind to decide: fta)"
+Q-0197;"ACT:RUS|ACT:ARM";"FORCES_PRESENCE";"";"security";"2026-12-18";"the end of the Russian base at Gyumri ends FORCES_PRESENCE RUS->ARM"
+Q-0198;"ACT:RUS|ACT:ARM|ACT:BLR|ACT:BFA|ACT:CAF|ACT:KAZ|ACT:KGZ|ACT:MDA|ACT:MLI|ACT:MMR|ACT:NER|ACT:NIC|ACT:TJK";"board:security_camp";"tiles";"security";"2026-12-18";"resolved on the World Board security view (camp membership), changes caused by moves only"
+Q-0199;"ACT:TUR|ACT:SYR";"FORCES_PRESENCE";"";"security";"2026-12-18";"a Turkish base or stationed forces in Syria by invitation of Damascus (decisive move)"
