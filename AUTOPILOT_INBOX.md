@@ -9,6 +9,7 @@ What the unattended cycle (`scripts/autopilot.sh`, framework 1.8) could not sett
 
 
 ## Waiting for the user
+- 17.12.2026 edition 06 stage 00: (1) tool bug: `python3 -m tools.graph changes --since <date>` stops with KeyError 'date' (tools/graph/queries.py line 162) on the retract record of MV-20261204-02, which has no date; stages MS and BU use this query (workaround: read world_graph/events.jsonl). (2) harvester source `gdelt_events_dyads` failing since 04.12.2026 (TLS protocol error), so the sweep has no GDELT event dyads for 04–17.12. Not repaired in stage 00. See editions/2026-12-17_edition-06/00_plan.md §2 and §7.
 - 17.12.2026 graph refresh: 1 tile session(s) did not complete (see staging/runs/G-2026-12-17.md and data/autopilot/runs/)
 - 15.12.2026 graph refresh: 12 tile session(s) did not complete (see staging/runs/G-2026-12-15.md and data/autopilot/runs/)
 - 14.12.2026 graph refresh: 12 tile session(s) did not complete (see staging/runs/G-2026-12-14.md and data/autopilot/runs/)
