@@ -40,7 +40,7 @@ crisisgroup;1;rss;International Crisis Group;https://www.crisisgroup.org/rss.xml
 bruegel;1;rss;Bruegel;https://www.bruegel.org/rss.xml;en;BE;EU;think_tank;B;G3;24;verify URL
 osw;1;rss;OSW Centre for Eastern Studies;https://www.osw.waw.pl/en/rss.xml;en;PL;PL;think_tank;B;G1|G4;24;verify URL
 # --- Western official (W / official) ---
-nato_news;1;page;NATO news;https://www.nato.int/cps/en/natohq/news.htm;en;BE;NATO;official;A;G1;6;RSS feed removed (404), news listing watched as page (repair 05.10.2026)
+nato_news;1;page;NATO news;https://www.nato.int/cps/en/natohq/news.htm;en;BE;NATO;official;A;G1;6;RSS feed removed (404), news listing watched as page (repair 05.10.2026) · old cps listing has not changed (0 new lines on 20.12.2026); the new site www.nato.int/en/news-and-events renders news with JavaScript, shape/ac/mc.nato.int answer 403: NATO:official stays a recorded gap, stage 02 reads by hand (repair 20.12.2026)
 whitehouse;1;rss;White House;https://www.whitehouse.gov/news/feed/;en;US;US;official;A;G1|G3|G4;4;statements = facts about statements, old /feed/ 404 (repair 05.10.2026)
 state_dept;0;rss;US State Department press;https://www.state.gov/rss-feed/press-releases/feed/;en;US;US;official;A;G4;6;disabled: HTTP 403 on all state.gov URLs (repair 05.10.2026)
 dod;1;rss;US Department of Defense releases;https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=9&Site=945&max=20;en;US;US;official;A;G1;6;verify ContentType
@@ -251,7 +251,7 @@ setkab_en;1;rss;Cabinet Secretariat of Indonesia (EN);https://setkab.go.id/en/fe
 rodong_en;1;page;Rodong Sinmun (EN);http://rodong.rep.kp/en/;en;KP;KP;state;D;G1;12;KP under-covered (ratio 0.10); WPK organ, claims = facts about statements; check OK 22.11.2026 (repair)
 kprm_pl;1;page;Chancellery of the Prime Minister of Poland news;https://www.gov.pl/web/premier/wiadomosci;pl;PL;PL;official;A;G1|G4;12;PL official cell silent; page carries the latest KPRM headlines; check OK 22.11.2026 (repair)
 ro_mapn;1;page;Romanian Ministry of National Defence press;https://www.mapn.ro/cpresa/;ro;RO;RO;official;A;G1;12;RO official cell silent (Black Sea incidents); check OK 22.11.2026 (repair)
-bg_gov;1;page;Government of Bulgaria news;https://www.gov.bg/en/press-center/news;en;BG;BG;official;A;G1;12;BG official cell silent (Black Sea incidents); check OK 22.11.2026 (repair)
+bg_gov;1;page;Government of Bulgaria news;https://www.gov.bg/en/press-center/news;en;BG;BG;official;A;G1;12;BG official cell silent (Black Sea incidents); check OK 22.11.2026 (repair) · 0 new lines on 20.12.2026 (news list not in the HTML), BG:official now filled by bg_mod (repair 20.12.2026)
 knr_kl;1;rss;KNR (Kalaallisut);https://knr.gl/kl/rss.xml;kl;GL;GL;independent;B;G4;24;GL independent cell silent, second KNR feed in Kalaallisut; check OK 22.11.2026 (repair). sermitsiaq.ag/rss.xml 404
 aa_ba_balkan;1;rss;Anadolu Agency Balkans (BS);https://www.aa.com.tr/ba/rss/default?cat=balkan;bs;TR;RS;third;B;G4;24;RS third cell silent; Turkish state agency, Western Balkans service (mostly BA, also RS), counted as third party for Serbia; check OK 22.11.2026 (repair)
 hetq_en;1;rss;Hetq (EN);https://hetq.am/en/rss;en;AM;AM;independent;B;G4;12;replaces newsam_en (HTTP 403 since 20.11.2026); check OK 22.11.2026 (repair). civilnet.am and armenpress.am 403
@@ -264,3 +264,13 @@ jamaica_gleaner;1;rss;The Gleaner (Jamaica);https://jamaica-gleaner.com/feed/rss
 africanews;1;rss;Africanews;https://www.africanews.com/feed/rss;en;CG;CG;third;B;G3;4;pan-African broadcaster
 nation_kenya;1;rss;Nation (Kenya);https://nation.africa/kenya/rss.xml;en;KE;KE;independent;B;G3;6;East Africa
 rnz_pacific;1;rss;RNZ Pacific;https://www.rnz.co.nz/rss/pacific.xml;en;NZ;NZ;western;B;G4;6;Pacific islands
+# --- repair 20.12.2026: silent required cells EE:official and BG:official and actors flagged under in edition 06 (CN first, then US, EU, JP); robots.txt read by the harvester, check --only 20.12.2026 ---
+chinanews_zh;1;rss;China News Service, China section (ZH);https://www.chinanews.com.cn/rss/china.xml;zh;CN;CN;state;C;G4;6;CN under-covered (ratio 0.06 in edition 06); state news agency, claims = facts about statements (repair 20.12.2026)
+cgtn_china;1;rss;CGTN China;https://www.cgtn.com/subscribe/rss/section/china.xml;en;CN;CN;state;C;G4;12;CN under-covered (ratio 0.06 in edition 06); complements cgtn_world (repair 20.12.2026)
+ecns_en;1;rss;ECNS (China News Service, EN);https://www.ecns.cn/rss/rss.xml;en;CN;CN;state;C;G4;12;CN under-covered (ratio 0.06 in edition 06) (repair 20.12.2026)
+treasury_press;1;page;US Treasury press releases;https://home.treasury.gov/news/press-releases;en;US;US;official;A;G3;12;US under-covered (ratio 0.20 in edition 06); sanctions and financial measures (repair 20.12.2026)
+ustr_press;1;page;USTR press releases;https://ustr.gov/about-us/policy-offices/press-office/press-releases;en;US;US;official;A;G3;12;US under-covered (ratio 0.20 in edition 06); tariffs and trade deals (repair 20.12.2026)
+ec_presscorner;1;rss;European Commission press corner;https://ec.europa.eu/commission/presscorner/api/rss?language=en;en;BE;EU;official;A;G3|G4;6;EU under-covered (ratio 0.22 in edition 06) (repair 20.12.2026)
+kyodo_en;1;page;Kyodo News (EN) front page;https://english.kyodonews.net/;en;JP;JP;independent;B;G4;6;JP under-covered (ratio 0.46 in edition 06); no RSS (all.xml, news.xml, /feed/ 404), front page watched (repair 20.12.2026)
+mil_ee;1;rss;Estonian Defence Forces news (EN);https://mil.ee/en/feed/;en;EE;EE;official;A;G1;12;fills the silent EE:official cell (Baltic incidents); valitsus.ee, vm.ee and kaitseministeerium.ee still have no feed (repair 20.12.2026)
+bg_mod;1;page;Bulgarian Ministry of Defence news (EN);https://www.mod.bg/en/news;en;BG;BG;official;A;G1;12;fills the silent BG:official cell (Black Sea incidents); mfa.bg RSS now answers with a captcha page (not circumvented) (repair 20.12.2026)
