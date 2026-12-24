@@ -1,5 +1,7 @@
 # Contributing
 
+> **The project is closed (24.12.2026) and contributions are no longer reviewed.** See [CLOSURE.md](CLOSURE.md). Forks are welcome. Issues stay open only for legal, opt-out and takedown requests. The text below is kept for the record.
+
 The project works in English.
 
 ## Welcome

@@ -1,7 +1,7 @@
 {
   "name": "Worldstate Forecast",
   "operator_name": "Pawel Stepien",
-  "tagline": "An open graph of who holds what over whom, built from binding acts. Now: covering the world; then trust; then insight.",
+  "tagline": "Closed on 24.12.2026 and kept as an archive. An open graph of who holds what over whom, built from binding acts, with publicly scored forecasts.",
   "repo_url": "https://github.com/pstepien-labs/worldstate-forecast",
   "site_url": "https://pstepien-labs.github.io/worldstate-forecast/",
   "contact_email": "",
@@ -15,5 +15,6 @@
   "forecasts_on_page": 12,
   "harvest_sources": 200,
   "harvest_languages": 18,
-  "_help": "Fill operator_name (shown on the legal notice; empty = 'the maintainer of the GitHub repository'), contact_email, x_handle and any donate link, then run: python3 tools/site.py. Empty values are hidden."
+  "_help": "Fill operator_name (shown on the legal notice; empty = 'the maintainer of the GitHub repository'), contact_email, x_handle and any donate link, then run: python3 tools/site.py. Empty values are hidden.",
+  "closed": "2026-12-24"
 }

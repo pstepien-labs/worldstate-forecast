@@ -3,14 +3,15 @@
  "state_date": "2026-12-17",
  "edition_closed": true,
  "next_stage": null,
- "earliest_next_edition": "2026-12-31",
- "last_result": "2026-12-24 07:01 refresh ok AUTOPILOT: complete tile CHL",
+ "earliest_next_edition": null,
+ "last_result": "project closed 24.12.2026",
  "consecutive_failures": 0,
  "open_blockers": 0,
  "waiting_for_user": 14,
  "resolutions_disputed": 0,
  "publish_blocked": false,
- "harvester": "Harvester: RUNNING · state sleeping · heartbeat 2026-12-24T06:01:14Z · sources ok 224/246 · failing 7 · items 401270",
+ "harvester": "Harvester: STOPPED (project closed 24.12.2026)",
  "framework_version": "4.3.0",
- "updated": "2026-12-24T06:01:31Z"
+ "updated": "2026-12-24T14:45:00Z",
+ "status": "CLOSED: the project is no longer continued (24.12.2026, see CLOSURE.md)"
 }

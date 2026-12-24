@@ -1,16 +1,21 @@
 # Worldstate Forecast — Calibrated Balance-of-Power Forecast
 
+> ## ⛔ This project is closed (24.12.2026)
+> **Worldstate Forecast is no longer continued.** Edition 06 (17.12.2026) is the last one. Data collection, the daily
+> refresh and scoring have stopped, and 105 open questions will not be scored. The repository stays public as an archive
+> and will go out of date. Decision, final results and limits: **[CLOSURE.md](CLOSURE.md)**.
+>
+> The rest of this page describes the project as it worked until that date.
+
 **Mission:** forecast the moves of the great powers more accurately than simple baselines, and prove it by measurement.
 
 Public site: **https://pstepien-labs.github.io/worldstate-forecast/** · Latest report: [`editions/`](editions/) · Method: [methodology v2.0](methodology/methodology_v2.0.md)
 
-## Roadmap: where the project stands
+## Roadmap: where the project stopped
 
-The project works in three phases, in this order:
-
-1. **Now: completeness and coverage of the world.** Every country in the world graph, and the basic facts for each: who governs, alliances and economic blocs, foreign forces, conflicts and sanctions, strength and trade. A coverage audit (`python3 -m tools.refine completeness`) runs daily and feeds the roadmap on the site: 40/100 on 04.12.2026, 67/100 on 08.12.2026 after the basic facts of every country were loaded from open datasets (Wikidata, UCDP, EU Sanctions Map), labelled as reference data until checked against primary sources, and 76/100 once absence was settled from complete datasets (no armed conflict, no EU or UN sanctions). [Coverage report](https://pstepien-labs.github.io/worldstate-forecast/briefs/edition-05.pdf).
-2. **Next: data quality, consistency and trust.** Sourced start dates, second sources, consistency checks, finance and services data.
-3. **Then: insights and forecasts**, read from a graph that is complete and trusted. Until then the World Board and its forecasts run as an experiment.
+1. **Completeness and coverage of the world: not finished.** Every country is in the world graph; the mean coverage score reached 77/100 (40/100 on 04.12.2026). Much of it is reference data from open datasets (Wikidata, UCDP, EU Sanctions Map) that was never checked against primary sources. [Coverage report](https://pstepien-labs.github.io/worldstate-forecast/briefs/edition-05.pdf).
+2. **Data quality, consistency and trust: not started.**
+3. **Insights and forecasts from a complete graph: not started.** The World Board and its forecasts were an experiment.
 
 ## What it is (from edition 05, 03.12.2026: the World Board)
 
@@ -24,7 +29,7 @@ The world is read as a **board game of domination**. Every state is a tile of th
 
 Nothing is written over: a relation that ends is closed, a wrong record is retracted with its reason, a revised figure is a new record. History is built from now on. The same question gives the same answer to anyone: `python3 -m tools.graph tile MLI`, `levers CHN AUS`, `changes --since 2026-12-01`, `responses <move>`.
 
-**Every day** the autopilot refreshes the graph: the harvest is matched to the graph's nodes, about a dozen countries are reviewed (those with fresh leads, and those reviewed longest ago; every country counts the same), and the facts found are filed as claims, checked against the evidence standard, then written. **Every two weeks** an edition:
+**Every day** the autopilot refreshed the graph (until 24.12.2026): the harvest is matched to the graph's nodes, about a dozen countries are reviewed (those with fresh leads, and those reviewed longest ago; every country counts the same), and the facts found are filed as claims, checked against the evidence standard, then written. **Every two weeks** an edition:
 
 1. **Closes the window**: a sweep for moves the daily refresh missed, in five regional groups. Each move needs a primary source or two independent sources from different sides.
 2. **Computes the board** from the graph by fixed, public rules (`world_board/weights.csv`, `world_board/instrument_leads.csv`). There are three views:
@@ -40,7 +45,7 @@ Editions 01–04 used methodology v1.0 and v1.1: three blind forecasting lenses,
 
 ## How it runs
 
-The project runs **unattended**:
+Until 24.12.2026 the project ran **unattended**:
 - A local harvester collects news feeds, official pages, GDELT and primary datasets in about 18 languages. A headline is only a lead, never evidence.
 - Every day `scripts/autopilot.sh` (launchd) runs the graph refresh (stage G) on a lower-cost model.
 - Every two weeks it runs an edition with Claude Code as a sequence of stage sub-agents, each in its own clean context: 00, H, 01, BB (baseline), MS (moves sweep), BU (board update), BF (forecasts), 07 (report), 08 (quality control).
@@ -97,7 +102,7 @@ Full procedure: **[RUNBOOK.md](RUNBOOK.md)**. Standing rules: **[CLAUDE.md](CLAU
 
 ## Contributing
 
-Issues are welcome: a missing or wrong tie or move (with a source), a source in your language, a challenge to a forecast, a bug. Details: [CONTRIBUTING.md](CONTRIBUTING.md).
+The project is closed, so contributions are no longer reviewed. Forks are welcome.
 
 > **Language note.** The project ran in Polish until 28.09.2026 and was then translated into English in full; the Polish originals remain at git tag `wydanie-01` (`methodology/methodology_changes.md`).
 

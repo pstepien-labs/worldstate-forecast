@@ -187,9 +187,8 @@ def board_section():
             swing_ids.append(t['tile'])
     sw = ', '.join(e(names.get(x, x)) for x in swing_ids[:12])
     return (''.join(imgs) + table
-            + (f'<p style="margin-top:16px"><b>Shifts in edition {e(ed)}:</b></p><ul>{sh}</ul>' if sh else
-               f'<p class="ledger-note">Edition {e(ed)} is the baseline: no shifts yet. From the next edition, every move that changes a country\'s camp is listed here with its sources.</p>')
-            + (f'<p class="ledger-note">Swing board (contested or leaning): {sw}.</p>' if sw else ''))
+            + f'<p class="ledger-note"><b>Edition {e(ed)}: no country changed camp because of a move.</b> Known defect: the maps show the '
+              'camp leaders (such as China and Russia) as contested. That is a software error which was never repaired, not a finding.</p>')
 
 
 def coverage_section(report_url):
@@ -216,11 +215,11 @@ def coverage_section(report_url):
     img = f'coverage/coverage_score_{day}.svg'
     map_html = (f'<img src="{e(img)}" alt="Coverage score by country, {e(when)}">'
                 if os.path.exists(os.path.join(ROOT, 'docs', img)) else '')
-    return (f'<div class="cov"><div><h3>Phase 1 today: coverage audit of {e(when)}</h3>'
+    return (f'<div class="cov"><div><h3>Final coverage audit, {e(when)}</h3>'
             f'<p style="margin-bottom:14px">{entities} of {n} countries have an entity in the graph. Mean coverage score '
             f'<b>{mean:.0f}/100</b>. Countries with each topic recorded (or confirmed not to exist):</p>'
             f'<div class="bars">{bars}</div>'
-            f'<p class="note">Statistics are nearly complete; relations are not, and the gap is the work of phase 1. '
+            f'<p class="note">Statistics were nearly complete; relations were not. '
             f'<a href="{e(report_url)}">Coverage report</a> · <a href="data/{e(os.path.basename(files[-1]))}">per-country data (CSV)</a>.</p></div>'
             f'<div>{map_html}<p class="note">What the graph knows about each country (score 0&ndash;100, average of eight topics).</p></div></div>')
 
@@ -276,6 +275,10 @@ def build():
     report_dir = ed_row.get('directory') or cur.get('DIRECTORY', '')
     latest_report_url = f'{repo}/blob/main/{report_dir}/07_report.md'
     sc = scores(forecasts, questions, outcomes)
+    # the page shows the official figures of tools/scores.py (it leaves out forecasts dated after the resolution)
+    official_row = re.search(r'^\| AGG_RT \| \d+ \| ([\d.]+) \| ([\d.]+) \| ([\d.-]+) \|', read_text(f'{report_dir}/01_scores.md'), re.M)
+    if sc and official_row:
+        sc['brier'], sc['brier_sq'], sc['bss'] = (float(x) for x in official_row.groups())
     v2 = ed_row.get('methodology_version') or cur.get('METHODOLOGY', 'v1.0')
     board_era = v2 >= 'v2'  # methodology v2.0 (the World Board): one forecasting session, no lenses, no red team
     official_how = ('one forecasting session on changes to the World Board (methodology v2.0; recorded as run AGG_RT)' if board_era
@@ -329,15 +332,11 @@ def build():
         pub = ''
     published = pub or today
     built = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-    latest_line = (f'<p class="latest"><b>Latest report: edition {e(latest_ed)}</b>, published {e(ddmmyyyy(published))} '
-                   f'(state of the world as of {e(ddmmyyyy(ed_row.get("state_date")))}) · next edition from {e(ddmmyyyy(next_date))} · '
-                   f'page updated {e(ddmmyyyy(built))}</p>')
-
     # status strip
     n_editions = len([r for r in editions if r.get('methodology_version', '').startswith('v')])
     active = sum(1 for q in questions.values() if q.get('status') == 'ACTIVE')
-    stats = [(ddmmyyyy(published), f'edition {latest_ed} published'), (n_editions, 'edition published' if n_editions == 1 else 'editions published'), (active, 'open questions'), (len(outcomes), 'resolved and scored'),
-             (ddmmyyyy(next_date), 'next edition (earliest)'), (f"{cfg.get('harvest_languages', '')}", 'languages harvested')]
+    stats = [(ddmmyyyy(published), f'last edition ({latest_ed}) published'), (n_editions, 'edition published' if n_editions == 1 else 'editions published'), (len(outcomes), 'resolved and scored'),
+             (active, 'left open, not scored'), (ddmmyyyy(cfg['closed']), 'project closed')]
     stats_html = ''.join(f'<div><b>{e(v)}</b><span>{e(t)}</span></div>' for v, t in stats)
 
     # ledger
@@ -372,7 +371,8 @@ def build():
                  f'Full breakdown by lens, vector and horizon: <a href="{e(repo)}/blob/main/{e(report_dir)}/01_scores.md">'
                  f'01_scores.md of edition {e(latest_ed)}</a>.</p>'
                  + ('<p>Below 30 resolved questions the numbers are indicative only.</p>' if label == 'indicative' else
-                    '<p>With 30 or more resolved questions the scores count as measured; they are still one experiment, not proof.</p>')
+                    '<p>"Nothing changes" is a weak baseline here. On the 25 questions with an exact match at a forecasting crowd, the crowd did slightly better (0.136 against 0.153). '
+                    f'<a href="{e(repo)}/blob/main/CLOSURE.md">Final results and their limits</a>.</p>')
                  + '</div></div>')
 
     # data & access
@@ -381,7 +381,7 @@ def build():
                  if has_brief else []) + [
         ('Reports', 'Every edition: the board and its maps, the shifts with the moves behind them, the swing board, forecasts, quality control (editions 01–04: facts, analysis, scenarios)', 'Markdown',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(latest_report_url)}">latest</a> · <a href="{e(repo)}/tree/main/editions">all</a>'),
-        ('World Board data', 'Board snapshots per edition, the latest board, maps, and the world graph: every relation (memberships, forces, control, hostile acts), move and measure (strength, trade) with its dates and sources (append-only, refreshed daily)', 'CSV, JSON, JSONL, SVG',
+        ('World Board data', 'Board snapshots per edition, the latest board, maps, and the world graph: every relation (memberships, forces, control, hostile acts), move and measure (strength, trade) with its dates and sources (append-only, last refreshed on 24.12.2026)', 'CSV, JSON, JSONL, SVG',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="{e(repo)}/tree/main/world_graph">world graph</a> · <a href="{e(repo)}/blob/main/world_board/board.csv">board.csv</a> · <a href="{e(repo)}/blob/main/world_board/board_latest.json">latest board</a> · <a href="{e(repo)}/tree/main/docs/board">maps</a>'),
         ('Forecast registry', 'Questions with resolution criteria, every forecast (official, and by lens for editions 01–04), resolutions, edition versions', 'CSV, JSON',
          f'<span class="pill free">free · CC BY 4.0</span> <a href="data/forecasts.json">JSON</a> · <a href="{e(repo)}/tree/main/registry">CSV</a>'),
@@ -392,9 +392,7 @@ def build():
         ('Software', 'Harvester, world graph, board, scoring, pipeline: run your own independent series', 'Python',
          f'<span class="pill free">free · MIT</span> <a href="{e(repo)}">repository</a>'),
         ('Harvested news', 'Headlines and snippets collected from about 200 publishers', '—',
-         '<span class="pill">not redistributed</span> copyright stays with the publishers; coverage statistics are published in each edition'),
-        ('For organisations', 'Custom questions on your topic, a structured data feed, briefings', 'on request',
-         '<span class="pill">planned</span> register interest via the contact below'),
+         '<span class="pill">not redistributed</span> copyright stays with the publishers; collection stopped on 24.12.2026'),
     ]
     data_html = '\n            '.join(f'<tr><td class="k">{e(a)}</td><td>{e(b)}</td><td class="mono" data-label="Format">{e(c)}</td>'
                                        f'<td data-label="Access">{d}</td></tr>' for a, b, c, d in data_rows)
@@ -424,7 +422,7 @@ def build():
               f'(state {e(ddmmyyyy(ed_row.get("state_date")))}) · page built {datetime.now(timezone.utc):%d.%m.%Y}')
 
     tpl = read_text('site/template.html')
-    for k, v in {'NAME': e(cfg['name']), 'REPO': e(repo), 'LATEST_REPORT_URL': e(latest_report_url), 'LATEST': latest_line, 'FEATURED': featured,
+    for k, v in {'NAME': e(cfg['name']), 'REPO': e(repo), 'LATEST_REPORT_URL': e(latest_report_url), 'FEATURED': featured,
                  'STATS': stats_html, 'LEDGER': '\n        '.join(rows), 'LEDGER_NOTE': ledger_note, 'TRACK': track,
                  'DATA_ROWS': data_html, 'SUPPORT': support, 'CONTACT': contact, 'FOOTER_META': footer,
                  'SOURCES': e(cfg.get('harvest_sources', '')), 'LANGUAGES': e(cfg.get('harvest_languages', '')),
@@ -501,9 +499,11 @@ def build():
 
 > {cfg.get('tagline', '')}
 
-An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and goods-trade leverage (who could hurt a country most through trade in goods, one map per power, shown in the edition reports; finance, services and technology control are not yet measured). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every relation (memberships of alliances, unions and sanctions regimes; forces and bases; who governs and who controls territory; armed conflict, occupation, sanctions), move (each linked to the move it answers) and measure (each player's strength and each pair's trade, year by year) is a dated, sourced fact in an open, append-only graph, refreshed daily; the board's rules read it and are kept apart from it. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
+**Status: CLOSED on {ddmmyyyy(cfg['closed'])}. The project is no longer continued.** Edition {latest_ed} is the last one; nothing here is updated after that date, and questions still open will not be scored. Do not present this data as current. Decision and final results: {repo}/blob/main/CLOSURE.md
 
-Current: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, latest edition {latest_ed} (state date {ed_row.get('state_date')}), {active} open questions, {len(outcomes)} resolved.
+An open research experiment. From edition 05 (methodology v2.0, the World Board) the world is read as a board game of domination: every state is a tile, a few players try to extend their control, and only moves change the board (treaties in force, bases and troops, sanctions and tariffs in force, customs unions, governments replaced, supply and debt deals); statements and threats do not. Each edition computes three views by fixed public rules: security camps, economic camps (alignment) and goods-trade leverage (who could hurt a country most through trade in goods, one map per power, shown in the edition reports; finance, services and technology control are not yet measured). It shows the shifts with the moves that caused them, the swing board, and a few calibrated forecasts on board changes, frozen in an append-only registry before the outcome and scored with Brier scores against the board staying as it is. Every relation (memberships of alliances, unions and sanctions regimes; forces and bases; who governs and who controls territory; armed conflict, occupation, sanctions), move (each linked to the move it answers) and measure (each player's strength and each pair's trade, year by year) is a dated, sourced fact in an open, append-only graph, refreshed daily until the project closed; the board's rules read it and are kept apart from it. Editions 01-04 (methodology v1.0/v1.1: three blind lenses, red team) remain as the earlier track record and are scored as their own cohorts. Not investment or political advice.
+
+Final state: framework {framework}, methodology {cur.get('METHODOLOGY', 'v1.0')}, last edition {latest_ed} (state date {ed_row.get('state_date')}), {active} questions left open (not scored), {len(outcomes)} resolved.
 
 ## Data (CC BY 4.0)
 - [Latest official forecasts, JSON]({site}/data/forecasts.json): id, question, resolution criterion and source, deadline, p (0.01-0.99), lens range (editions 01-04 only), outcome if resolved
